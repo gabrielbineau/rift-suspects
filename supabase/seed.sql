@@ -1,0 +1,1 @@
+-- No seed data: rooms and players are created by anonymous users at runtime.
