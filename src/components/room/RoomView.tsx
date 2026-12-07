@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { DebatePhase } from "@/components/phases/DebatePhase";
 import { LobbyPhase } from "@/components/phases/LobbyPhase";
 import { PlayingPhase } from "@/components/phases/PlayingPhase";
 import { RevealPhase } from "@/components/phases/RevealPhase";
+import { ScoringPhase } from "@/components/phases/ScoringPhase";
+import { StatsPhase } from "@/components/phases/StatsPhase";
+import { VotingPhase } from "@/components/phases/VotingPhase";
 import { useAnonymousSession } from "@/lib/hooks/useAnonymousSession";
 import { usePresence } from "@/lib/hooks/usePresence";
 import { useRoom, type PlayerRow, type RoomRow } from "@/lib/hooks/useRoom";
@@ -90,6 +94,14 @@ function CurrentPhase({
       return <RevealPhase room={room} players={players} me={me} />;
     case "PLAYING":
       return <PlayingPhase room={room} players={players} me={me} />;
+    case "STATS":
+      return <StatsPhase room={room} players={players} me={me} />;
+    case "DEBATE":
+      return <DebatePhase room={room} players={players} me={me} />;
+    case "VOTING":
+      return <VotingPhase room={room} players={players} me={me} />;
+    case "SCORING":
+      return <ScoringPhase room={room} players={players} me={me} />;
     default:
       return <PhasePlaceholder room={room} />;
   }
