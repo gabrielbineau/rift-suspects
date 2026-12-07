@@ -1,4 +1,4 @@
-import type { RoleId, ScoreLineKey } from "@/lib/game/types";
+import type { Phase, RoleId, ScoreLineKey, TeamId } from "@/lib/game/types";
 
 interface RoleText {
   name: string;
@@ -99,6 +99,133 @@ export const fr = {
     INVALID_TEAMS: "Chaque équipe doit compter entre 3 et 5 joueurs.",
     NOT_ENOUGH_ROLES: "Pas assez de rôles actifs pour remplir les équipes.",
     CONFLICT: "Quelqu'un a agi en même temps. Réessaie.",
+    NICKNAME_EMPTY: "Choisis un pseudo.",
+    NICKNAME_TOO_LONG: "Ton pseudo doit faire 20 caractères maximum.",
+    NICKNAME_TAKEN: "Ce pseudo est déjà pris dans le salon.",
+    ROOM_FULL: "Le salon est complet.",
+    TEAM_FULL: "Cette équipe est complète (5 joueurs maximum).",
+    NOT_IN_LOBBY:
+      "La partie a déjà commencé : c'est possible seulement dans le lobby.",
+    WRONG_FORMAT: "Il n'y a qu'une équipe dans ce salon.",
+    PLAYER_NOT_FOUND: "Ce joueur n'est plus dans le salon.",
+    CANNOT_KICK_SELF:
+      "Tu ne peux pas t'expulser toi-même. Utilise « Quitter ».",
     UNKNOWN: "Une erreur est survenue. Réessaie.",
+  },
+
+  common: {
+    appName: "Rift Suspects",
+    tagline:
+      "Le jeu de déduction à jouer entre amis pendant ta partie de League of Legends.",
+    legal:
+      "Projet fan non affilié à Riot Games ni à Solary. League of Legends est une marque de Riot Games, Inc.",
+    loading: "Chargement…",
+    signingIn: "Connexion…",
+    signInFailed: "Impossible de se connecter. Recharge la page.",
+    backHome: "Retour à l'accueil",
+    you: "toi",
+    host: "Hôte",
+    online: "En ligne",
+    offline: "Hors ligne",
+  },
+
+  home: {
+    createTitle: "Créer un salon",
+    joinTitle: "Rejoindre un salon",
+    nickname: "Pseudo",
+    nicknamePlaceholder: "Ton pseudo (20 caractères max)",
+    format: "Format",
+    code: "Code du salon",
+    codePlaceholder: "ABCDE",
+    create: "Créer",
+    join: "Rejoindre",
+  },
+
+  formats: {
+    single: {
+      label: "1 équipe",
+      hint: "3 à 5 joueurs dans la même équipe LoL.",
+    },
+    duo: {
+      label: "2 équipes",
+      hint: "Deux équipes de 3 à 5 joueurs, l'une contre l'autre.",
+    },
+  },
+
+  room: {
+    title: "Salon",
+    copyLink: "Copier le lien",
+    linkCopied: "Lien copié !",
+    leave: "Quitter le salon",
+    leaveConfirm: "Quitter le salon ?",
+    joinThisRoom: (code: string) => `Rejoindre le salon ${code}`,
+    kicked: "Tu as été expulsé du salon.",
+    phaseSoon: "Cette phase arrive bientôt.",
+    phases: {
+      LOBBY: "Lobby",
+      REVEAL: "Révélation des rôles",
+      PLAYING: "Partie en cours",
+      STATS: "Saisie des stats",
+      DEBATE: "Débat",
+      VOTING: "Vote",
+      SCORING: "Résultats",
+      FINISHED: "Partie terminée",
+    } satisfies Record<Phase, string>,
+  },
+
+  lobby: {
+    team: (team: TeamId) => `Équipe ${team}`,
+    players: "Joueurs",
+    joinTeam: "Rejoindre",
+    moveTo: (team: TeamId) => `→ ${team}`,
+    moveToLabel: (nickname: string, team: TeamId) =>
+      `Déplacer ${nickname} dans l'équipe ${team}`,
+    kick: "Expulser",
+    kickConfirm: (nickname: string) => `Expulser ${nickname} du salon ?`,
+    balance: "Équilibrer les équipes",
+    empty: "Personne pour l'instant.",
+    teamStatus: (team: TeamId, count: number, min: number, max: number) =>
+      count < min
+        ? `Équipe ${team} : ${count} joueur${count > 1 ? "s" : ""}, il en faut au moins ${min} ✖`
+        : count > max
+          ? `Équipe ${team} : ${count} joueurs, ${max} maximum ✖`
+          : `Équipe ${team} : ${count}/${max} ✔`,
+    strayPlayers: (count: number) =>
+      `${count} joueur${count > 1 ? "s" : ""} en équipe B alors qu'il n'y a qu'une équipe ✖`,
+    rolesStatus: (needed: number, available: number) =>
+      `Rôles actifs (hors Imposteur) : ${available}, il en faut au moins ${needed} ✖`,
+    start: "Lancer la manche",
+    waitingForHost: "En attente du lancement par l'hôte…",
+    shareHint: "Partage le code ou le lien à tes amis pour qu'ils rejoignent.",
+  },
+
+  settings: {
+    title: "Réglages",
+    summaryTitle: "Réglages de la partie",
+    format: "Format",
+    roles: "Rôles actifs",
+    houseRole: "maison",
+    mandatory: "obligatoire",
+    impostors: "Imposteurs par équipe",
+    impostorsHint: "Le 2ᵉ Imposteur ne s'applique qu'aux équipes de 5.",
+    rounds: "Nombre de manches",
+    debateSeconds: "Durée du débat (secondes)",
+    votingSeconds: "Durée du vote (secondes)",
+    votedRuleChecks: "Consignes votées",
+    votedRuleChecksHint:
+      "L'équipe vote si Roméo, le Droïde et le Bavard ont respecté leur consigne.",
+    advanced: "Réglages avancés : barème des points",
+    universal: "Tous les rôles",
+    resetScoring: "Barème par défaut",
+    save: "Enregistrer",
+    saved: "Réglages enregistrés.",
+    unsaved: "Modifications non enregistrées.",
+    summary: (s: {
+      format: string;
+      rounds: number;
+      roles: number;
+      debate: number;
+    }) =>
+      `${s.format} · ${s.rounds} manche${s.rounds > 1 ? "s" : ""} · ${s.roles} rôles actifs · débat ${Math.round(s.debate / 60)} min`,
   },
 } as const;
