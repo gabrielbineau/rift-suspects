@@ -73,12 +73,9 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 - [x] Toutes les écritures sensibles (distribution des rôles, changement de phase, calcul des scores) passent par des **Server Actions** qui utilisent la clé `service_role`, jamais par le client
   - Les clients n'ont aucun droit d'écriture en base, sauf sur `player_stats` (colonnes de stats uniquement)
   - Garde-fous `requireMember` / `requireHost` dans `src/lib/server/room-access.ts`, actions `startRound` et `advancePhase` dans `src/app/actions/game.ts`. L'action de calcul des scores (`END_VOTING`) viendra en phase 5
-- [ ] Génération des types : `npx supabase gen types typescript --local > src/lib/supabase/database.types.ts`
-  - [x] Types écrits à la main au format de `supabase gen types`, calqués sur la migration
-  - [ ] Régénérer avec `npm run db:types` dès qu'une base Supabase est disponible (Docker ou projet lié)
-- [ ] Tests RLS : un test d'intégration vérifie qu'un joueur B ne peut lire ni le rôle, ni les ordres, ni les votes du joueur A avant `SCORING`
-  - [x] Test écrit : `tests/integration/rls.test.ts`, lancé par `npm run test:rls` (`SUPABASE_ENV_FILE=.env.hosted.local` pour le projet hébergé)
-  - [ ] Le faire passer sur une vraie base Supabase avec la migration appliquée
+- [x] Génération des types : `npx supabase gen types typescript --local > src/lib/supabase/database.types.ts` (raccourci : `npm run db:types`)
+- [x] Tests RLS : un test d'intégration vérifie qu'un joueur B ne peut lire ni le rôle, ni les ordres, ni les votes du joueur A avant `SCORING`
+  - `tests/integration/rls.test.ts`, lancé par `npm run test:rls` (Supabase local démarré). `SUPABASE_ENV_FILE=.env.hosted.local` pour viser le projet hébergé
 
 **Terminé quand** : la migration s'applique en local (`npx supabase db reset`) et les tests RLS passent.
 
