@@ -4,6 +4,7 @@ export * from "./content/orders";
 export * from "./content/words";
 export * from "./double-face";
 export * from "./errors";
+export * from "./lobby";
 export * from "./random";
 export * from "./roles";
 export * from "./scoring";
