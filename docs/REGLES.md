@@ -1,0 +1,190 @@
+# Règles du jeu — Rift Suspects
+
+> Nom de travail : **Rift Suspects** (à changer librement).
+> Jeu de déduction sociale à jouer pendant une partie de League of Legends entre amis, sur le modèle d'*Among Legends* (Solary).
+> Le site sert de « maître du jeu » : il distribue les rôles secrets, envoie des consignes, recueille les stats de fin de partie, gère le vote et compte les points.
+
+---
+
+## 1. Principe
+
+1. Les joueurs rejoignent un **salon** avec un code, depuis leur téléphone ou leur PC.
+2. Au début de chaque manche, chaque joueur reçoit un **rôle secret**.
+3. Tout le monde lance la partie de LoL.
+4. Après la partie, on saisit le **résultat** et les **stats** de chaque joueur.
+5. **Débat** chronométré en vocal, puis **vote** : chaque joueur essaie de deviner le **rôle de chacun de ses coéquipiers**.
+6. Les rôles sont révélés et les **points** sont attribués. On enchaîne sur la manche suivante.
+
+---
+
+## 2. Salon et équipes
+
+### Formats
+L'hôte choisit le format à la création du salon (modifiable tant qu'on est dans le lobby) :
+
+| Format | Description | Joueurs |
+|---|---|---|
+| **1 équipe** | Tous les joueurs du salon sont dans la même équipe LoL. Les autres places de la partie (alliés et adversaires) sont occupées par des **inconnus**. | 3 à 5 |
+| **2 équipes** | Deux équipes du salon jouent dans la même partie, l'une contre l'autre. On peut aussi les faire jouer dans deux parties séparées. Les places restantes sont occupées par des inconnus. | 3 à 5 **par équipe**. Les deux équipes peuvent avoir des tailles différentes (ex. 5 contre 3). Total : 6 à 10. |
+
+Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont des inconnus. Ils n'ont aucun rôle et sont ignorés par le jeu.
+
+### Règles du lobby
+- Chaque joueur choisit son équipe (A ou B) en format 2 équipes. L'hôte peut déplacer les joueurs et équilibrer automatiquement.
+- On ne peut lancer la manche que si **chaque équipe compte entre 3 et 5 joueurs**.
+- Pseudos uniques dans le salon, 20 caractères maximum.
+- Les rôles, le vote et les stats sont gérés **équipe par équipe** (voir §3, §5 et §6). Le débat et le classement sont communs à tout le salon.
+
+---
+
+## 3. Rôles
+
+### Rôles d'Among Legends (activés par défaut)
+
+| Rôle | Objectif | Ce qu'il sait / reçoit |
+|---|---|---|
+| **Imposteur** | Faire **perdre** son équipe sans se faire démasquer. | Rien de plus. |
+| **Super-héros** | **Gagner** absolument (gros malus en cas de défaite). Il est récompensé s'il termine premier de son équipe en kills, en dégâts ou en assists. | Rien de plus. |
+| **Serpentin** | Gagner la partie tout en étant celui de son équipe qui a le **plus de morts** et qui fait le **plus de dégâts**. | Rien de plus. |
+| **Droïde** | Gagner la partie tout en **obéissant aux ordres** que le site lui envoie pendant la partie (ex. « Ping 5 fois un objectif dans les 60 s »). | Reçoit des ordres en direct. |
+| **Double-face** | Son camp **change toutes les 7 minutes** : en mode « allié », il doit faire gagner son équipe. En mode « imposteur », il doit la faire perdre. Il est jugé sur le mode qu'il a au **moment où la partie se termine**. | Le site lui affiche son mode actuel et le prévient à chaque changement. |
+| **Roméo** | Gagner la partie, et **mourir à chaque fois que son âme sœur meurt**. | Connaît son âme sœur (un coéquipier tiré au hasard). L'âme sœur, elle, n'est pas au courant. |
+| **Escroc** | **Se faire voter comme Imposteur** par un maximum de joueurs, tout en **gagnant** la partie (malus en cas de défaite). | Rien de plus. |
+
+### Rôles maison (désactivés par défaut, l'hôte peut les activer)
+
+| Rôle | Objectif | Ce qu'il sait / reçoit |
+|---|---|---|
+| **Oracle** | Gagner la partie. | Connaît le **rôle exact d'un coéquipier**, tiré au hasard parmi ceux qui ne sont pas l'Imposteur. |
+| **Bavard** | Gagner la partie, en plaçant un **mot secret** dans le vocal sans se faire remarquer. | Connaît son mot secret, tiré de la banque de mots. |
+
+### Distribution
+- La distribution se fait **par équipe**, de façon aléatoire et **côté serveur**. Aucun client ne doit pouvoir lire le rôle d'un autre joueur avant la révélation.
+- Chaque équipe a **au moins 1 Imposteur**. Réglage : 1 par défaut, ou 2 si l'équipe compte 5 joueurs.
+- Les autres joueurs reçoivent chacun un rôle **différent**, tiré parmi les rôles actifs. Un même rôle ne peut pas apparaître deux fois dans une équipe, sauf l'Imposteur s'il y en a 2.
+- Comme il y a plus de rôles que de joueurs, tous les rôles actifs ne sont **pas forcément en jeu**. C'est ce qui rend le vote intéressant.
+- Si l'hôte désactive trop de rôles pour remplir une équipe, le lancement est bloqué avec un message clair. Il faut au moins *(taille de la plus grande équipe − nombre d'Imposteurs)* rôles non-Imposteur actifs.
+- L'âme sœur de Roméo et la cible de l'Oracle sont choisies **dans la même équipe**.
+- Le Double-face reçoit un **mode de départ aléatoire** (allié ou imposteur).
+
+---
+
+## 4. Déroulé d'une manche (machine à états)
+
+```
+LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING → (REVEAL suivante ou FIN)
+```
+
+| Phase | Ce qui se passe | Qui avance la phase |
+|---|---|---|
+| `LOBBY` | Les joueurs rejoignent le salon et se répartissent dans les équipes. L'hôte règle le format, les rôles actifs, le nombre de manches et les durées. | L'hôte (« Lancer ») |
+| `REVEAL` | Chaque joueur **maintient appuyé** pour voir son rôle et ses infos secrètes, puis valide « J'ai vu ». | Automatique quand tous ont validé, ou l'hôte force |
+| `PLAYING` | L'hôte appuie sur « Top départ » quand le chrono de LoL affiche 0:00. Le chrono du site sert de référence pour le Double-face (changement de mode toutes les 7 min) et pour les ordres du Droïde (1 ordre toutes les 4 à 7 min, au hasard). | L'hôte (« Partie terminée ») |
+| `STATS` | Saisie des infos de fin de partie (voir §5). | L'hôte valide une fois toutes les équipes complètes |
+| `DEBATE` | Chrono de débat commun à tout le salon (5 min par défaut, réglable). | Fin du chrono, ou l'hôte passe |
+| `VOTING` | Chaque joueur attribue un rôle à **chacun de ses coéquipiers** (voir §6). | Automatique quand tous ont voté, ou fin du chrono (3 min par défaut) |
+| `SCORING` | Révélation animée des rôles, des votes et des points de la manche, puis du classement général. | L'hôte (« Manche suivante » ou « Terminer ») |
+
+---
+
+## 5. Infos de fin de partie (phase `STATS`)
+
+Ces infos servent à calculer les points du Super-héros, du Serpentin et du Double-face.
+
+### Par équipe
+- **Résultat** : Victoire ou Défaite. En format 2 équipes, une option « même partie » remplit automatiquement le résultat inverse pour l'autre équipe.
+- **Durée de la partie** (mm:ss, lue sur l'écran de fin de LoL). Elle sert à déterminer le mode final du Double-face. Le chrono du site pré-remplit la valeur, qu'on peut corriger.
+
+### Par joueur
+Chaque joueur saisit **ses propres stats** depuis l'écran de fin de LoL :
+- **Kills**, **Morts**, **Assists** (entiers ≥ 0)
+- **Dégâts infligés aux champions** (entier ≥ 0)
+
+L'hôte voit toutes les saisies, peut les corriger et valide.
+
+### Calcul des « premiers »
+- Les classements (**plus de kills**, **plus d'assists**, **plus de morts**, **plus de dégâts**) se font **à l'intérieur de chaque équipe du salon**, entre joueurs du salon uniquement. Les inconnus sont ignorés.
+- En cas d'**égalité**, tous les joueurs à égalité sont considérés comme premiers.
+
+### Mode final du Double-face
+`mode_final = mode_départ` inversé `floor(durée_en_minutes / 7)` fois.
+Exemple : départ « allié », partie de 30:12 → 4 changements → fin en mode « allié ».
+
+---
+
+## 6. Vote
+
+- Le vote se fait **à l'intérieur de son équipe** : chaque joueur voit la liste de ses coéquipiers du salon (pas lui-même).
+- Pour **chaque** coéquipier, il choisit le rôle qu'il pense être le sien, parmi **tous les rôles actifs de la partie**, même ceux qui ne sont peut-être pas en jeu.
+- On peut donner le même rôle à plusieurs coéquipiers.
+- Le vote n'est validé que si **tous** les coéquipiers ont reçu un rôle. Une fois confirmé, il est verrouillé.
+- Pendant le vote, on voit seulement **qui a fini de voter**, jamais le contenu des votes.
+- À la révélation (`SCORING`), on affiche pour chaque joueur les rôles que les autres lui ont attribués.
+
+**Définitions** utilisées dans le barème :
+- Un **vote correct** : le rôle attribué à un coéquipier est son vrai rôle.
+- Un joueur **a découvert ton rôle** : il t'a attribué ton vrai rôle.
+- Un joueur **a voté « Imposteur » contre toi** : il t'a attribué le rôle Imposteur.
+
+---
+
+## 7. Points
+
+Barème repris d'Among Legends. Toutes les valeurs sont configurables dans les réglages avancés du salon.
+
+### Règles universelles (tous les rôles)
+
+| Condition | Points |
+|---|---|
+| Par vote correct (rôle d'un coéquipier bien deviné) | **+1** |
+| Par vote incorrect | **−1** |
+| Par coéquipier qui a **découvert** ton rôle | **−1** (sauf le Super-héros : aucun malus s'il est découvert) |
+| Par coéquipier qui n'a **pas découvert** ton rôle | **+1** |
+
+### Règles par rôle (s'ajoutent aux règles universelles)
+
+| Rôle | Victoire | Défaite | Bonus |
+|---|---|---|---|
+| **Imposteur** | **−3** | **+2** | +1 par coéquipier qui ne l'a **pas** désigné Imposteur. Ce bonus s'ajoute au +1 universel. |
+| **Super-héros** | **+2** | **−3** | +1 plus de dégâts · +1 plus d'assists · +1 plus de kills. Pas de malus s'il est découvert. |
+| **Serpentin** | **+2** | **−2** | +1 plus de dégâts · +1 plus de morts |
+| **Double-face** | — | — | **+2** si « bon timing » : mode final « allié » et victoire, **ou** mode final « imposteur » et défaite. Sinon 0. |
+| **Roméo** | **+2** | **−2** | +1 consigne respectée (considérée comme toujours acquise) |
+| **Droïde** | **+2** | **−2** | +1 consigne respectée (considérée comme toujours acquise) |
+| **Escroc** | **+2** | **−3** | +1 par coéquipier qui l'a désigné Imposteur |
+| **Oracle** *(maison)* | **+2** | **−2** | — |
+| **Bavard** *(maison)* | **+2** | **−2** | +1 mot secret placé (déclaratif, considéré comme acquis) |
+
+> Option du salon, désactivée par défaut : pour le Roméo, le Droïde et le Bavard, la consigne n'est plus considérée comme acquise d'office. L'équipe vote « a-t-il respecté sa consigne ? » (oui/non) à la majorité.
+
+> La logique de calcul vit dans un **module pur** (`src/lib/game/scoring.ts`). Elle doit être couverte à 100 % par les tests unitaires, avec au moins un test par ligne des tableaux ci-dessus.
+
+### Exemple de calcul
+Équipe de 4 : Anna (Imposteur), Bilal (Super-héros), Chloé (Escroc), Dylan (Serpentin). L'équipe **perd**.
+- Anna est désignée Imposteur par Bilal seulement. Chloé et Dylan lui ont attribué d'autres rôles.
+- Anna a deviné 1 rôle juste sur 3.
+
+Points d'Anna :
+- Votes : +1 − 2 = −1
+- Découverte : −1 (Bilal) +2 (Chloé, Dylan) = +1
+- Défaite : +2
+- Bonus « pas désignée Imposteur » : +2
+
+**Total : +4**
+
+---
+
+## 8. Banque de contenus
+
+- **Ordres du Droïde** (`src/lib/game/content/orders.ts`) : au moins 40 ordres, classés par difficulté. Exemples :
+  - « Achète une Pink Ward et pose-la dans les 2 prochaines minutes. »
+  - « Dis "gg" dans le chat de toutes les équipes à ton prochain kill. »
+  - « Va voir une autre lane pendant 30 secondes. »
+- **Mots secrets du Bavard** (`src/lib/game/content/words.ts`) : au moins 60 mots du quotidien, sans lien avec LoL, pour que ce soit drôle à placer (« aubergine », « parapluie »…).
+
+---
+
+## 9. Ce que le jeu n'est PAS
+
+- Pas un client LoL et pas une intégration à la partie : tout est déclaratif (résultat et stats saisis à la main).
+- Aucun asset Riot (splash arts, logos, sons) et aucun visuel de Solary ni d'Among Legends (logo, images, charte graphique). Les **mécaniques et les noms de rôles** viennent d'Among Legends, mais les textes et l'identité visuelle du site sont originaux.
