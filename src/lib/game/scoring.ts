@@ -1,18 +1,25 @@
+import { z } from "zod";
 import { finalMode } from "./double-face";
 import { MissingTeamResultError } from "./errors";
 import { leadersByTeam, type StatKey, type TeamLeaders } from "./stats";
-import type {
-  PlayerStats,
-  RoleAssignment,
-  RoleGuess,
-  RoomSettings,
-  RoundScore,
-  RuleCheck,
-  ScoreLine,
-  ScoreLineKey,
-  TeamResult,
+import {
+  SCORE_LINE_KEYS,
+  type PlayerStats,
+  type RoleAssignment,
+  type RoleGuess,
+  type RoomSettings,
+  type RoundScore,
+  type RuleCheck,
+  type ScoreLine,
+  type ScoreLineKey,
+  type TeamResult,
 } from "./types";
-import { isRuleRespected, tallyVotes, type VoteTally } from "./votes";
+import {
+  countedRuleChecks,
+  isRuleRespected,
+  tallyVotes,
+  type VoteTally,
+} from "./votes";
 
 /**
  * Points of a round for every player, with a line-by-line breakdown (REGLES.md §7).
@@ -28,6 +35,7 @@ export function scoreRound(
 ): RoundScore[] {
   const tallies = tallyVotes(roles, guesses);
   const leaders = leadersByTeam(roles, stats);
+  const checks = countedRuleChecks(roles, guesses, ruleChecks);
 
   return roles.map((self) => {
     const result = results.find((r) => r.team === self.team);
@@ -43,7 +51,7 @@ export function scoreRound(
         leaders: leaders[self.team],
         ruleRespected:
           !settings.votedRuleChecks ||
-          isRuleRespected(self.playerId, roles, ruleChecks),
+          isRuleRespected(self.playerId, roles, checks),
         settings,
       }),
     ].filter((l): l is ScoreLine => l !== null);
@@ -154,4 +162,17 @@ function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
     case "oracle":
       return [outcome(s.oracle)];
   }
+}
+
+const scoreLineSchema = z.object({
+  key: z.enum(SCORE_LINE_KEYS),
+  count: z.number(),
+  pointsEach: z.number(),
+  points: z.number(),
+}) satisfies z.ZodType<ScoreLine>;
+
+/** Reads a stored score breakdown (jsonb). Empty when malformed. */
+export function parseScoreBreakdown(input: unknown): ScoreLine[] {
+  const parsed = z.array(scoreLineSchema).safeParse(input);
+  return parsed.success ? parsed.data : [];
 }

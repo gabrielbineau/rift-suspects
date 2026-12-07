@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { leadersByTeam, teamLeaders } from "../stats";
+import {
+  fillMissingStats,
+  leadersByTeam,
+  statsInputSchema,
+  teamLeaders,
+} from "../stats";
 import type { PlayerStats } from "../types";
 
 const s = (
@@ -83,5 +88,39 @@ describe("leadersByTeam (§5)", () => {
     );
     expect(leaders.A.kills).toEqual(["a1"]);
     expect(leaders.B.kills).toEqual([]);
+  });
+});
+
+describe("fillMissingStats (§5: stats not entered count as 0)", () => {
+  it("gives 0 everywhere to players who entered nothing, in the players' order", () => {
+    expect(
+      fillMissingStats(["anna", "bilal"], [s("bilal", 3, 2, 1, 9000)]),
+    ).toEqual([s("anna", 0, 0, 0, 0), s("bilal", 3, 2, 1, 9000)]);
+  });
+
+  it("ignores stats of anyone who is not a player of the round", () => {
+    expect(fillMissingStats(["anna"], [s("ghost", 9, 9, 9, 9)])).toEqual([
+      s("anna", 0, 0, 0, 0),
+    ]);
+  });
+});
+
+describe("statsInputSchema (§5)", () => {
+  it("accepts whole numbers ≥ 0", () => {
+    expect(
+      statsInputSchema.parse({ kills: 4, deaths: 0, assists: 12, damage: 23456 }),
+    ).toEqual({ kills: 4, deaths: 0, assists: 12, damage: 23456 });
+  });
+
+  it("refuses negative, fractional, missing or absurd values", () => {
+    const ok = { kills: 1, deaths: 1, assists: 1, damage: 1 };
+    for (const bad of [
+      { ...ok, kills: -1 },
+      { ...ok, deaths: 1.5 },
+      { ...ok, assists: 1000 },
+      { ...ok, damage: 10_000_000 },
+      { kills: 1, deaths: 1, assists: 1 },
+    ])
+      expect(statsInputSchema.safeParse(bad).success).toBe(false);
   });
 });

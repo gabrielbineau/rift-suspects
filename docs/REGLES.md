@@ -115,6 +115,11 @@ Chaque joueur saisit **ses propres stats** depuis l'écran de fin de LoL :
 
 L'hôte voit toutes les saisies, peut les corriger et valide.
 
+### Validation
+- L'hôte ne peut valider que lorsque **chaque équipe** a un résultat et une durée.
+- Les stats d'un joueur qui n'a rien saisi comptent comme **0 partout** (kills, morts, assists, dégâts). L'hôte est prévenu avant de valider et peut les saisir à sa place.
+- La durée est pré-remplie au moment où l'hôte appuie sur « Partie terminée » : temps écoulé depuis le « Top départ ». Sans top départ, l'hôte la saisit.
+
 ### Calcul des « premiers »
 - Les classements (**plus de kills**, **plus d'assists**, **plus de morts**, **plus de dégâts**) se font **à l'intérieur de chaque équipe du salon**, entre joueurs du salon uniquement. Les inconnus sont ignorés.
 - En cas d'**égalité**, tous les joueurs à égalité sont considérés comme premiers, y compris quand tout le monde est à 0.
@@ -133,6 +138,7 @@ Exemple : départ « allié », partie de 30:12 → 4 changements → fin en mod
 - Le vote n'est validé que si **tous** les coéquipiers ont reçu un rôle. Une fois confirmé, il est verrouillé.
 - Pendant le vote, on voit seulement **qui a fini de voter**, jamais le contenu des votes.
 - À la révélation (`SCORING`), on affiche pour chaque joueur les rôles que les autres lui ont attribués.
+- Le chrono du vote et celui du débat reposent sur l'heure de fin enregistrée par le serveur. À la fin du chrono, la phase avance d'elle-même (n'importe quel client connecté le signale, le serveur vérifie l'heure).
 - **Vote absent** : si le chrono se termine avant qu'un joueur ait validé son vote, son vote est **neutre**. Il ne gagne ni ne perd de points de vote, et il compte comme n'ayant **pas découvert** le rôle de ses coéquipiers et ne les ayant **pas désignés Imposteur**.
 
 **Définitions** utilisées dans le barème :
@@ -170,6 +176,8 @@ Barème repris d'Among Legends. Toutes les valeurs sont configurables dans les r
 | **Bavard** *(maison)* | **+2** | **−2** | +1 mot secret placé (déclaratif, considéré comme acquis) |
 
 > Option du salon, désactivée par défaut : pour le Roméo, le Droïde et le Bavard, la consigne n'est plus considérée comme acquise d'office. L'équipe vote « a-t-il respecté sa consigne ? » (oui/non) à la majorité. Seuls ses coéquipiers votent, pas le joueur concerné. La consigne est acquise si les « oui » sont **au moins aussi nombreux** que les « non » (égalité = acquise). Si personne ne vote, elle est acquise.
+>
+> Pour ne révéler aucun rôle pendant le vote, la question « a-t-il respecté sa consigne ? » n'apparaît que lorsqu'on attribue à un coéquipier le rôle Roméo, Droïde ou Bavard, et la réponse est alors obligatoire. Seules comptent les réponses des coéquipiers qui ont deviné le **vrai** rôle du joueur : une réponse sur un coéquipier désigné Droïde alors qu'il est Roméo est ignorée.
 
 > La logique de calcul vit dans un **module pur** (`src/lib/game/scoring.ts`). Elle doit être couverte à 100 % par les tests unitaires, avec au moins un test par ligne des tableaux ci-dessus.
 

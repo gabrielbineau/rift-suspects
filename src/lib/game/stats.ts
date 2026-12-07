@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { PlayerStats, TeamId } from "./types";
 
 export const STAT_KEYS = ["kills", "deaths", "assists", "damage"] as const;
@@ -25,4 +26,36 @@ export function leadersByTeam(
   const statsOf = (team: TeamId) =>
     stats.filter((s) => teamOf.get(s.playerId) === team);
   return { A: teamLeaders(statsOf("A")), B: teamLeaders(statsOf("B")) };
+}
+
+export const MAX_KDA = 999;
+export const MAX_DAMAGE = 9_999_999;
+
+/** A player's stats as entered from LoL's end screen (REGLES.md §5). */
+export const statsInputSchema = z.object({
+  kills: z.number().int().min(0).max(MAX_KDA),
+  deaths: z.number().int().min(0).max(MAX_KDA),
+  assists: z.number().int().min(0).max(MAX_KDA),
+  damage: z.number().int().min(0).max(MAX_DAMAGE),
+});
+export type StatsInput = z.infer<typeof statsInputSchema>;
+
+/**
+ * Stats of every player of the round, in `playerIds` order. Players who
+ * entered nothing get 0 everywhere; anyone else is ignored.
+ */
+export function fillMissingStats(
+  playerIds: readonly string[],
+  stats: readonly PlayerStats[],
+): PlayerStats[] {
+  return playerIds.map(
+    (playerId) =>
+      stats.find((s) => s.playerId === playerId) ?? {
+        playerId,
+        kills: 0,
+        deaths: 0,
+        assists: 0,
+        damage: 0,
+      },
+  );
 }

@@ -50,7 +50,10 @@ export type VoteIssue =
   | "notTeammate"
   | "inactiveRole"
   | "duplicateTarget"
-  | "missingTarget";
+  | "missingTarget"
+  | "missingRuleCheck"
+  | "unexpectedRuleCheck"
+  | "duplicateRuleCheck";
 
 export class InvalidVoteError extends GameError {
   readonly code = "INVALID_VOTE";

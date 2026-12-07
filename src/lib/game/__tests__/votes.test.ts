@@ -3,9 +3,12 @@ import { InvalidVoteError } from "../errors";
 import type { RoleAssignment, RoleGuess, RoleId, TeamId } from "../types";
 import {
   ballotSchema,
+  countedRuleChecks,
   isRuleRespected,
+  ruleCheckBallotSchema,
   tallyVotes,
   validateBallot,
+  validateRuleChecks,
   type Ballot,
 } from "../votes";
 
@@ -286,5 +289,86 @@ describe("isRuleRespected (option « consignes votées », §7)", () => {
 
   it("is respected for an unknown player", () => {
     expect(isRuleRespected("nobody", roles, [])).toBe(true);
+  });
+});
+
+describe("validateRuleChecks (option « consignes votées », §7)", () => {
+  // Anna guessed Bilal as Roméo, Chloé as Bavard and Dylan as Imposteur.
+  const guesses = [
+    guess("anna", "bilal", "romeo"),
+    guess("anna", "chloe", "chatterbox"),
+    guess("anna", "dylan", "impostor"),
+  ];
+  const yes = (targetId: string, respected = true) => ({
+    targetId,
+    respected,
+  });
+  const run = (checks: { targetId: string; respected: boolean }[], enabled = true) =>
+    validateRuleChecks({ voterId: "anna", guesses, checks, enabled });
+
+  it("asks exactly one yes/no for each teammate guessed as Roméo, Droïde or Bavard", () => {
+    expect(run([yes("bilal"), yes("chloe", false)])).toEqual([
+      { voterId: "anna", targetId: "bilal", respected: true },
+      { voterId: "anna", targetId: "chloe", respected: false },
+    ]);
+  });
+
+  it("refuses a missing answer", () => {
+    expect(issueOf(() => run([yes("bilal")]))).toBe("missingRuleCheck");
+  });
+
+  it("refuses an answer about a teammate guessed with another role", () => {
+    expect(issueOf(() => run([yes("bilal"), yes("chloe"), yes("dylan")]))).toBe(
+      "unexpectedRuleCheck",
+    );
+  });
+
+  it("refuses two answers about the same teammate", () => {
+    expect(
+      issueOf(() => run([yes("bilal"), yes("bilal"), yes("chloe")])),
+    ).toBe("duplicateRuleCheck");
+  });
+
+  it("asks nothing when the option is off", () => {
+    expect(run([], false)).toEqual([]);
+    expect(issueOf(() => run([yes("bilal")], false))).toBe(
+      "unexpectedRuleCheck",
+    );
+  });
+
+  it("parses the answers shape with Zod", () => {
+    expect(ruleCheckBallotSchema.safeParse([yes("bilal")]).success).toBe(true);
+    expect(
+      ruleCheckBallotSchema.safeParse([{ targetId: "bilal", respected: "oui" }])
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("countedRuleChecks (option « consignes votées », §7)", () => {
+  const roles = [
+    assign("romeo", "romeo"),
+    assign("b", "impostor"),
+    assign("c", "superhero"),
+  ];
+  const check = (voterId: string) => ({
+    voterId,
+    targetId: "romeo",
+    respected: false,
+  });
+
+  it("keeps only answers of voters who guessed the target's real role", () => {
+    const checks = [check("b"), check("c")];
+    expect(
+      countedRuleChecks(
+        roles,
+        [guess("b", "romeo", "romeo"), guess("c", "romeo", "droid")],
+        checks,
+      ),
+    ).toEqual([check("b")]);
+  });
+
+  it("drops answers without a matching guess", () => {
+    expect(countedRuleChecks(roles, [], [check("b")])).toEqual([]);
   });
 });

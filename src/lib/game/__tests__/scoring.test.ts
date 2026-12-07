@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MissingTeamResultError } from "../errors";
-import { scoreRound } from "../scoring";
+import { parseScoreBreakdown, scoreRound } from "../scoring";
 import { DEFAULT_SETTINGS, parseSettings } from "../settings";
 import type {
   GameOutcome,
@@ -346,17 +346,36 @@ describe.each([
       targetId: "me",
       respected,
     });
+    // The question is only asked to teammates who guessed the role right.
+    const guesses = ["t1", "t2", "t3"].map((t) => g(t, "me", role));
     const no = scoreOf(teamWith(role), {
       settings,
+      guesses,
       ruleChecks: [check("t1", false), check("t2", false), check("t3", true)],
     });
     expect(has(no, "ruleRespected")).toBe(false);
 
     const tie = scoreOf(teamWith(role), {
       settings,
+      guesses,
       ruleChecks: [check("t1", false), check("t2", true)],
     });
     expect(pts(tie, "ruleRespected")).toBe(1);
+  });
+
+  it("with the 'voted rules' option, ignores answers of teammates who guessed another role", () => {
+    const settings = { ...DEFAULT_SETTINGS, votedRuleChecks: true };
+    const other = role === "romeo" ? "droid" : "romeo";
+    const score = scoreOf(teamWith(role), {
+      settings,
+      guesses: [g("t1", "me", other), g("t2", "me", other)],
+      ruleChecks: [
+        { voterId: "t1", targetId: "me", respected: false },
+        { voterId: "t2", targetId: "me", respected: false },
+      ],
+    });
+    // Nobody who guessed right answered: the rule is granted.
+    expect(pts(score, "ruleRespected")).toBe(1);
   });
 });
 
@@ -465,5 +484,19 @@ describe("scoreRound", () => {
     expect(() =>
       scoreRound(teamWith("romeo"), [], [], [], DEFAULT_SETTINGS),
     ).toThrow(MissingTeamResultError);
+  });
+});
+
+describe("parseScoreBreakdown", () => {
+  it("reads back a stored breakdown", () => {
+    const { breakdown } = scoreOf(teamWith("impostor"), { outcome: "loss" });
+    expect(parseScoreBreakdown(JSON.parse(JSON.stringify(breakdown)))).toEqual(
+      breakdown,
+    );
+  });
+
+  it("returns an empty list for malformed data", () => {
+    expect(parseScoreBreakdown(null)).toEqual([]);
+    expect(parseScoreBreakdown([{ key: "nope", count: 1 }])).toEqual([]);
   });
 });

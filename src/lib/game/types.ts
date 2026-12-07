@@ -135,21 +135,23 @@ export interface RuleCheck {
   respected: boolean;
 }
 
-export type ScoreLineKey =
-  | "correctGuess"
-  | "wrongGuess"
-  | "discovered"
-  | "undiscovered"
-  | "win"
-  | "loss"
-  | "notDesignatedImpostor"
-  | "designatedImpostor"
-  | "topDamage"
-  | "topAssists"
-  | "topKills"
-  | "topDeaths"
-  | "goodTiming"
-  | "ruleRespected";
+export const SCORE_LINE_KEYS = [
+  "correctGuess",
+  "wrongGuess",
+  "discovered",
+  "undiscovered",
+  "win",
+  "loss",
+  "notDesignatedImpostor",
+  "designatedImpostor",
+  "topDamage",
+  "topAssists",
+  "topKills",
+  "topDeaths",
+  "goodTiming",
+  "ruleRespected",
+] as const;
+export type ScoreLineKey = (typeof SCORE_LINE_KEYS)[number];
 
 /** One line of the score breakdown, e.g. "2 × correct guess = +2". */
 export interface ScoreLine {

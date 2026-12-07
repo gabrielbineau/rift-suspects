@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { InvalidVoteError } from "./errors";
-import { MANDATORY_ROLE } from "./roles";
+import { MANDATORY_ROLE, RULE_CHECKED_ROLES } from "./roles";
 import {
   ROLE_IDS,
   type RoleAssignment,
@@ -156,4 +156,60 @@ export function isRuleRespected(
   }
   const yes = [...votes.values()].filter(Boolean).length;
   return yes >= votes.size - yes;
+}
+
+/** Shape of the "did they respect their rule?" answers sent with a ballot. */
+export const ruleCheckBallotSchema = z
+  .array(z.object({ targetId: z.string().min(1), respected: z.boolean() }))
+  .max(4);
+export type RuleCheckBallot = z.infer<typeof ruleCheckBallotSchema>;
+
+/**
+ * Validates a voter's rule answers (option `votedRuleChecks`, REGLES.md §7):
+ * exactly one yes/no for each teammate they guessed as Roméo, Droïde or
+ * Bavard, and nothing else. `guesses` is the voter's already validated ballot.
+ */
+export function validateRuleChecks(input: {
+  voterId: string;
+  guesses: readonly RoleGuess[];
+  checks: RuleCheckBallot;
+  enabled: boolean;
+}): RuleCheck[] {
+  const { voterId, guesses, checks, enabled } = input;
+  const asked = new Set(
+    enabled
+      ? guesses
+          .filter(
+            (g) =>
+              g.voterId === voterId && RULE_CHECKED_ROLES.includes(g.guessedRole),
+          )
+          .map((g) => g.targetId)
+      : [],
+  );
+  const seen = new Set<string>();
+  for (const { targetId } of checks) {
+    if (!asked.has(targetId)) throw new InvalidVoteError("unexpectedRuleCheck");
+    if (seen.has(targetId)) throw new InvalidVoteError("duplicateRuleCheck");
+    seen.add(targetId);
+  }
+  if (seen.size !== asked.size) throw new InvalidVoteError("missingRuleCheck");
+  return checks.map((c) => ({ voterId, ...c }));
+}
+
+/**
+ * Rule answers that count: the question was about the role the voter guessed,
+ * so only answers of voters who guessed the target's real role are kept.
+ */
+export function countedRuleChecks(
+  assignments: readonly RoleAssignment[],
+  guesses: readonly RoleGuess[],
+  checks: readonly RuleCheck[],
+): RuleCheck[] {
+  return checks.filter((c) => {
+    const real = assignments.find((a) => a.playerId === c.targetId)?.role;
+    const guessed = guesses.find(
+      (g) => g.voterId === c.voterId && g.targetId === c.targetId,
+    )?.guessedRole;
+    return real !== undefined && guessed === real;
+  });
 }
