@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_ACTIVE_ROLES, ROLES, RULE_CHECKED_ROLES, getRole } from "../roles";
+import { ROLE_IDS } from "../types";
+
+describe("roles (§3)", () => {
+  it("defines every role with a name, an objective and a description", () => {
+    for (const id of ROLE_IDS) {
+      const role = getRole(id);
+      expect(role.id).toBe(id);
+      expect(role.name.length).toBeGreaterThan(0);
+      expect(role.objective.length).toBeGreaterThan(0);
+      expect(role.description.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("enables the 7 Among Legends roles by default", () => {
+    expect([...DEFAULT_ACTIVE_ROLES].sort()).toEqual(
+      ["impostor", "superhero", "serpentine", "droid", "twoFace", "romeo", "swindler"].sort(),
+    );
+  });
+
+  it("disables the 2 house roles (Oracle, Bavard) by default", () => {
+    expect(ROLES.oracle.origin).toBe("house");
+    expect(ROLES.oracle.enabledByDefault).toBe(false);
+    expect(ROLES.chatterbox.origin).toBe("house");
+    expect(ROLES.chatterbox.enabledByDefault).toBe(false);
+  });
+
+  it("declares the secret info each role receives", () => {
+    expect(ROLES.romeo.secretInfo).toBe("soulmate");
+    expect(ROLES.oracle.secretInfo).toBe("oracleVision");
+    expect(ROLES.chatterbox.secretInfo).toBe("secretWord");
+    expect(ROLES.twoFace.secretInfo).toBe("twoFaceMode");
+    expect(ROLES.droid.secretInfo).toBe("droidOrders");
+    for (const id of ["impostor", "superhero", "serpentine", "swindler"] as const) {
+      expect(ROLES[id].secretInfo).toBe("none");
+    }
+  });
+
+  it("puts the rules of Roméo, Droïde and Bavard to a vote when the option is on", () => {
+    expect([...RULE_CHECKED_ROLES].sort()).toEqual(["chatterbox", "droid", "romeo"]);
+  });
+});

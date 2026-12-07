@@ -1,0 +1,62 @@
+import { fr } from "@/lib/i18n/fr";
+import { ROLE_IDS, type RoleId } from "./types";
+
+/** What a role learns or receives on top of its role (REGLES.md §3). */
+export type SecretInfoKind =
+  | "none"
+  | "soulmate"
+  | "oracleVision"
+  | "secretWord"
+  | "twoFaceMode"
+  | "droidOrders";
+
+export interface RoleDefinition {
+  id: RoleId;
+  name: string;
+  objective: string;
+  description: string;
+  /** "amongLegends" roles are on by default, "house" roles are off by default. */
+  origin: "amongLegends" | "house";
+  enabledByDefault: boolean;
+  secretInfo: SecretInfoKind;
+}
+
+type RoleMeta = Pick<RoleDefinition, "origin" | "secretInfo">;
+
+const META: Record<RoleId, RoleMeta> = {
+  impostor: { origin: "amongLegends", secretInfo: "none" },
+  superhero: { origin: "amongLegends", secretInfo: "none" },
+  serpentine: { origin: "amongLegends", secretInfo: "none" },
+  droid: { origin: "amongLegends", secretInfo: "droidOrders" },
+  twoFace: { origin: "amongLegends", secretInfo: "twoFaceMode" },
+  romeo: { origin: "amongLegends", secretInfo: "soulmate" },
+  swindler: { origin: "amongLegends", secretInfo: "none" },
+  oracle: { origin: "house", secretInfo: "oracleVision" },
+  chatterbox: { origin: "house", secretInfo: "secretWord" },
+};
+
+export const ROLES: Readonly<Record<RoleId, RoleDefinition>> = Object.fromEntries(
+  ROLE_IDS.map((id) => [
+    id,
+    {
+      id,
+      ...fr.roles[id],
+      ...META[id],
+      enabledByDefault: META[id].origin === "amongLegends",
+    },
+  ]),
+) as Record<RoleId, RoleDefinition>;
+
+export const DEFAULT_ACTIVE_ROLES: readonly RoleId[] = ROLE_IDS.filter(
+  (id) => ROLES[id].enabledByDefault,
+);
+
+/** The Impostor is always in play: it cannot be turned off. */
+export const MANDATORY_ROLE: RoleId = "impostor";
+
+/** Roles whose rule ("consigne") can be put to a team vote. */
+export const RULE_CHECKED_ROLES: readonly RoleId[] = ["romeo", "droid", "chatterbox"];
+
+export function getRole(id: RoleId): RoleDefinition {
+  return ROLES[id];
+}
