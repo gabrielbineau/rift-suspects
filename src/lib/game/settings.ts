@@ -1,0 +1,128 @@
+import { z } from "zod";
+import { DEFAULT_ACTIVE_ROLES, MANDATORY_ROLE } from "./roles";
+import { ROLE_IDS, ROOM_FORMATS, type RoomSettings, type ScoringScale } from "./types";
+
+/** Default scoring scale, from docs/REGLES.md §7. */
+export const DEFAULT_SCORING: ScoringScale = {
+  universal: { correctGuess: 1, wrongGuess: -1, discovered: -1, undiscovered: 1 },
+  impostor: { win: -3, loss: 2, notDesignatedImpostor: 1 },
+  superhero: { win: 2, loss: -3, topDamage: 1, topAssists: 1, topKills: 1 },
+  serpentine: { win: 2, loss: -2, topDamage: 1, topDeaths: 1 },
+  twoFace: { goodTiming: 2 },
+  romeo: { win: 2, loss: -2, ruleRespected: 1 },
+  droid: { win: 2, loss: -2, ruleRespected: 1 },
+  swindler: { win: 2, loss: -3, designatedImpostor: 1 },
+  oracle: { win: 2, loss: -2 },
+  chatterbox: { win: 2, loss: -2, ruleRespected: 1 },
+};
+
+export const DEFAULT_SETTINGS: RoomSettings = {
+  format: "single",
+  activeRoles: [...DEFAULT_ACTIVE_ROLES],
+  impostorsPerTeam: 1,
+  rounds: 3,
+  debateSeconds: 300,
+  votingSeconds: 180,
+  votedRuleChecks: false,
+  scoring: DEFAULT_SCORING,
+};
+
+/** A point value of the scale: an integer, falling back to its default when missing. */
+const pts = (fallback: number) => z.number().int().min(-20).max(20).default(fallback);
+
+const d = DEFAULT_SCORING;
+
+export const scoringScaleSchema = z
+  .object({
+    universal: z
+      .object({
+        correctGuess: pts(d.universal.correctGuess),
+        wrongGuess: pts(d.universal.wrongGuess),
+        discovered: pts(d.universal.discovered),
+        undiscovered: pts(d.universal.undiscovered),
+      })
+      .prefault({}),
+    impostor: z
+      .object({
+        win: pts(d.impostor.win),
+        loss: pts(d.impostor.loss),
+        notDesignatedImpostor: pts(d.impostor.notDesignatedImpostor),
+      })
+      .prefault({}),
+    superhero: z
+      .object({
+        win: pts(d.superhero.win),
+        loss: pts(d.superhero.loss),
+        topDamage: pts(d.superhero.topDamage),
+        topAssists: pts(d.superhero.topAssists),
+        topKills: pts(d.superhero.topKills),
+      })
+      .prefault({}),
+    serpentine: z
+      .object({
+        win: pts(d.serpentine.win),
+        loss: pts(d.serpentine.loss),
+        topDamage: pts(d.serpentine.topDamage),
+        topDeaths: pts(d.serpentine.topDeaths),
+      })
+      .prefault({}),
+    twoFace: z.object({ goodTiming: pts(d.twoFace.goodTiming) }).prefault({}),
+    romeo: z
+      .object({
+        win: pts(d.romeo.win),
+        loss: pts(d.romeo.loss),
+        ruleRespected: pts(d.romeo.ruleRespected),
+      })
+      .prefault({}),
+    droid: z
+      .object({
+        win: pts(d.droid.win),
+        loss: pts(d.droid.loss),
+        ruleRespected: pts(d.droid.ruleRespected),
+      })
+      .prefault({}),
+    swindler: z
+      .object({
+        win: pts(d.swindler.win),
+        loss: pts(d.swindler.loss),
+        designatedImpostor: pts(d.swindler.designatedImpostor),
+      })
+      .prefault({}),
+    oracle: z.object({ win: pts(d.oracle.win), loss: pts(d.oracle.loss) }).prefault({}),
+    chatterbox: z
+      .object({
+        win: pts(d.chatterbox.win),
+        loss: pts(d.chatterbox.loss),
+        ruleRespected: pts(d.chatterbox.ruleRespected),
+      })
+      .prefault({}),
+  })
+  .prefault({});
+
+export const roomSettingsSchema = z.object({
+  format: z.enum(ROOM_FORMATS).default(DEFAULT_SETTINGS.format),
+  activeRoles: z
+    .array(z.enum(ROLE_IDS))
+    .refine((roles) => new Set(roles).size === roles.length, { message: "duplicateRole" })
+    .refine((roles) => roles.includes(MANDATORY_ROLE), { message: "impostorRequired" })
+    .default(() => [...DEFAULT_SETTINGS.activeRoles]),
+  impostorsPerTeam: z
+    .union([z.literal(1), z.literal(2)])
+    .default(DEFAULT_SETTINGS.impostorsPerTeam),
+  rounds: z.number().int().min(1).max(20).default(DEFAULT_SETTINGS.rounds),
+  debateSeconds: z.number().int().min(30).max(1800).default(DEFAULT_SETTINGS.debateSeconds),
+  votingSeconds: z.number().int().min(30).max(900).default(DEFAULT_SETTINGS.votingSeconds),
+  votedRuleChecks: z.boolean().default(DEFAULT_SETTINGS.votedRuleChecks),
+  scoring: scoringScaleSchema,
+});
+
+// Compile-time check: the schema output and RoomSettings must stay identical.
+type SchemaOutput = z.output<typeof roomSettingsSchema>;
+type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const schemaMatchesType: Equal<SchemaOutput, RoomSettings> = true;
+void schemaMatchesType;
+
+/** Validates untrusted settings (e.g. a jsonb column or a form) and fills in defaults. */
+export function parseSettings(input: unknown): RoomSettings {
+  return roomSettingsSchema.parse(input);
+}
