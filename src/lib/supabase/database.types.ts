@@ -141,6 +141,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"round_progress": {
+                  Row: {
+                    "done_at": string,"player_id": string,"round_id": string,"step": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "done_at"?: string,"player_id": string,"round_id": string,"step": string
+                  }
+                  Update: {
+                    "done_at"?: string,"player_id"?: string,"round_id"?: string,"step"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "round_progress_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "round_progress_round_id_fkey"
+      columns: ["round_id"]
+isOneToOne: false
+      referencedRelation: "rounds"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"round_roles": {
                   Row: {
                     "player_id": string,"role": string,"round_id": string,"secret": Json | null,"seen_at": string | null
@@ -279,6 +305,9 @@ isOneToOne: false
                            },
 "is_room_member":
 { Args: { "p_room_id": string }; Returns: boolean
+                           },
+"my_next_droid_order_at":
+{ Args: { "p_round_id": string }; Returns: string
                            },
 "player_in_round_room":
 { Args: { "p_player_id": string,"p_round_id": string }; Returns: boolean

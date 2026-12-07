@@ -350,3 +350,42 @@ describe("player stats", () => {
     }
   });
 });
+
+describe("round progress (who has seen their role, never what)", () => {
+  it("members read it, strangers do not, clients cannot write it", async () => {
+    must(
+      await admin
+        .from("round_progress")
+        .insert({ round_id: roundId, player_id: playerA, step: "REVEAL" })
+        .select("player_id"),
+    );
+    const seen = must(await b.from("round_progress").select("player_id, step"));
+    expect(seen).toEqual([{ player_id: playerA, step: "REVEAL" }]);
+    expect(must(await c.from("round_progress").select("player_id"))).toEqual(
+      [],
+    );
+    const insert = await b
+      .from("round_progress")
+      .insert({ round_id: roundId, player_id: playerB, step: "REVEAL" });
+    expect(insert.error).not.toBeNull();
+  });
+});
+
+describe("next Droid order time", () => {
+  it("gives the Droid the time of their next order only", async () => {
+    const next = must(
+      await a.rpc("my_next_droid_order_at", { p_round_id: roundId }),
+    );
+    const minutes = (new Date(next).getTime() - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(9);
+    expect(minutes).toBeLessThanOrEqual(10);
+  });
+
+  it("tells nothing to another player", async () => {
+    const { data, error } = await b.rpc("my_next_droid_order_at", {
+      p_round_id: roundId,
+    });
+    expect(error).toBeNull();
+    expect(data).toBeNull();
+  });
+});
