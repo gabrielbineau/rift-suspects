@@ -53,7 +53,7 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 
 ## Phase 2 — Base de données et sécurité (1 jour)
 
-- [ ] Migration `supabase/migrations/0001_init.sql` :
+- [x] Migration `supabase/migrations/0001_init.sql` :
   - `rooms` (id, code unique sur 5 caractères, host_id, format, phase, settings jsonb, current_round, created_at)
   - `players` (id, room_id, user_id, nickname, team, is_host, total_score, joined_at)
   - `rounds` (id, room_id, number, phase, phase_ends_at, game_started_at)
@@ -63,15 +63,22 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
   - `player_stats` (round_id, player_id, kills, deaths, assists, damage, validated_by_host)
   - `role_guesses` (round_id, voter_id, target_id, guessed_role) 🔒
   - `rule_checks` (round_id, voter_id, target_id, respected) 🔒 : vote « consigne respectée ? », utilisé seulement si l'option est activée
-  - `round_scores` (round_id, player_id, points, breakdown jsonb)
-- [ ] **RLS sur toutes les tables**. Règles clés :
+  - `round_scores` (round_id, player_id, role, points, breakdown jsonb) : `role` y est recopié pour que la révélation en `SCORING` n'ait jamais besoin de lire `round_roles` des autres
+  - Vérifiée sur Postgres (PGlite, schéma `auth` simulé) : la migration s'applique et les règles RLS ci-dessous se comportent comme prévu
+- [x] **RLS sur toutes les tables**. Règles clés :
   - Un joueur ne lit **que sa propre ligne** de `round_roles` et de `droid_orders`
   - `role_guesses` : un joueur ne lit que ses propres votes jusqu'à la phase `SCORING`, puis tout le salon peut les lire
   - `player_stats` : chacun écrit les siennes pendant `STATS`, l'hôte peut corriger celles de tout le monde
   - Seul l'hôte peut modifier `rooms.settings`, `rooms.phase` et les équipes, et uniquement via les actions serveur
-- [ ] Toutes les écritures sensibles (distribution des rôles, changement de phase, calcul des scores) passent par des **Server Actions** qui utilisent la clé `service_role`, jamais par le client
+- [x] Toutes les écritures sensibles (distribution des rôles, changement de phase, calcul des scores) passent par des **Server Actions** qui utilisent la clé `service_role`, jamais par le client
+  - Les clients n'ont aucun droit d'écriture en base, sauf sur `player_stats` (colonnes de stats uniquement)
+  - Garde-fous `requireMember` / `requireHost` dans `src/lib/server/room-access.ts`, actions `startRound` et `advancePhase` dans `src/app/actions/game.ts`. L'action de calcul des scores (`END_VOTING`) viendra en phase 5
 - [ ] Génération des types : `npx supabase gen types typescript --local > src/lib/supabase/database.types.ts`
+  - [x] Types écrits à la main au format de `supabase gen types`, calqués sur la migration
+  - [ ] Régénérer avec `npm run db:types` dès qu'une base Supabase est disponible (Docker ou projet lié)
 - [ ] Tests RLS : un test d'intégration vérifie qu'un joueur B ne peut lire ni le rôle, ni les ordres, ni les votes du joueur A avant `SCORING`
+  - [x] Test écrit : `tests/integration/rls.test.ts`, lancé par `npm run test:rls` (`SUPABASE_ENV_FILE=.env.hosted.local` pour le projet hébergé)
+  - [ ] Le faire passer sur une vraie base Supabase avec la migration appliquée
 
 **Terminé quand** : la migration s'applique en local (`npx supabase db reset`) et les tests RLS passent.
 
