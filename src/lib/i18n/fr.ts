@@ -1,4 +1,5 @@
 import type {
+  GameOutcome,
   Phase,
   RoleId,
   ScoreLineKey,
@@ -117,6 +118,11 @@ export const fr = {
     GAME_ALREADY_STARTED: "Le chrono de la partie est déjà lancé.",
     CANNOT_KICK_SELF:
       "Tu ne peux pas t'expulser toi-même. Utilise « Quitter ».",
+    RESULTS_MISSING:
+      "Il manque le résultat ou la durée d'une équipe avant de valider.",
+    INVALID_VOTE: "Attribue un rôle actif à chacun de tes coéquipiers.",
+    ALREADY_VOTED: "Ton vote est déjà verrouillé.",
+    TOO_EARLY: "Le chrono n'est pas encore terminé.",
     UNKNOWN: "Une erreur est survenue. Réessaie.",
   },
 
@@ -259,6 +265,100 @@ export const fr = {
     droidNone:
       "Pas encore d'ordre. Le premier arrive entre 4 et 7 minutes de jeu.",
     droidSentAt: (clock: string) => `Reçu à ${clock}`,
+  },
+
+  outcomes: {
+    win: "Victoire",
+    loss: "Défaite",
+  } satisfies Record<GameOutcome, string>,
+
+  stats: {
+    title: "Saisie des stats",
+    myStats: "Tes stats de fin de partie",
+    myStatsHint: "Recopie-les depuis l'écran de fin de LoL.",
+    editFor: (nickname: string) => `Stats de ${nickname}`,
+    kills: "Kills",
+    deaths: "Morts",
+    assists: "Assists",
+    damage: "Dégâts aux champions",
+    save: "Enregistrer",
+    saved: "Stats enregistrées ✔",
+    cancel: "Annuler",
+    teamResults: "Résultat des équipes",
+    teamResultsHint:
+      "La durée est pré-remplie avec le chrono du site : corrige-la avec l'écran de fin de LoL.",
+    sameGame: "Même partie (l'autre équipe a le résultat inverse)",
+    result: "Résultat",
+    duration: "Durée de la partie",
+    minutes: "min",
+    seconds: "s",
+    saveResult: "Enregistrer le résultat",
+    resultSaved: "Résultat enregistré ✔",
+    resultMissing: "à saisir",
+    recap: "Récapitulatif",
+    player: "Joueur",
+    notEntered: "non saisi",
+    correct: "Corriger",
+    entered: (done: number, total: number) =>
+      `${done}/${total} joueurs ont saisi leurs stats`,
+    validate: "Valider et passer au débat",
+    validateMissing: (count: number) =>
+      `${count} joueur${count > 1 ? "s n'ont" : " n'a"} pas saisi ses stats : elles compteront comme 0. Valider quand même ?`,
+    waitingHost: "L'hôte vérifie les saisies et valide.",
+    teamResult: (team: string, outcome: string, duration: string) =>
+      `${team} : ${outcome} en ${duration}`,
+  },
+
+  timer: {
+    left: "Temps restant",
+    over: "Temps écoulé",
+  },
+
+  debate: {
+    title: "Débat",
+    hint: "Discutez en vocal : qui était qui ? Le vote commence à la fin du chrono.",
+    skip: "Passer au vote",
+    skipConfirm: "Arrêter le débat et passer au vote ?",
+  },
+
+  voting: {
+    title: "Vote",
+    hint: "Devine le rôle de chacun de tes coéquipiers. Un même rôle peut être donné plusieurs fois.",
+    pick: "Choisis un rôle",
+    roleFor: (nickname: string) => `Rôle de ${nickname}`,
+    ruleQuestion: "A-t-il respecté sa consigne ?",
+    yes: "Oui",
+    no: "Non",
+    submit: "Valider mon vote",
+    submitConfirm: "Une fois validé, ton vote est verrouillé. Valider ?",
+    locked: "Vote verrouillé ✔ En attente des autres joueurs…",
+    progress: (done: number, total: number) =>
+      `${done}/${total} joueurs ont voté`,
+    done: "a voté",
+    pending: "réfléchit…",
+  },
+
+  scoring: {
+    title: "Résultats de la manche",
+    roundOf: (round: number, total: number) => `Manche ${round}/${total}`,
+    realRole: "Son vrai rôle",
+    guessedBy: "Ce que ses coéquipiers ont voté",
+    noVote: "pas de vote",
+    points: "Points de la manche",
+    noPoints: "Aucun point cette manche.",
+    roundTotal: "Total de la manche",
+    line: (label: string, count: number) =>
+      count > 1 ? `${label} × ${count}` : label,
+    next: "Joueur suivant",
+    showAll: "Tout révéler",
+    ranking: "Classement général",
+    total: (points: number) => `${points} pt${Math.abs(points) > 1 ? "s" : ""}`,
+    nextRound: "Manche suivante",
+    finish: "Terminer la partie",
+    finishConfirm: "Terminer la partie maintenant ?",
+    lastRound: "C'était la dernière manche.",
+    waitingHost: "En attente de l'hôte pour la suite…",
+    loading: "Calcul des points…",
   },
 
   settings: {

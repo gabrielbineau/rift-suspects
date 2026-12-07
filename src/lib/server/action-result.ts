@@ -20,6 +20,8 @@ const GAME_ERROR_CODES: Partial<Record<string, ActionErrorCode>> = {
   INVALID_TRANSITION: "INVALID_TRANSITION",
   INVALID_TEAMS: "INVALID_TEAMS",
   NOT_ENOUGH_ROLES: "NOT_ENOUGH_ROLES",
+  INVALID_VOTE: "INVALID_VOTE",
+  MISSING_TEAM_RESULT: "RESULTS_MISSING",
 };
 
 /** Turns any error into an ActionResult; unexpected errors are logged server-side only. */

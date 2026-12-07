@@ -3,18 +3,13 @@
 import { z } from "zod";
 import {
   assignRoles,
+  gameDurationSeconds,
   nextPhase,
-  parseSettings,
-  PHASES,
   scheduleDroidOrders,
-  ROOM_FORMATS,
   TEAM_IDS,
   teamsInPlay,
   type GameEvent,
-  type Phase,
   type Player,
-  type RoomSettings,
-  type RoundState,
 } from "@/lib/game";
 import {
   ActionError,
@@ -27,49 +22,18 @@ import {
   type AdminClient,
   type RoomAccess,
 } from "@/lib/server/room-access";
+import {
+  commitRoomState,
+  currentRound,
+  requirePhase,
+  roomSettings,
+  roundState,
+  transition,
+  transitionOnce,
+} from "@/lib/server/room-state";
 import { secureRng } from "@/lib/server/rng";
 
-const phaseSchema = z.enum(PHASES);
-const formatSchema = z.enum(ROOM_FORMATS);
 const teamSchema = z.enum(TEAM_IDS);
-
-function roomSettings(room: RoomAccess["room"]): RoomSettings {
-  return {
-    ...parseSettings(room.settings),
-    format: formatSchema.parse(room.format),
-  };
-}
-
-function roundState(
-  room: RoomAccess["room"],
-  settings: RoomSettings,
-): RoundState {
-  return {
-    phase: phaseSchema.parse(room.phase),
-    round: room.current_round,
-    totalRounds: settings.rounds,
-  };
-}
-
-/**
- * Moves the room to `next` only if nobody changed it since we read it
- * (optimistic lock on phase + round). Throws CONFLICT otherwise.
- */
-async function commitRoomState(
-  admin: AdminClient,
-  room: RoomAccess["room"],
-  next: RoundState,
-): Promise<void> {
-  const { data, error } = await admin
-    .from("rooms")
-    .update({ phase: next.phase, current_round: next.round })
-    .eq("id", room.id)
-    .eq("phase", room.phase)
-    .eq("current_round", room.current_round)
-    .select("id");
-  if (error) throw error;
-  if (!data || data.length === 0) throw new ActionError("CONFLICT");
-}
 
 /**
  * Host only. Starts the next round (from LOBBY or SCORING): assigns secret
@@ -139,70 +103,15 @@ export async function startRound(roomCode: string): Promise<ActionResult> {
 }
 
 /**
- * Host-driven transitions that need no extra computation. END_VOTING is not
- * here: it computes scores and gets its own action with the voting phase.
+ * Host-driven transitions. VALIDATE_STATS and END_VOTING are not here: they
+ * check or compute data and have their own actions (round-end.ts).
  */
 const advanceEventSchema = z.enum([
   "END_REVEAL",
   "END_GAME",
-  "VALIDATE_STATS",
   "END_DEBATE",
   "FINISH",
 ] as const satisfies readonly GameEvent[]);
-
-/** Timed phases: their end is stored in `phase_ends_at`, clients only display it. */
-function phaseEndsAt(phase: Phase, settings: RoomSettings): string | null {
-  const seconds =
-    phase === "DEBATE"
-      ? settings.debateSeconds
-      : phase === "VOTING"
-        ? settings.votingSeconds
-        : null;
-  return seconds === null
-    ? null
-    : new Date(Date.now() + seconds * 1000).toISOString();
-}
-
-/**
- * Applies `event` through the engine's state machine and writes the new phase
- * to the room and its current round (with the end time of timed phases).
- */
-async function transition(
-  admin: AdminClient,
-  room: RoomAccess["room"],
-  event: GameEvent,
-): Promise<void> {
-  const settings = roomSettings(room);
-  // Throws InvalidTransitionError for a forbidden transition.
-  const next = nextPhase(roundState(room, settings), event);
-
-  await commitRoomState(admin, room, next);
-  const { error } = await admin
-    .from("rounds")
-    .update({
-      phase: next.phase,
-      phase_ends_at: phaseEndsAt(next.phase, settings),
-    })
-    .eq("room_id", room.id)
-    .eq("number", next.round);
-  if (error) throw error;
-}
-
-/** The round being played in the room. */
-async function currentRound(admin: AdminClient, room: RoomAccess["room"]) {
-  const { data, error } = await admin
-    .from("rounds")
-    .select("id, game_started_at")
-    .eq("room_id", room.id)
-    .eq("number", room.current_round)
-    .single();
-  if (error) throw error;
-  return data;
-}
-
-function requirePhase(room: RoomAccess["room"], phase: Phase): void {
-  if (room.phase !== phase) throw new ActionError("INVALID_TRANSITION");
-}
 
 /** Host only. Applies a phase transition through the engine's state machine. */
 export async function advancePhase(
@@ -214,7 +123,30 @@ export async function advancePhase(
     if (!parsedEvent.success) throw new ActionError("INVALID_INPUT");
     const { admin, room } = await requireHost(roomCode);
     await transition(admin, room, parsedEvent.data);
+    if (parsedEvent.data === "END_GAME") await prefillDurations(admin, room);
   });
+}
+
+/**
+ * STATS starts: prefill each team's game duration with the site's clock,
+ * from « Top départ » to now (REGLES.md §5). The host can correct it.
+ */
+async function prefillDurations(
+  admin: AdminClient,
+  room: RoomAccess["room"],
+): Promise<void> {
+  const round = await currentRound(admin, room);
+  const duration = gameDurationSeconds(
+    round.game_started_at ? new Date(round.game_started_at).getTime() : null,
+    Date.now(),
+  );
+  if (duration === null) return;
+  const { error } = await admin
+    .from("round_teams")
+    .update({ duration_seconds: duration })
+    .eq("round_id", round.id)
+    .is("duration_seconds", null);
+  if (error) throw error;
 }
 
 /**
@@ -250,13 +182,8 @@ export async function markRoleSeen(roomCode: string): Promise<ActionResult> {
     if (countError) throw countError;
     if (count !== 0) return;
 
-    try {
-      await transition(admin, room, "END_REVEAL");
-    } catch (error) {
-      // Another last player (or the host forcing it) already moved the room on.
-      if (!(error instanceof ActionError && error.code === "CONFLICT"))
-        throw error;
-    }
+    // Another last player (or the host forcing it) may have moved the room on.
+    await transitionOnce(admin, room, "END_REVEAL");
   });
 }
 
