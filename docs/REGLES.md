@@ -92,6 +92,12 @@ LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING → (RE
 
 « Manche suivante » n'est possible que tant que le nombre de manches réglé n'est pas atteint. « Terminer » est possible à n'importe quelle manche.
 
+### Précisions sur `REVEAL` et `PLAYING`
+- **Révélation** : la carte du rôle ne s'affiche que tant qu'on la **maintient appuyée**. Le bouton « J'ai vu » ne s'active qu'après l'avoir regardée au moins une fois. Tout le monde voit combien de joueurs ont validé, jamais leur rôle.
+- **Top départ** : l'hôte ne peut appuyer qu'une seule fois par manche. Avant le top départ, aucun chrono ne tourne et le Double-face reste dans son mode de départ.
+- **Ordres du Droïde** : ils sont planifiés côté serveur au top départ. Le premier arrive entre 4 et 7 min de jeu, puis un nouvel ordre toutes les 4 à 7 min, sur la première heure de jeu. Un même ordre n'est jamais envoyé deux fois dans une manche. Un ordre n'est visible par le Droïde qu'à partir de son heure d'envoi.
+- **Alertes secrètes** : à chaque bascule du Double-face et à chaque nouvel ordre du Droïde, le téléphone vibre et affiche un message **neutre** (« Nouvelle info secrète »). Le contenu ne s'affiche qu'en maintenant la carte appuyée, pour qu'un voisin ne devine pas le rôle.
+
 ---
 
 ## 5. Infos de fin de partie (phase `STATS`)

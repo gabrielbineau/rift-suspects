@@ -104,12 +104,12 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 
 ## Phase 4 — Révélation et phase de jeu (1–2 jours)
 
-- [ ] `REVEAL` : carte de rôle cachée, à **maintenir appuyée** pour la voir (anti-regard indiscret), avec les infos secrètes (âme sœur, rôle vu par l'Oracle, mot secret, mode de départ du Double-face), puis bouton « J'ai vu »
-- [ ] Indicateur « 4/6 joueurs ont vu leur rôle » visible par tous
-- [ ] `PLAYING` : bouton hôte **« Top départ »** à presser quand LoL affiche 0:00, qui enregistre `game_started_at`. Grand chrono, et rappel discret de l'objectif en maintenant appuyé
-- [ ] Double-face : affichage du mode actuel calculé avec `modeAt()`, plus une alerte et une vibration à chaque bascule (toutes les 7 min)
-- [ ] Ordres du Droïde : envoi planifié côté serveur (l'ordre s'affiche quand `sent_at <= now()`), avec notification visuelle et vibration (`navigator.vibrate`)
-- [ ] Bouton hôte « Partie terminée » → `STATS`
+- [x] `REVEAL` : carte de rôle cachée, à **maintenir appuyée** pour la voir (anti-regard indiscret), avec les infos secrètes (âme sœur, rôle vu par l'Oracle, mot secret, mode de départ du Double-face), puis bouton « J'ai vu »
+- [x] Indicateur « 4/6 joueurs ont vu leur rôle » visible par tous (table publique `round_progress`, migration `0002`)
+- [x] `PLAYING` : bouton hôte **« Top départ »** à presser quand LoL affiche 0:00, qui enregistre `game_started_at`. Grand chrono, et rappel discret de l'objectif en maintenant appuyé
+- [x] Double-face : affichage du mode actuel calculé avec `modeAt()`, plus une alerte et une vibration à chaque bascule (toutes les 7 min)
+- [x] Ordres du Droïde : envoi planifié côté serveur (l'ordre s'affiche quand `sent_at <= now()`), avec notification visuelle et vibration (`navigator.vibrate`). Le client relit à l'heure du prochain ordre, donnée par `my_next_droid_order_at()` (pas de polling)
+- [x] Bouton hôte « Partie terminée » → `STATS`
 
 **Terminé quand** : une manche peut aller de `LOBBY` à `STATS` avec plusieurs clients synchronisés.
 
