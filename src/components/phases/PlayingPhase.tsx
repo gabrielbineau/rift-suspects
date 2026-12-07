@@ -1,0 +1,145 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { advancePhase, startGameClock } from "@/app/actions/game";
+import { DroidOrderList } from "@/components/role/DroidOrderList";
+import { RoleDetails } from "@/components/role/RoleDetails";
+import { TwoFaceStatus } from "@/components/role/TwoFaceStatus";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { ErrorMessage } from "@/components/ui/ErrorMessage";
+import { HoldToReveal } from "@/components/ui/HoldToReveal";
+import { switchCount } from "@/lib/game";
+import { formatClock } from "@/lib/format";
+import { useAction } from "@/lib/hooks/useAction";
+import { useDroidOrders } from "@/lib/hooks/useDroidOrders";
+import { useMyRole } from "@/lib/hooks/useMyRole";
+import { useNow } from "@/lib/hooks/useNow";
+import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
+import { useRound } from "@/lib/hooks/useRound";
+import { fr } from "@/lib/i18n/fr";
+
+interface PlayingPhaseProps {
+  room: RoomRow;
+  players: PlayerRow[];
+  me: PlayerRow;
+}
+
+const VIBRATION_PATTERN = [200, 100, 200];
+
+/** PLAYING: game clock from "Top départ", secret role card and live secret info. */
+export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
+  const roundData = useRound(room.id, room.current_round);
+  const round = roundData?.round ?? null;
+  const myRole = useMyRole(round?.id ?? null, me.id);
+  const now = useNow();
+  const { run, pending, error } = useAction();
+  const isHost = room.host_id === me.user_id;
+
+  const startedAt = round?.game_started_at ?? null;
+  const elapsed = startedAt
+    ? (now - new Date(startedAt).getTime()) / 1000
+    : null;
+
+  const isDroid = myRole?.role === "droid";
+  const twoFaceStart =
+    myRole?.secret?.kind === "twoFace" ? myRole.secret.startMode : null;
+  const droid = useDroidOrders(round?.id ?? null, isDroid, startedAt);
+
+  // A Double-face switch or a new Droid order is a new secret event. The
+  // alert stays generic (no role shown) until the player holds the card.
+  const switches =
+    twoFaceStart !== null && elapsed !== null ? switchCount(elapsed) : 0;
+  const eventKey = `${switches}:${droid.orders.length}`;
+  const ready = myRole !== null && (!isDroid || droid.loaded);
+  const [acknowledged, setAcknowledged] = useState<string | null>(null);
+  if (ready && acknowledged === null) setAcknowledged(eventKey);
+  const hasAlert = acknowledged !== null && acknowledged !== eventKey;
+
+  useEffect(() => {
+    if (hasAlert) navigator.vibrate?.(VIBRATION_PATTERN);
+  }, [hasAlert, eventKey]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Card className="flex flex-col items-center gap-2 text-center">
+        <span className="text-sm tracking-wide text-zinc-400 uppercase">
+          {fr.playing.clockLabel}
+        </span>
+        {elapsed === null ? (
+          <p className="text-lg text-zinc-300">{fr.playing.notStarted}</p>
+        ) : (
+          <span
+            data-testid="game-clock"
+            className="font-mono text-6xl font-bold tabular-nums sm:text-7xl"
+          >
+            {formatClock(elapsed)}
+          </span>
+        )}
+        {elapsed === null && (
+          <p className="text-sm text-zinc-400">
+            {isHost ? fr.playing.hostStartHint : fr.playing.waitingStart}
+          </p>
+        )}
+      </Card>
+
+      {hasAlert && (
+        <p
+          role="status"
+          className="rounded-lg bg-amber-500/15 px-4 py-3 text-center font-medium text-amber-100"
+        >
+          {fr.playing.newSecret}
+        </p>
+      )}
+
+      {myRole && (
+        <HoldToReveal
+          label={fr.playing.holdObjective}
+          releaseHint={fr.reveal.release}
+          highlight={hasAlert}
+          onReveal={() => setAcknowledged(eventKey)}
+          className="min-h-32"
+        >
+          <RoleDetails
+            role={myRole.role}
+            secret={myRole.secret}
+            players={players}
+          />
+          {twoFaceStart !== null && (
+            <TwoFaceStatus startMode={twoFaceStart} elapsedSeconds={elapsed} />
+          )}
+          {isDroid && (
+            <DroidOrderList orders={droid.orders} gameStartedAt={startedAt} />
+          )}
+        </HoldToReveal>
+      )}
+
+      <ErrorMessage code={error} />
+
+      {isHost && (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {elapsed === null && (
+            <Button
+              className="flex-1 py-4 text-lg"
+              disabled={pending}
+              onClick={() => run(() => startGameClock(room.code))}
+            >
+              {fr.playing.start}
+            </Button>
+          )}
+          <Button
+            variant={elapsed === null ? "secondary" : "primary"}
+            className="flex-1"
+            disabled={pending}
+            onClick={() => {
+              if (window.confirm(fr.playing.endConfirm))
+                void run(() => advancePhase(room.code, "END_GAME"));
+            }}
+          >
+            {fr.playing.end}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
