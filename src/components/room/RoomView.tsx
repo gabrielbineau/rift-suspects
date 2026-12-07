@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LobbyPhase } from "@/components/phases/LobbyPhase";
+import { PlayingPhase } from "@/components/phases/PlayingPhase";
+import { RevealPhase } from "@/components/phases/RevealPhase";
 import { useAnonymousSession } from "@/lib/hooks/useAnonymousSession";
 import { usePresence } from "@/lib/hooks/usePresence";
 import { useRoom, type PlayerRow, type RoomRow } from "@/lib/hooks/useRoom";
@@ -63,13 +65,34 @@ function Room({
   return (
     <>
       <RoomHeader room={room} onLeaving={onLeaving} />
-      {room.phase === "LOBBY" ? (
-        <LobbyPhase room={room} players={players} me={me} online={online} />
-      ) : (
-        <PhasePlaceholder room={room} />
-      )}
+      <CurrentPhase room={room} players={players} me={me} online={online} />
     </>
   );
+}
+
+function CurrentPhase({
+  room,
+  players,
+  me,
+  online,
+}: {
+  room: RoomRow;
+  players: PlayerRow[];
+  me: PlayerRow;
+  online: ReadonlySet<string>;
+}) {
+  switch (room.phase) {
+    case "LOBBY":
+      return (
+        <LobbyPhase room={room} players={players} me={me} online={online} />
+      );
+    case "REVEAL":
+      return <RevealPhase room={room} players={players} me={me} />;
+    case "PLAYING":
+      return <PlayingPhase room={room} players={players} me={me} />;
+    default:
+      return <PhasePlaceholder room={room} />;
+  }
 }
 
 function Status({ text }: { text: string }) {
