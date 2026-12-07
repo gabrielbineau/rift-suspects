@@ -88,7 +88,12 @@ beforeAll(async () => {
           nickname: "Anna",
           is_host: true,
         },
-        { room_id: roomId, user_id: ub.userId, nickname: "Bilal" },
+        {
+          room_id: roomId,
+          user_id: ub.userId,
+          nickname: "Bilal",
+          is_host: false,
+        },
       ])
       .select("id, user_id"),
   );
