@@ -1,0 +1,293 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { z } from "zod";
+import { updateSettings } from "@/app/actions/lobby";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { ErrorMessage } from "@/components/ui/ErrorMessage";
+import {
+  DEFAULT_SCORING,
+  MANDATORY_ROLE,
+  ROLE_IDS,
+  ROLES,
+  roomSettingsSchema,
+  type RoleId,
+  type RoomSettings,
+} from "@/lib/game";
+import { useAction } from "@/lib/hooks/useAction";
+import { fr } from "@/lib/i18n/fr";
+import { FormatPicker } from "./FormatPicker";
+
+/** The scale as plain nested records, so the form can edit any line generically. */
+const scoreRecordSchema = z.record(
+  z.string(),
+  z.record(z.string(), z.number()),
+);
+type ScoreRecord = z.infer<typeof scoreRecordSchema>;
+type Draft = Omit<RoomSettings, "scoring"> & { scoring: ScoreRecord };
+
+const toDraft = (settings: RoomSettings): Draft => ({
+  ...settings,
+  scoring: scoreRecordSchema.parse(settings.scoring),
+});
+
+const isRoleId = (value: string): value is RoleId =>
+  (ROLE_IDS as readonly string[]).includes(value);
+
+function groupLabel(group: string): string {
+  if (group === "universal") return fr.settings.universal;
+  return isRoleId(group) ? ROLES[group].name : group;
+}
+
+const isScoreLine = (value: string): value is keyof typeof fr.scoreLines =>
+  value in fr.scoreLines;
+
+const lineLabel = (line: string) =>
+  isScoreLine(line) ? fr.scoreLines[line] : line;
+
+/** Number input that accepts temporary empty values while typing. */
+function NumberField({
+  id,
+  label,
+  value,
+  onChange,
+  min,
+  max,
+}: {
+  id: string;
+  label: ReactNode;
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className="flex items-center justify-between gap-3 text-sm"
+    >
+      <span className="text-zinc-300">{label}</span>
+      <input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        value={Number.isNaN(value) ? "" : value}
+        onChange={(e) => onChange(e.target.valueAsNumber)}
+        className="w-20 rounded-lg border border-white/10 bg-zinc-950 px-2 py-1.5 text-right text-zinc-50 focus:border-violet-400 focus:outline-none"
+      />
+    </label>
+  );
+}
+
+/** Host settings: format, active roles, impostors, rounds, durations, scoring scale. */
+export function SettingsPanel({
+  roomCode,
+  settings,
+}: {
+  roomCode: string;
+  settings: RoomSettings;
+}) {
+  const { run, pending, error } = useAction();
+  const [saved, setSaved] = useState(() => toDraft(settings));
+  const [draft, setDraft] = useState(saved);
+  const parsed = roomSettingsSchema.safeParse(draft);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+
+  // When the stored settings change (Realtime), they become the saved
+  // reference, and replace the draft unless it has local changes.
+  const incomingJson = JSON.stringify(settings);
+  const [lastIncoming, setLastIncoming] = useState(incomingJson);
+  if (incomingJson !== lastIncoming) {
+    const incoming = toDraft(settings);
+    setLastIncoming(incomingJson);
+    setSaved(incoming);
+    if (!dirty) setDraft(incoming);
+  }
+
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
+    setDraft((d) => ({ ...d, [key]: value }));
+
+  function toggleRole(role: RoleId, on: boolean) {
+    set(
+      "activeRoles",
+      ROLE_IDS.filter((r) => (r === role ? on : draft.activeRoles.includes(r))),
+    );
+  }
+
+  function setPoint(group: string, line: string, value: number) {
+    setDraft((d) => ({
+      ...d,
+      scoring: {
+        ...d.scoring,
+        [group]: { ...d.scoring[group], [line]: value },
+      },
+    }));
+  }
+
+  async function save() {
+    if (!parsed.success) return;
+    const result = await run(() => updateSettings(roomCode, parsed.data));
+    if (result.ok) setSaved(draft);
+  }
+
+  return (
+    <Card className="flex flex-col gap-5">
+      <h2 className="text-lg font-semibold">{fr.settings.title}</h2>
+
+      <FormatPicker
+        name="settings-format"
+        value={draft.format}
+        onChange={(format) => set("format", format)}
+      />
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm text-zinc-300">
+          {fr.settings.roles}
+        </legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {ROLE_IDS.map((role) => (
+            <label
+              key={role}
+              className="flex items-start gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm"
+            >
+              <input
+                type="checkbox"
+                className="mt-0.5 accent-violet-500"
+                checked={draft.activeRoles.includes(role)}
+                disabled={role === MANDATORY_ROLE}
+                onChange={(e) => toggleRole(role, e.target.checked)}
+              />
+              <span>
+                <span className="font-medium">{ROLES[role].name}</span>
+                {role === MANDATORY_ROLE && (
+                  <span className="text-xs text-zinc-500">
+                    {" "}
+                    ({fr.settings.mandatory})
+                  </span>
+                )}
+                {ROLES[role].origin === "house" && (
+                  <span className="text-xs text-amber-300">
+                    {" "}
+                    {fr.settings.houseRole}
+                  </span>
+                )}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-col gap-3">
+        <label
+          htmlFor="impostors"
+          className="flex items-center justify-between gap-3 text-sm"
+        >
+          <span className="text-zinc-300">
+            {fr.settings.impostors}
+            <span className="block text-xs text-zinc-500">
+              {fr.settings.impostorsHint}
+            </span>
+          </span>
+          <select
+            id="impostors"
+            value={draft.impostorsPerTeam}
+            onChange={(e) =>
+              set("impostorsPerTeam", e.target.value === "2" ? 2 : 1)
+            }
+            className="rounded-lg border border-white/10 bg-zinc-950 px-2 py-1.5"
+          >
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+        <NumberField
+          id="rounds"
+          label={fr.settings.rounds}
+          value={draft.rounds}
+          min={1}
+          max={20}
+          onChange={(v) => set("rounds", v)}
+        />
+        <NumberField
+          id="debate"
+          label={fr.settings.debateSeconds}
+          value={draft.debateSeconds}
+          min={30}
+          max={1800}
+          onChange={(v) => set("debateSeconds", v)}
+        />
+        <NumberField
+          id="voting"
+          label={fr.settings.votingSeconds}
+          value={draft.votingSeconds}
+          min={30}
+          max={900}
+          onChange={(v) => set("votingSeconds", v)}
+        />
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 accent-violet-500"
+            checked={draft.votedRuleChecks}
+            onChange={(e) => set("votedRuleChecks", e.target.checked)}
+          />
+          <span>
+            {fr.settings.votedRuleChecks}
+            <span className="block text-xs text-zinc-500">
+              {fr.settings.votedRuleChecksHint}
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <details className="rounded-xl bg-white/5 p-3">
+        <summary className="cursor-pointer text-sm font-medium">
+          {fr.settings.advanced}
+        </summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {Object.entries(draft.scoring).map(([group, lines]) => (
+            <fieldset key={group} className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-semibold">
+                {groupLabel(group)}
+              </legend>
+              {Object.entries(lines).map(([line, value]) => (
+                <NumberField
+                  key={line}
+                  id={`scoring-${group}-${line}`}
+                  label={lineLabel(line)}
+                  value={value}
+                  min={-20}
+                  max={20}
+                  onChange={(v) => setPoint(group, line, v)}
+                />
+              ))}
+            </fieldset>
+          ))}
+        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="mt-3"
+          onClick={() =>
+            set("scoring", scoreRecordSchema.parse(DEFAULT_SCORING))
+          }
+        >
+          {fr.settings.resetScoring}
+        </Button>
+      </details>
+
+      <ErrorMessage code={error ?? (parsed.success ? null : "INVALID_INPUT")} />
+      <div className="flex items-center gap-3">
+        <Button onClick={save} disabled={!dirty || !parsed.success || pending}>
+          {fr.settings.save}
+        </Button>
+        <span className="text-sm text-zinc-400">
+          {dirty ? fr.settings.unsaved : fr.settings.saved}
+        </span>
+      </div>
+    </Card>
+  );
+}
