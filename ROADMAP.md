@@ -117,15 +117,15 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 
 ## Phase 5 — Stats, débat, vote et score (2–3 jours)
 
-- [ ] `STATS` : chaque joueur saisit ses kills, morts, assists et dégâts. Les champs sont adaptés au téléphone (clavier numérique)
-- [ ] `STATS` : l'hôte saisit le résultat et la durée de chaque équipe. La durée est pré-remplie depuis le chrono, et l'option « même partie » inverse le résultat pour l'autre équipe
-- [ ] `STATS` : l'hôte voit un tableau récapitulatif, corrige les saisies si besoin et valide
-- [ ] `DEBATE` : chrono commun basé sur `phase_ends_at` côté serveur, et non sur un timer client
-- [ ] `VOTING` : pour chaque coéquipier, un sélecteur de rôle parmi les rôles actifs. Le bouton « Valider » ne s'active que si tout est rempli, puis le vote est verrouillé
-- [ ] `VOTING` : vote « consigne respectée ? » pour le Roméo, le Droïde et le Bavard, uniquement si l'option est activée
-- [ ] Indicateur de progression des votes (qui a fini, jamais le contenu)
-- [ ] `SCORING` : révélation animée joueur par joueur (rôle réel, puis rôles que les autres lui ont attribués, puis points avec le détail), puis classement général
-- [ ] Bouton hôte « Manche suivante » / « Terminer la partie »
+- [x] `STATS` : chaque joueur saisit ses kills, morts, assists et dégâts. Les champs sont adaptés au téléphone (clavier numérique)
+- [x] `STATS` : l'hôte saisit le résultat et la durée de chaque équipe. La durée est pré-remplie depuis le chrono (au clic sur « Partie terminée »), et l'option « même partie » inverse le résultat pour l'autre équipe
+- [x] `STATS` : l'hôte voit un tableau récapitulatif, corrige les saisies si besoin et valide (stats non saisies = 0, voir REGLES.md §5)
+- [x] `DEBATE` : chrono commun basé sur `phase_ends_at` côté serveur, et non sur un timer client. À 0, un client le signale (`endTimedPhase`) et le serveur vérifie l'heure
+- [x] `VOTING` : pour chaque coéquipier, un sélecteur de rôle parmi les rôles actifs. Le bouton « Valider » ne s'active que si tout est rempli, puis le vote est verrouillé
+- [x] `VOTING` : vote « consigne respectée ? » pour le Roméo, le Droïde et le Bavard, uniquement si l'option est activée (question liée au rôle deviné, voir REGLES.md §7)
+- [x] Indicateur de progression des votes (qui a fini, jamais le contenu)
+- [x] `SCORING` : révélation animée joueur par joueur (rôle réel, puis rôles que les autres lui ont attribués, puis points avec le détail), puis classement général
+- [x] Bouton hôte « Manche suivante » / « Terminer la partie »
 
 **Terminé quand** : une session de 3 manches en format 2 équipes se joue de bout en bout.
 
