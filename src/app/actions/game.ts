@@ -6,6 +6,7 @@ import {
   nextPhase,
   parseSettings,
   PHASES,
+  scheduleDroidOrders,
   ROOM_FORMATS,
   TEAM_IDS,
   teamsInPlay,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/server/action-result";
 import {
   requireHost,
+  requireMember,
   type AdminClient,
   type RoomAccess,
 } from "@/lib/server/room-access";
@@ -161,6 +163,47 @@ function phaseEndsAt(phase: Phase, settings: RoomSettings): string | null {
     : new Date(Date.now() + seconds * 1000).toISOString();
 }
 
+/**
+ * Applies `event` through the engine's state machine and writes the new phase
+ * to the room and its current round (with the end time of timed phases).
+ */
+async function transition(
+  admin: AdminClient,
+  room: RoomAccess["room"],
+  event: GameEvent,
+): Promise<void> {
+  const settings = roomSettings(room);
+  // Throws InvalidTransitionError for a forbidden transition.
+  const next = nextPhase(roundState(room, settings), event);
+
+  await commitRoomState(admin, room, next);
+  const { error } = await admin
+    .from("rounds")
+    .update({
+      phase: next.phase,
+      phase_ends_at: phaseEndsAt(next.phase, settings),
+    })
+    .eq("room_id", room.id)
+    .eq("number", next.round);
+  if (error) throw error;
+}
+
+/** The round being played in the room. */
+async function currentRound(admin: AdminClient, room: RoomAccess["room"]) {
+  const { data, error } = await admin
+    .from("rounds")
+    .select("id, game_started_at")
+    .eq("room_id", room.id)
+    .eq("number", room.current_round)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+function requirePhase(room: RoomAccess["room"], phase: Phase): void {
+  if (room.phase !== phase) throw new ActionError("INVALID_TRANSITION");
+}
+
 /** Host only. Applies a phase transition through the engine's state machine. */
 export async function advancePhase(
   roomCode: string,
@@ -170,19 +213,107 @@ export async function advancePhase(
     const parsedEvent = advanceEventSchema.safeParse(event);
     if (!parsedEvent.success) throw new ActionError("INVALID_INPUT");
     const { admin, room } = await requireHost(roomCode);
-    const settings = roomSettings(room);
-    // Throws InvalidTransitionError for a forbidden transition.
-    const next = nextPhase(roundState(room, settings), parsedEvent.data);
+    await transition(admin, room, parsedEvent.data);
+  });
+}
 
-    await commitRoomState(admin, room, next);
-    const { error } = await admin
+/**
+ * REVEAL: the caller has seen their role ("J'ai vu"). When every player of
+ * the round has, the round moves on to PLAYING by itself (REGLES.md §4).
+ */
+export async function markRoleSeen(roomCode: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const { admin, room, player } = await requireMember(roomCode);
+    requirePhase(room, "REVEAL");
+    const round = await currentRound(admin, room);
+
+    const { error: seenError } = await admin
+      .from("round_roles")
+      .update({ seen_at: new Date().toISOString() })
+      .eq("round_id", round.id)
+      .eq("player_id", player.id)
+      .is("seen_at", null);
+    if (seenError) throw seenError;
+    const { error: progressError } = await admin
+      .from("round_progress")
+      .upsert(
+        { round_id: round.id, player_id: player.id, step: "REVEAL" },
+        { ignoreDuplicates: true },
+      );
+    if (progressError) throw progressError;
+
+    const { count, error: countError } = await admin
+      .from("round_roles")
+      .select("player_id", { count: "exact", head: true })
+      .eq("round_id", round.id)
+      .is("seen_at", null);
+    if (countError) throw countError;
+    if (count !== 0) return;
+
+    try {
+      await transition(admin, room, "END_REVEAL");
+    } catch (error) {
+      // Another last player (or the host forcing it) already moved the room on.
+      if (!(error instanceof ActionError && error.code === "CONFLICT"))
+        throw error;
+    }
+  });
+}
+
+/**
+ * Host only, PLAYING: "Top départ", pressed when LoL's clock shows 0:00.
+ * Records `game_started_at` (the reference of the Double-face and the Droid)
+ * and plans each Droid's orders server-side. They stay hidden until sent.
+ */
+export async function startGameClock(roomCode: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const { admin, room } = await requireHost(roomCode);
+    requirePhase(room, "PLAYING");
+    const round = await currentRound(admin, room);
+    const startedAt = new Date();
+
+    const { data: started, error: startError } = await admin
       .from("rounds")
-      .update({
-        phase: next.phase,
-        phase_ends_at: phaseEndsAt(next.phase, settings),
-      })
-      .eq("room_id", room.id)
-      .eq("number", next.round);
-    if (error) throw error;
+      .update({ game_started_at: startedAt.toISOString() })
+      .eq("id", round.id)
+      .is("game_started_at", null)
+      .select("id");
+    if (startError) throw startError;
+    if (!started || started.length === 0)
+      throw new ActionError("GAME_ALREADY_STARTED");
+
+    try {
+      const { data: droids, error: droidsError } = await admin
+        .from("round_roles")
+        .select("player_id")
+        .eq("round_id", round.id)
+        .eq("role", "droid");
+      if (droidsError) throw droidsError;
+
+      const orders = droids.flatMap((droid) =>
+        scheduleDroidOrders(secureRng).map((order) => ({
+          round_id: round.id,
+          player_id: droid.player_id,
+          text: order.text,
+          sent_at: new Date(
+            startedAt.getTime() + order.atSeconds * 1000,
+          ).toISOString(),
+        })),
+      );
+      if (orders.length > 0) {
+        const { error: ordersError } = await admin
+          .from("droid_orders")
+          .insert(orders);
+        if (ordersError) throw ordersError;
+      }
+    } catch (error) {
+      // Roll back so the host can press again.
+      await admin.from("droid_orders").delete().eq("round_id", round.id);
+      await admin
+        .from("rounds")
+        .update({ game_started_at: null })
+        .eq("id", round.id);
+      throw error;
+    }
   });
 }

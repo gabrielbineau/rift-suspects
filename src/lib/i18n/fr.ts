@@ -1,4 +1,10 @@
-import type { Phase, RoleId, ScoreLineKey, TeamId } from "@/lib/game/types";
+import type {
+  Phase,
+  RoleId,
+  ScoreLineKey,
+  TeamId,
+  TwoFaceMode,
+} from "@/lib/game/types";
 
 interface RoleText {
   name: string;
@@ -108,6 +114,7 @@ export const fr = {
       "La partie a déjà commencé : c'est possible seulement dans le lobby.",
     WRONG_FORMAT: "Il n'y a qu'une équipe dans ce salon.",
     PLAYER_NOT_FOUND: "Ce joueur n'est plus dans le salon.",
+    GAME_ALREADY_STARTED: "Le chrono de la partie est déjà lancé.",
     CANNOT_KICK_SELF:
       "Tu ne peux pas t'expulser toi-même. Utilise « Quitter ».",
     UNKNOWN: "Une erreur est survenue. Réessaie.",
@@ -198,6 +205,60 @@ export const fr = {
     start: "Lancer la manche",
     waitingForHost: "En attente du lancement par l'hôte…",
     shareHint: "Partage le code ou le lien à tes amis pour qu'ils rejoignent.",
+  },
+
+  twoFaceModes: {
+    ally: "allié",
+    impostor: "imposteur",
+  } satisfies Record<TwoFaceMode, string>,
+
+  /** Secret info shown on the player's own role card only. */
+  secret: {
+    soulmate: (nickname: string) => `Ton âme sœur : ${nickname}`,
+    soulmateHint: "Meurs à chaque fois qu'elle meurt. Elle n'en sait rien.",
+    oracle: (nickname: string, role: string) =>
+      `Ta vision : ${nickname} est ${role}`,
+    word: (word: string) => `Ton mot secret : « ${word} »`,
+    twoFaceStart: (mode: string) => `Tu commences en mode ${mode}.`,
+    droid:
+      "Tes ordres arriveront ici pendant la partie, toutes les 4 à 7 minutes.",
+    unknownPlayer: "un coéquipier",
+  },
+
+  reveal: {
+    title: "Ton rôle secret",
+    hold: "Maintiens appuyé pour voir ton rôle",
+    holdHint: "Vérifie que personne ne regarde ton écran.",
+    release: "Relâche pour cacher",
+    loading: "Chargement de ton rôle…",
+    seen: "J'ai vu",
+    seenDone: "C'est noté ! En attente des autres joueurs…",
+    progress: (seen: number, total: number) =>
+      `${seen}/${total} joueurs ont vu leur rôle`,
+    force: "Passer à la partie sans attendre",
+    forceConfirm:
+      "Tout le monde n'a pas encore vu son rôle. Lancer la partie quand même ?",
+  },
+
+  playing: {
+    clockLabel: "Temps de jeu",
+    notStarted: "Lancez la partie de LoL.",
+    hostStartHint:
+      "Appuie sur « Top départ » quand le chrono de LoL affiche 0:00.",
+    waitingStart: "En attente du top départ de l'hôte…",
+    start: "Top départ",
+    end: "Partie terminée",
+    endConfirm: "La partie de LoL est finie ? On passe à la saisie des stats.",
+    holdObjective: "Maintiens appuyé pour revoir ton rôle",
+    newSecret:
+      "Nouvelle info secrète ! Maintiens ta carte appuyée pour la voir.",
+    twoFaceNow: (mode: string) => `Tu es en mode ${mode}`,
+    twoFaceNext: (clock: string) => `Prochaine bascule dans ${clock}`,
+    twoFaceBeforeStart: "Ton mode commence à changer après le top départ.",
+    droidTitle: "Tes ordres",
+    droidNone:
+      "Pas encore d'ordre. Le premier arrive entre 4 et 7 minutes de jeu.",
+    droidSentAt: (clock: string) => `Reçu à ${clock}`,
   },
 
   settings: {
