@@ -60,7 +60,7 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 
 ### Distribution
 - La distribution se fait **par équipe**, de façon aléatoire et **côté serveur**. Aucun client ne doit pouvoir lire le rôle d'un autre joueur avant la révélation.
-- Chaque équipe a **au moins 1 Imposteur**. Réglage : 1 par défaut, ou 2 si l'équipe compte 5 joueurs.
+- Chaque équipe a **au moins 1 Imposteur**. Réglage : 1 par défaut, ou 2 si l'équipe compte 5 joueurs. Le rôle Imposteur ne peut donc pas être désactivé.
 - Les autres joueurs reçoivent chacun un rôle **différent**, tiré parmi les rôles actifs. Un même rôle ne peut pas apparaître deux fois dans une équipe, sauf l'Imposteur s'il y en a 2.
 - Comme il y a plus de rôles que de joueurs, tous les rôles actifs ne sont **pas forcément en jeu**. C'est ce qui rend le vote intéressant.
 - Si l'hôte désactive trop de rôles pour remplir une équipe, le lancement est bloqué avec un message clair. Il faut au moins *(taille de la plus grande équipe − nombre d'Imposteurs)* rôles non-Imposteur actifs.
@@ -84,6 +84,9 @@ LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING → (RE
 | `DEBATE` | Chrono de débat commun à tout le salon (5 min par défaut, réglable). | Fin du chrono, ou l'hôte passe |
 | `VOTING` | Chaque joueur attribue un rôle à **chacun de ses coéquipiers** (voir §6). | Automatique quand tous ont voté, ou fin du chrono (3 min par défaut) |
 | `SCORING` | Révélation animée des rôles, des votes et des points de la manche, puis du classement général. | L'hôte (« Manche suivante » ou « Terminer ») |
+| `FINISHED` | Fin de la partie : écran final et podium. | — |
+
+« Manche suivante » n'est possible que tant que le nombre de manches réglé n'est pas atteint. « Terminer » est possible à n'importe quelle manche.
 
 ---
 
@@ -104,7 +107,7 @@ L'hôte voit toutes les saisies, peut les corriger et valide.
 
 ### Calcul des « premiers »
 - Les classements (**plus de kills**, **plus d'assists**, **plus de morts**, **plus de dégâts**) se font **à l'intérieur de chaque équipe du salon**, entre joueurs du salon uniquement. Les inconnus sont ignorés.
-- En cas d'**égalité**, tous les joueurs à égalité sont considérés comme premiers.
+- En cas d'**égalité**, tous les joueurs à égalité sont considérés comme premiers, y compris quand tout le monde est à 0.
 
 ### Mode final du Double-face
 `mode_final = mode_départ` inversé `floor(durée_en_minutes / 7)` fois.
@@ -120,6 +123,7 @@ Exemple : départ « allié », partie de 30:12 → 4 changements → fin en mod
 - Le vote n'est validé que si **tous** les coéquipiers ont reçu un rôle. Une fois confirmé, il est verrouillé.
 - Pendant le vote, on voit seulement **qui a fini de voter**, jamais le contenu des votes.
 - À la révélation (`SCORING`), on affiche pour chaque joueur les rôles que les autres lui ont attribués.
+- **Vote absent** : si le chrono se termine avant qu'un joueur ait validé son vote, son vote est **neutre**. Il ne gagne ni ne perd de points de vote, et il compte comme n'ayant **pas découvert** le rôle de ses coéquipiers et ne les ayant **pas désignés Imposteur**.
 
 **Définitions** utilisées dans le barème :
 - Un **vote correct** : le rôle attribué à un coéquipier est son vrai rôle.
@@ -155,7 +159,7 @@ Barème repris d'Among Legends. Toutes les valeurs sont configurables dans les r
 | **Oracle** *(maison)* | **+2** | **−2** | — |
 | **Bavard** *(maison)* | **+2** | **−2** | +1 mot secret placé (déclaratif, considéré comme acquis) |
 
-> Option du salon, désactivée par défaut : pour le Roméo, le Droïde et le Bavard, la consigne n'est plus considérée comme acquise d'office. L'équipe vote « a-t-il respecté sa consigne ? » (oui/non) à la majorité.
+> Option du salon, désactivée par défaut : pour le Roméo, le Droïde et le Bavard, la consigne n'est plus considérée comme acquise d'office. L'équipe vote « a-t-il respecté sa consigne ? » (oui/non) à la majorité. Seuls ses coéquipiers votent, pas le joueur concerné. La consigne est acquise si les « oui » sont **au moins aussi nombreux** que les « non » (égalité = acquise). Si personne ne vote, elle est acquise.
 
 > La logique de calcul vit dans un **module pur** (`src/lib/game/scoring.ts`). Elle doit être couverte à 100 % par les tests unitaires, avec au moins un test par ligne des tableaux ci-dessus.
 

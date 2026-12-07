@@ -31,21 +31,21 @@
 
 Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabase. On développe en TDD.
 
-- [ ] `types.ts` : `RoleId`, `TeamId` (`"A" | "B"`), `RoomFormat` (`"single" | "duo"`), `Phase`, `Player`, `RoomSettings`, `RoundState`, `TeamResult` (victoire/défaite + durée), `PlayerStats` (kills, morts, assists, dégâts), `RoleGuess`, `RoundScore`
-- [ ] `roles.ts` : définition déclarative des 9 rôles (7 d'Among Legends + 2 maison) : id, nom, objectif, description, activé par défaut, `secretInfo`
-- [ ] `settings.ts` : schéma Zod des réglages et valeurs par défaut (format, rôles actifs, Imposteurs par équipe, durées, barème complet de [REGLES.md §7](docs/REGLES.md), option « consignes votées »)
-- [ ] `teams.ts` : validation des équipes (1 ou 2 équipes, 3 à 5 joueurs chacune) et équilibrage automatique
-- [ ] `assign.ts` : `assignRoles(teams, settings, rng)`, avec un RNG **injectable** pour des tests déterministes
-  - [ ] Distribution **par équipe** : au moins 1 Imposteur (2 possible à 5 joueurs), les autres rôles tous différents
-  - [ ] Erreur typée s'il n'y a pas assez de rôles actifs pour remplir la plus grande équipe
-  - [ ] Infos secrètes : âme sœur de Roméo, cible et rôle vu par l'Oracle, mot du Bavard, mode de départ du Double-face (toujours dans la même équipe)
-- [ ] `double-face.ts` : `modeAt(startMode, elapsedSeconds)` et `finalMode(startMode, durationSeconds)` (bascule toutes les 7 min)
-- [ ] `stats.ts` : `teamLeaders(stats)` → premiers en kills, assists, morts et dégâts **par équipe**, les égalités comptant toutes comme premières
-- [ ] `state-machine.ts` : `nextPhase(state, event)` pour `LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING`, avec une erreur typée pour toute transition interdite
-- [ ] `votes.ts` : validation d'un vote (un rôle actif attribué à **chaque** coéquipier, pas à soi-même) et calcul par joueur des votes corrects, des « a découvert mon rôle » et des « m'a désigné Imposteur »
-- [ ] `scoring.ts` : `scoreRound(roles, guesses, results, stats, settings)` → points par joueur, avec le **détail ligne par ligne** (règles universelles + règles du rôle) pour l'affichage
-- [ ] `content/orders.ts` (au moins 40 ordres du Droïde) et `content/words.ts` (au moins 60 mots du Bavard)
-- [ ] Tests : au moins 1 test par règle de [REGLES.md](docs/REGLES.md) §2, §3, §5, §6 et §7, dont l'exemple de calcul du §7 (Anna = +4). Couverture visée de 100 % sur `scoring.ts`, `assign.ts`, `stats.ts` et `votes.ts`
+- [x] `types.ts` : `RoleId`, `TeamId` (`"A" | "B"`), `RoomFormat` (`"single" | "duo"`), `Phase`, `Player`, `RoomSettings`, `RoundState`, `TeamResult` (victoire/défaite + durée), `PlayerStats` (kills, morts, assists, dégâts), `RoleGuess`, `RoundScore`
+- [x] `roles.ts` : définition déclarative des 9 rôles (7 d'Among Legends + 2 maison) : id, nom, objectif, description, activé par défaut, `secretInfo`
+- [x] `settings.ts` : schéma Zod des réglages et valeurs par défaut (format, rôles actifs, Imposteurs par équipe, durées, barème complet de [REGLES.md §7](docs/REGLES.md), option « consignes votées »)
+- [x] `teams.ts` : validation des équipes (1 ou 2 équipes, 3 à 5 joueurs chacune) et équilibrage automatique
+- [x] `assign.ts` : `assignRoles(teams, settings, rng)`, avec un RNG **injectable** pour des tests déterministes
+  - [x] Distribution **par équipe** : au moins 1 Imposteur (2 possible à 5 joueurs), les autres rôles tous différents
+  - [x] Erreur typée s'il n'y a pas assez de rôles actifs pour remplir la plus grande équipe
+  - [x] Infos secrètes : âme sœur de Roméo, cible et rôle vu par l'Oracle, mot du Bavard, mode de départ du Double-face (toujours dans la même équipe)
+- [x] `double-face.ts` : `modeAt(startMode, elapsedSeconds)` et `finalMode(startMode, durationSeconds)` (bascule toutes les 7 min)
+- [x] `stats.ts` : `teamLeaders(stats)` → premiers en kills, assists, morts et dégâts **par équipe**, les égalités comptant toutes comme premières
+- [x] `state-machine.ts` : `nextPhase(state, event)` pour `LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING`, avec une erreur typée pour toute transition interdite
+- [x] `votes.ts` : validation d'un vote (un rôle actif attribué à **chaque** coéquipier, pas à soi-même) et calcul par joueur des votes corrects, des « a découvert mon rôle » et des « m'a désigné Imposteur »
+- [x] `scoring.ts` : `scoreRound(roles, guesses, results, stats, settings)` → points par joueur, avec le **détail ligne par ligne** (règles universelles + règles du rôle) pour l'affichage
+- [x] `content/orders.ts` (au moins 40 ordres du Droïde) et `content/words.ts` (au moins 60 mots du Bavard)
+- [x] Tests : au moins 1 test par règle de [REGLES.md](docs/REGLES.md) §2, §3, §5, §6 et §7, dont l'exemple de calcul du §7 (Anna = +4). Couverture visée de 100 % sur `scoring.ts`, `assign.ts`, `stats.ts` et `votes.ts`
 
 **Terminé quand** : on peut simuler dans un test une manche complète en format 2 équipes, de la distribution au score.
 
