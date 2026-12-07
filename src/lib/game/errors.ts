@@ -13,7 +13,9 @@ export type TeamIssue =
 export class InvalidTeamsError extends GameError {
   readonly code = "INVALID_TEAMS";
   constructor(readonly issues: TeamIssue[]) {
-    super(`Invalid teams: ${issues.map((i) => `${i.kind}(${i.team})`).join(", ")}`);
+    super(
+      `Invalid teams: ${issues.map((i) => `${i.kind}(${i.team})`).join(", ")}`,
+    );
     this.name = "InvalidTeamsError";
   }
 }
@@ -24,7 +26,9 @@ export class NotEnoughRolesError extends GameError {
     readonly needed: number,
     readonly available: number,
   ) {
-    super(`Not enough active non-impostor roles: need ${needed}, have ${available}`);
+    super(
+      `Not enough active non-impostor roles: need ${needed}, have ${available}`,
+    );
     this.name = "NotEnoughRolesError";
   }
 }

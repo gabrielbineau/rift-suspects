@@ -17,7 +17,8 @@ export const fr = {
     },
     superhero: {
       name: "Super-héros",
-      objective: "Gagner à tout prix, et finir premier de ton équipe en kills, dégâts ou assists.",
+      objective:
+        "Gagner à tout prix, et finir premier de ton équipe en kills, dégâts ou assists.",
       description:
         "La défaite te coûte cher. Tu n'as rien à cacher : être démasqué ne te fait perdre aucun point.",
     },
@@ -25,11 +26,13 @@ export const fr = {
       name: "Serpentin",
       objective:
         "Gagner tout en étant celui de ton équipe qui meurt le plus et qui inflige le plus de dégâts.",
-      description: "Fonce, meurs, recommence : ton équipe doit quand même l'emporter.",
+      description:
+        "Fonce, meurs, recommence : ton équipe doit quand même l'emporter.",
     },
     droid: {
       name: "Droïde",
-      objective: "Gagner en obéissant aux ordres que le site t'envoie pendant la partie.",
+      objective:
+        "Gagner en obéissant aux ordres que le site t'envoie pendant la partie.",
       description:
         "Garde ton téléphone à portée : un nouvel ordre tombe toutes les quelques minutes.",
     },
@@ -43,23 +46,28 @@ export const fr = {
     romeo: {
       name: "Roméo",
       objective: "Gagner, et mourir chaque fois que ton âme sœur meurt.",
-      description: "Ton âme sœur est un coéquipier tiré au hasard. Elle ne sait pas qu'elle l'est.",
+      description:
+        "Ton âme sœur est un coéquipier tiré au hasard. Elle ne sait pas qu'elle l'est.",
     },
     swindler: {
       name: "Escroc",
       objective:
         "Te faire désigner Imposteur par un maximum de coéquipiers, tout en gagnant la partie.",
-      description: "Aie l'air louche, mais pas trop : perdre la partie te coûte cher.",
+      description:
+        "Aie l'air louche, mais pas trop : perdre la partie te coûte cher.",
     },
     oracle: {
       name: "Oracle",
       objective: "Gagner la partie.",
-      description: "Tu connais le rôle exact d'un coéquipier (jamais l'Imposteur).",
+      description:
+        "Tu connais le rôle exact d'un coéquipier (jamais l'Imposteur).",
     },
     chatterbox: {
       name: "Bavard",
-      objective: "Gagner, en plaçant ton mot secret dans le vocal sans te faire remarquer.",
-      description: "Glisse ton mot l'air de rien : personne ne doit deviner qu'il était imposé.",
+      objective:
+        "Gagner, en plaçant ton mot secret dans le vocal sans te faire remarquer.",
+      description:
+        "Glisse ton mot l'air de rien : personne ne doit deviner qu'il était imposé.",
     },
   } satisfies Record<RoleId, RoleText>,
 

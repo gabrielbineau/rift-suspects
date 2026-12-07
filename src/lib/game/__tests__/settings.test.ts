@@ -21,7 +21,11 @@ describe("settings", () => {
       discovered: -1,
       undiscovered: 1,
     });
-    expect(DEFAULT_SCORING.impostor).toEqual({ win: -3, loss: 2, notDesignatedImpostor: 1 });
+    expect(DEFAULT_SCORING.impostor).toEqual({
+      win: -3,
+      loss: 2,
+      notDesignatedImpostor: 1,
+    });
     expect(DEFAULT_SCORING.superhero).toEqual({
       win: 2,
       loss: -3,
@@ -29,18 +33,43 @@ describe("settings", () => {
       topAssists: 1,
       topKills: 1,
     });
-    expect(DEFAULT_SCORING.serpentine).toEqual({ win: 2, loss: -2, topDamage: 1, topDeaths: 1 });
+    expect(DEFAULT_SCORING.serpentine).toEqual({
+      win: 2,
+      loss: -2,
+      topDamage: 1,
+      topDeaths: 1,
+    });
     expect(DEFAULT_SCORING.twoFace).toEqual({ goodTiming: 2 });
-    expect(DEFAULT_SCORING.romeo).toEqual({ win: 2, loss: -2, ruleRespected: 1 });
-    expect(DEFAULT_SCORING.droid).toEqual({ win: 2, loss: -2, ruleRespected: 1 });
-    expect(DEFAULT_SCORING.swindler).toEqual({ win: 2, loss: -3, designatedImpostor: 1 });
+    expect(DEFAULT_SCORING.romeo).toEqual({
+      win: 2,
+      loss: -2,
+      ruleRespected: 1,
+    });
+    expect(DEFAULT_SCORING.droid).toEqual({
+      win: 2,
+      loss: -2,
+      ruleRespected: 1,
+    });
+    expect(DEFAULT_SCORING.swindler).toEqual({
+      win: 2,
+      loss: -3,
+      designatedImpostor: 1,
+    });
     expect(DEFAULT_SCORING.oracle).toEqual({ win: 2, loss: -2 });
-    expect(DEFAULT_SCORING.chatterbox).toEqual({ win: 2, loss: -2, ruleRespected: 1 });
+    expect(DEFAULT_SCORING.chatterbox).toEqual({
+      win: 2,
+      loss: -2,
+      ruleRespected: 1,
+    });
   });
 
   it("keeps defaults for the scale values that are not overridden", () => {
     const settings = parseSettings({ scoring: { impostor: { win: -5 } } });
-    expect(settings.scoring.impostor).toEqual({ win: -5, loss: 2, notDesignatedImpostor: 1 });
+    expect(settings.scoring.impostor).toEqual({
+      win: -5,
+      loss: 2,
+      notDesignatedImpostor: 1,
+    });
     expect(settings.scoring.superhero).toEqual(DEFAULT_SCORING.superhero);
   });
 
@@ -48,20 +77,30 @@ describe("settings", () => {
     expect(() => parseSettings({ format: "trio" })).toThrow();
     expect(() => parseSettings({ impostorsPerTeam: 3 })).toThrow();
     expect(() => parseSettings({ debateSeconds: -1 })).toThrow();
-    expect(() => parseSettings({ scoring: { universal: { correctGuess: 1.5 } } })).toThrow();
+    expect(() =>
+      parseSettings({ scoring: { universal: { correctGuess: 1.5 } } }),
+    ).toThrow();
   });
 
   it("requires the Impostor among the active roles", () => {
-    expect(() => parseSettings({ activeRoles: ["superhero", "romeo"] })).toThrow();
+    expect(() =>
+      parseSettings({ activeRoles: ["superhero", "romeo"] }),
+    ).toThrow();
   });
 
   it("rejects unknown or duplicate roles", () => {
-    expect(() => parseSettings({ activeRoles: ["impostor", "wizard"] })).toThrow();
-    expect(() => parseSettings({ activeRoles: ["impostor", "romeo", "romeo"] })).toThrow();
+    expect(() =>
+      parseSettings({ activeRoles: ["impostor", "wizard"] }),
+    ).toThrow();
+    expect(() =>
+      parseSettings({ activeRoles: ["impostor", "romeo", "romeo"] }),
+    ).toThrow();
   });
 
   it("lets the host enable the house roles", () => {
-    const settings = parseSettings({ activeRoles: ["impostor", "oracle", "chatterbox"] });
+    const settings = parseSettings({
+      activeRoles: ["impostor", "oracle", "chatterbox"],
+    });
     expect(settings.activeRoles).toEqual(["impostor", "oracle", "chatterbox"]);
   });
 });

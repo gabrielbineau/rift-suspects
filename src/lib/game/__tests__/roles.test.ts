@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_ACTIVE_ROLES, ROLES, RULE_CHECKED_ROLES, getRole } from "../roles";
+import {
+  DEFAULT_ACTIVE_ROLES,
+  ROLES,
+  RULE_CHECKED_ROLES,
+  getRole,
+} from "../roles";
 import { ROLE_IDS } from "../types";
 
 describe("roles (§3)", () => {
@@ -15,7 +20,15 @@ describe("roles (§3)", () => {
 
   it("enables the 7 Among Legends roles by default", () => {
     expect([...DEFAULT_ACTIVE_ROLES].sort()).toEqual(
-      ["impostor", "superhero", "serpentine", "droid", "twoFace", "romeo", "swindler"].sort(),
+      [
+        "impostor",
+        "superhero",
+        "serpentine",
+        "droid",
+        "twoFace",
+        "romeo",
+        "swindler",
+      ].sort(),
     );
   });
 
@@ -32,12 +45,21 @@ describe("roles (§3)", () => {
     expect(ROLES.chatterbox.secretInfo).toBe("secretWord");
     expect(ROLES.twoFace.secretInfo).toBe("twoFaceMode");
     expect(ROLES.droid.secretInfo).toBe("droidOrders");
-    for (const id of ["impostor", "superhero", "serpentine", "swindler"] as const) {
+    for (const id of [
+      "impostor",
+      "superhero",
+      "serpentine",
+      "swindler",
+    ] as const) {
       expect(ROLES[id].secretInfo).toBe("none");
     }
   });
 
   it("puts the rules of Roméo, Droïde and Bavard to a vote when the option is on", () => {
-    expect([...RULE_CHECKED_ROLES].sort()).toEqual(["chatterbox", "droid", "romeo"]);
+    expect([...RULE_CHECKED_ROLES].sort()).toEqual([
+      "chatterbox",
+      "droid",
+      "romeo",
+    ]);
   });
 });

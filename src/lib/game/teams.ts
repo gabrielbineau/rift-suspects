@@ -10,14 +10,19 @@ export function teamsInPlay(format: RoomFormat): TeamId[] {
   return format === "single" ? ["A"] : ["A", "B"];
 }
 
-export function groupByTeam<T extends { team: TeamId }>(items: readonly T[]): Record<TeamId, T[]> {
+export function groupByTeam<T extends { team: TeamId }>(
+  items: readonly T[],
+): Record<TeamId, T[]> {
   const groups: Record<TeamId, T[]> = { A: [], B: [] };
   for (const item of items) groups[item.team].push(item);
   return groups;
 }
 
 /** Lists every problem preventing the round from starting (REGLES.md §2). Empty means valid. */
-export function validateTeams(players: readonly Player[], format: RoomFormat): TeamIssue[] {
+export function validateTeams(
+  players: readonly Player[],
+  format: RoomFormat,
+): TeamIssue[] {
   const groups = groupByTeam(players);
   const allowed = teamsInPlay(format);
   const issues: TeamIssue[] = [];
@@ -33,7 +38,10 @@ export function validateTeams(players: readonly Player[], format: RoomFormat): T
   return issues;
 }
 
-export function assertValidTeams(players: readonly Player[], format: RoomFormat): void {
+export function assertValidTeams(
+  players: readonly Player[],
+  format: RoomFormat,
+): void {
   const issues = validateTeams(players, format);
   if (issues.length > 0) throw new InvalidTeamsError(issues);
 }
@@ -49,7 +57,8 @@ export function validateNickname(
   if (trimmed.length === 0) return "empty";
   if ([...trimmed].length > NICKNAME_MAX_LENGTH) return "tooLong";
   const key = trimmed.toLocaleLowerCase("fr");
-  if (takenNicknames.some((n) => n.trim().toLocaleLowerCase("fr") === key)) return "taken";
+  if (takenNicknames.some((n) => n.trim().toLocaleLowerCase("fr") === key))
+    return "taken";
   return null;
 }
 
@@ -58,11 +67,15 @@ export function validateNickname(
  * The most recently joined players of the larger team are moved first.
  * In "single" format everybody goes to team A.
  */
-export function balanceTeams(players: readonly Player[], format: RoomFormat): Player[] {
+export function balanceTeams(
+  players: readonly Player[],
+  format: RoomFormat,
+): Player[] {
   if (format === "single") return players.map((p) => ({ ...p, team: "A" }));
 
   const result = players.map((p) => ({ ...p }));
-  const countOf = (team: TeamId) => result.filter((p) => p.team === team).length;
+  const countOf = (team: TeamId) =>
+    result.filter((p) => p.team === team).length;
   let a = countOf("A");
   let b = countOf("B");
   while (Math.abs(a - b) > 1) {

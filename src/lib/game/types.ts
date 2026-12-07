@@ -72,7 +72,12 @@ export interface ScoringScale {
     topAssists: number;
     topKills: number;
   };
-  serpentine: { win: number; loss: number; topDamage: number; topDeaths: number };
+  serpentine: {
+    win: number;
+    loss: number;
+    topDamage: number;
+    topDeaths: number;
+  };
   twoFace: { goodTiming: number };
   romeo: { win: number; loss: number; ruleRespected: number };
   droid: { win: number; loss: number; ruleRespected: number };

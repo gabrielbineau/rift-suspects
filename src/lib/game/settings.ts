@@ -1,10 +1,20 @@
 import { z } from "zod";
 import { DEFAULT_ACTIVE_ROLES, MANDATORY_ROLE } from "./roles";
-import { ROLE_IDS, ROOM_FORMATS, type RoomSettings, type ScoringScale } from "./types";
+import {
+  ROLE_IDS,
+  ROOM_FORMATS,
+  type RoomSettings,
+  type ScoringScale,
+} from "./types";
 
 /** Default scoring scale, from docs/REGLES.md §7. */
 export const DEFAULT_SCORING: ScoringScale = {
-  universal: { correctGuess: 1, wrongGuess: -1, discovered: -1, undiscovered: 1 },
+  universal: {
+    correctGuess: 1,
+    wrongGuess: -1,
+    discovered: -1,
+    undiscovered: 1,
+  },
   impostor: { win: -3, loss: 2, notDesignatedImpostor: 1 },
   superhero: { win: 2, loss: -3, topDamage: 1, topAssists: 1, topKills: 1 },
   serpentine: { win: 2, loss: -2, topDamage: 1, topDeaths: 1 },
@@ -28,7 +38,8 @@ export const DEFAULT_SETTINGS: RoomSettings = {
 };
 
 /** A point value of the scale: an integer, falling back to its default when missing. */
-const pts = (fallback: number) => z.number().int().min(-20).max(20).default(fallback);
+const pts = (fallback: number) =>
+  z.number().int().min(-20).max(20).default(fallback);
 
 const d = DEFAULT_SCORING;
 
@@ -88,7 +99,9 @@ export const scoringScaleSchema = z
         designatedImpostor: pts(d.swindler.designatedImpostor),
       })
       .prefault({}),
-    oracle: z.object({ win: pts(d.oracle.win), loss: pts(d.oracle.loss) }).prefault({}),
+    oracle: z
+      .object({ win: pts(d.oracle.win), loss: pts(d.oracle.loss) })
+      .prefault({}),
     chatterbox: z
       .object({
         win: pts(d.chatterbox.win),
@@ -103,15 +116,29 @@ export const roomSettingsSchema = z.object({
   format: z.enum(ROOM_FORMATS).default(DEFAULT_SETTINGS.format),
   activeRoles: z
     .array(z.enum(ROLE_IDS))
-    .refine((roles) => new Set(roles).size === roles.length, { message: "duplicateRole" })
-    .refine((roles) => roles.includes(MANDATORY_ROLE), { message: "impostorRequired" })
+    .refine((roles) => new Set(roles).size === roles.length, {
+      message: "duplicateRole",
+    })
+    .refine((roles) => roles.includes(MANDATORY_ROLE), {
+      message: "impostorRequired",
+    })
     .default(() => [...DEFAULT_SETTINGS.activeRoles]),
   impostorsPerTeam: z
     .union([z.literal(1), z.literal(2)])
     .default(DEFAULT_SETTINGS.impostorsPerTeam),
   rounds: z.number().int().min(1).max(20).default(DEFAULT_SETTINGS.rounds),
-  debateSeconds: z.number().int().min(30).max(1800).default(DEFAULT_SETTINGS.debateSeconds),
-  votingSeconds: z.number().int().min(30).max(900).default(DEFAULT_SETTINGS.votingSeconds),
+  debateSeconds: z
+    .number()
+    .int()
+    .min(30)
+    .max(1800)
+    .default(DEFAULT_SETTINGS.debateSeconds),
+  votingSeconds: z
+    .number()
+    .int()
+    .min(30)
+    .max(900)
+    .default(DEFAULT_SETTINGS.votingSeconds),
   votedRuleChecks: z.boolean().default(DEFAULT_SETTINGS.votedRuleChecks),
   scoring: scoringScaleSchema,
 });

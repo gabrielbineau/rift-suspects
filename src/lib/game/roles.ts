@@ -35,17 +35,18 @@ const META: Record<RoleId, RoleMeta> = {
   chatterbox: { origin: "house", secretInfo: "secretWord" },
 };
 
-export const ROLES: Readonly<Record<RoleId, RoleDefinition>> = Object.fromEntries(
-  ROLE_IDS.map((id) => [
-    id,
-    {
+export const ROLES: Readonly<Record<RoleId, RoleDefinition>> =
+  Object.fromEntries(
+    ROLE_IDS.map((id) => [
       id,
-      ...fr.roles[id],
-      ...META[id],
-      enabledByDefault: META[id].origin === "amongLegends",
-    },
-  ]),
-) as Record<RoleId, RoleDefinition>;
+      {
+        id,
+        ...fr.roles[id],
+        ...META[id],
+        enabledByDefault: META[id].origin === "amongLegends",
+      },
+    ]),
+  ) as Record<RoleId, RoleDefinition>;
 
 export const DEFAULT_ACTIVE_ROLES: readonly RoleId[] = ROLE_IDS.filter(
   (id) => ROLES[id].enabledByDefault,
@@ -55,7 +56,11 @@ export const DEFAULT_ACTIVE_ROLES: readonly RoleId[] = ROLE_IDS.filter(
 export const MANDATORY_ROLE: RoleId = "impostor";
 
 /** Roles whose rule ("consigne") can be put to a team vote. */
-export const RULE_CHECKED_ROLES: readonly RoleId[] = ["romeo", "droid", "chatterbox"];
+export const RULE_CHECKED_ROLES: readonly RoleId[] = [
+  "romeo",
+  "droid",
+  "chatterbox",
+];
 
 export function getRole(id: RoleId): RoleDefinition {
   return ROLES[id];

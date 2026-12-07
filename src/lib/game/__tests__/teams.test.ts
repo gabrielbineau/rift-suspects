@@ -10,7 +10,8 @@ import {
 } from "../teams";
 import { makeTeam } from "./helpers";
 
-const ids = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`);
+const ids = (prefix: string, n: number) =>
+  Array.from({ length: n }, (_, i) => `${prefix}${i + 1}`);
 
 describe("teams (§2)", () => {
   it("uses team A only in single format, A and B in duo format", () => {
@@ -33,15 +34,25 @@ describe("teams (§2)", () => {
 
   it("rejects team B players in single format", () => {
     const players = [...makeTeam("A", ids("a", 3)), ...makeTeam("B", ["b1"])];
-    expect(validateTeams(players, "single")).toEqual([{ kind: "teamNotAllowed", team: "B" }]);
+    expect(validateTeams(players, "single")).toEqual([
+      { kind: "teamNotAllowed", team: "B" },
+    ]);
   });
 
   it("requires 3 to 5 players in each team in duo format, sizes may differ (5 vs 3)", () => {
-    const fiveVsThree = [...makeTeam("A", ids("a", 5)), ...makeTeam("B", ids("b", 3))];
+    const fiveVsThree = [
+      ...makeTeam("A", ids("a", 5)),
+      ...makeTeam("B", ids("b", 3)),
+    ];
     expect(validateTeams(fiveVsThree, "duo")).toEqual([]);
 
-    const fourVsTwo = [...makeTeam("A", ids("a", 4)), ...makeTeam("B", ids("b", 2))];
-    expect(validateTeams(fourVsTwo, "duo")).toEqual([{ kind: "tooFew", team: "B", count: 2 }]);
+    const fourVsTwo = [
+      ...makeTeam("A", ids("a", 4)),
+      ...makeTeam("B", ids("b", 2)),
+    ];
+    expect(validateTeams(fourVsTwo, "duo")).toEqual([
+      { kind: "tooFew", team: "B", count: 2 },
+    ]);
   });
 
   it("throws a typed error listing the issues", () => {
@@ -57,7 +68,9 @@ describe("teams (§2)", () => {
       { kind: "tooFew", team: "A", count: 2 },
       { kind: "tooFew", team: "B", count: 0 },
     ]);
-    expect(() => assertValidTeams(makeTeam("A", ids("a", 3)), "single")).not.toThrow();
+    expect(() =>
+      assertValidTeams(makeTeam("A", ids("a", 3)), "single"),
+    ).not.toThrow();
   });
 
   it("groups players by team", () => {
@@ -95,15 +108,25 @@ describe("balanceTeams", () => {
       "a3",
       "a4",
     ]);
-    expect(balanced.filter((p) => p.team === "B").map((p) => p.id)).toEqual(["a5", "a6", "a7"]);
+    expect(balanced.filter((p) => p.team === "B").map((p) => p.id)).toEqual([
+      "a5",
+      "a6",
+      "a7",
+    ]);
   });
 
   it("moves players from B to A too, and leaves balanced teams untouched", () => {
-    const fromB = balanceTeams([...makeTeam("A", ["a1"]), ...makeTeam("B", ids("b", 5))], "duo");
+    const fromB = balanceTeams(
+      [...makeTeam("A", ["a1"]), ...makeTeam("B", ids("b", 5))],
+      "duo",
+    );
     expect(fromB.filter((p) => p.team === "A")).toHaveLength(3);
     expect(fromB.filter((p) => p.team === "B")).toHaveLength(3);
 
-    const already = [...makeTeam("A", ids("a", 4)), ...makeTeam("B", ids("b", 3))];
+    const already = [
+      ...makeTeam("A", ids("a", 4)),
+      ...makeTeam("B", ids("b", 3)),
+    ];
     expect(balanceTeams(already, "duo")).toEqual(already);
   });
 
@@ -115,6 +138,8 @@ describe("balanceTeams", () => {
 
   it("puts everybody in team A in single format", () => {
     const players = [...makeTeam("A", ["a1"]), ...makeTeam("B", ["b1", "b2"])];
-    expect(balanceTeams(players, "single").every((p) => p.team === "A")).toBe(true);
+    expect(balanceTeams(players, "single").every((p) => p.team === "A")).toBe(
+      true,
+    );
   });
 });
