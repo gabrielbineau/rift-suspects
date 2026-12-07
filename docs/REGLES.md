@@ -33,6 +33,10 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 - Chaque joueur choisit son équipe (A ou B) en format 2 équipes. L'hôte peut déplacer les joueurs et équilibrer automatiquement.
 - On ne peut lancer la manche que si **chaque équipe compte entre 3 et 5 joueurs**.
 - Pseudos uniques dans le salon, 20 caractères maximum.
+- Un nouveau joueur arrive dans l'équipe la moins remplie (A en cas d'égalité). On ne peut plus rejoindre un salon complet ni une partie déjà commencée. Un joueur déjà membre du salon peut toujours y revenir (reconnexion).
+- L'hôte peut expulser un joueur **uniquement dans le lobby**, jamais pendant une manche. Quitter le salon n'est possible que dans le lobby aussi.
+- Si l'hôte quitte le salon (bouton « Quitter », dans le lobby), le joueur arrivé le plus tôt devient hôte. Le salon est supprimé quand le dernier joueur part.
+- Un hôte qui se déconnecte (onglet fermé) **reste hôte** : son rôle ne passe pas automatiquement à quelqu'un d'autre. Si le groupe est bloqué, n'importe quel joueur peut créer un nouveau salon et les autres le rejoignent avec le nouveau code.
 - Les rôles, le vote et les stats sont gérés **équipe par équipe** (voir §3, §5 et §6). Le débat et le classement sont communs à tout le salon.
 
 ---

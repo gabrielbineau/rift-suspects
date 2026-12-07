@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { leaveRoom } from "@/app/actions/lobby";
@@ -61,6 +62,16 @@ export function RoomHeader({
             >
               {fr.room.leave}
             </Button>
+          )}
+          {room.phase !== "LOBBY" && (
+            // Leaving is lobby-only; if the group is stuck (e.g. the host is
+            // gone), anyone can start a new room from the home page.
+            <Link
+              href="/"
+              className="rounded-lg px-2.5 py-1 text-sm text-zinc-300 hover:bg-white/10 hover:text-white"
+            >
+              {fr.room.newRoom}
+            </Link>
           )}
         </div>
       </div>

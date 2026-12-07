@@ -158,6 +158,7 @@ export const fr = {
     linkCopied: "Lien copié !",
     leave: "Quitter le salon",
     leaveConfirm: "Quitter le salon ?",
+    newRoom: "Créer un nouveau salon",
     joinThisRoom: (code: string) => `Rejoindre le salon ${code}`,
     kicked: "Tu as été expulsé du salon.",
     phaseSoon: "Cette phase arrive bientôt.",

@@ -93,8 +93,8 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 - [x] Panneau de réglages de l'hôte : format, rôles actifs (rôles maison désactivés par défaut), Imposteurs par équipe, nombre de manches, durées, barème (réglages avancés)
 - [x] Validation : 3 à 5 joueurs par équipe, pseudos uniques, 20 caractères maximum, assez de rôles actifs
   - `lobbyStatus()` dans `src/lib/game/lobby.ts`. Un nouveau joueur va dans l'équipe la moins remplie, et on ne peut plus rejoindre un salon complet ni une partie commencée
-- [x] Possibilité de quitter, et pour l'hôte d'expulser un joueur (dans le lobby uniquement pour l'instant)
-- [x] Transfert automatique du rôle d'hôte si l'hôte quitte (au joueur arrivé le plus tôt ; le salon est supprimé quand le dernier joueur part)
+- [x] Possibilité de quitter, et pour l'hôte d'expulser un joueur (dans le lobby uniquement, voir REGLES.md §2)
+- [x] Transfert automatique du rôle d'hôte si l'hôte quitte (au joueur arrivé le plus tôt ; le salon est supprimé quand le dernier joueur part). Un hôte déconnecté reste hôte : en cas de blocage, un joueur crée un nouveau salon
 - [x] Reconnexion : recharger la page remet le joueur dans son salon, son équipe et sa phase
 - Tests e2e : `e2e/lobby.spec.ts` (6 fenêtres privées en 2 équipes de 3, changement d'équipe, équilibrage, rechargement, expulsion, transfert d'hôte, réglages en direct). Supabase local requis
 
