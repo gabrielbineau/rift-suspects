@@ -83,16 +83,20 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 
 ## Phase 3 — Accueil, salon et lobby (1–2 jours)
 
-- [ ] Page `/` : « Créer un salon » (avec le choix **1 équipe / 2 équipes**) et « Rejoindre » (code + pseudo)
-- [ ] Connexion anonyme automatique au premier chargement
-- [ ] Page `/room/[code]` : liste des joueurs en temps réel (Supabase Realtime + **Presence** pour voir qui est en ligne)
-- [ ] En format 2 équipes : deux colonnes Équipe A / Équipe B. Chaque joueur choisit la sienne, l'hôte peut déplacer les joueurs et équilibrer
-- [ ] Indicateur de validité : « Équipe A : 4/5 ✔ · Équipe B : 2 joueurs, il en faut au moins 3 ✖ »
-- [ ] Panneau de réglages de l'hôte : format, rôles actifs (rôles maison désactivés par défaut), Imposteurs par équipe, nombre de manches, durées, barème (réglages avancés)
-- [ ] Validation : 3 à 5 joueurs par équipe, pseudos uniques, 20 caractères maximum, assez de rôles actifs
-- [ ] Possibilité de quitter, et pour l'hôte d'expulser un joueur
-- [ ] Transfert automatique du rôle d'hôte si l'hôte quitte
-- [ ] Reconnexion : recharger la page remet le joueur dans son salon, son équipe et sa phase
+- [x] Page `/` : « Créer un salon » (avec le choix **1 équipe / 2 équipes**) et « Rejoindre » (code + pseudo)
+  - Server Actions dans `src/app/actions/lobby.ts`. Le lien `/room/CODE` propose aussi de rejoindre directement. Codes de 5 caractères sans caractères ambigus (0/O, 1/I/L)
+- [x] Connexion anonyme automatique au premier chargement (`useAnonymousSession`, session en cookies, donc visible des Server Actions)
+- [x] Page `/room/[code]` : liste des joueurs en temps réel (Supabase Realtime + **Presence** pour voir qui est en ligne)
+  - Hooks `useRoom` (changements de `rooms` et `players`) et `usePresence` (seuls les id de joueurs sont partagés)
+- [x] En format 2 équipes : deux colonnes Équipe A / Équipe B. Chaque joueur choisit la sienne, l'hôte peut déplacer les joueurs et équilibrer
+- [x] Indicateur de validité : « Équipe A : 4/5 ✔ · Équipe B : 2 joueurs, il en faut au moins 3 ✖ »
+- [x] Panneau de réglages de l'hôte : format, rôles actifs (rôles maison désactivés par défaut), Imposteurs par équipe, nombre de manches, durées, barème (réglages avancés)
+- [x] Validation : 3 à 5 joueurs par équipe, pseudos uniques, 20 caractères maximum, assez de rôles actifs
+  - `lobbyStatus()` dans `src/lib/game/lobby.ts`. Un nouveau joueur va dans l'équipe la moins remplie, et on ne peut plus rejoindre un salon complet ni une partie commencée
+- [x] Possibilité de quitter, et pour l'hôte d'expulser un joueur (dans le lobby uniquement pour l'instant)
+- [x] Transfert automatique du rôle d'hôte si l'hôte quitte (au joueur arrivé le plus tôt ; le salon est supprimé quand le dernier joueur part)
+- [x] Reconnexion : recharger la page remet le joueur dans son salon, son équipe et sa phase
+- Tests e2e : `e2e/lobby.spec.ts` (6 fenêtres privées en 2 équipes de 3, changement d'équipe, équilibrage, rechargement, expulsion, transfert d'hôte, réglages en direct). Supabase local requis
 
 **Terminé quand** : 6 onglets (fenêtres privées) forment deux équipes de 3 dans le même salon et se voient en direct.
 
