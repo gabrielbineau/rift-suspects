@@ -26,14 +26,20 @@ export function useRoom(
   const [state, setState] = useState<RoomState>({ status: "loading" });
   const wasMember = useRef(false);
   const playerIds = useRef<Set<string>>(new Set());
+  const latestLoad = useRef(0);
 
   const load = useCallback(async () => {
+    // Only the latest load may set state: an older, slower answer (e.g. the
+    // previous phase) must not overwrite a newer one.
+    const request = ++latestLoad.current;
+    const isStale = () => request !== latestLoad.current;
     const supabase = createClient();
     const { data: room, error } = await supabase
       .from("rooms")
       .select("*")
       .eq("code", code)
       .maybeSingle();
+    if (isStale()) return;
     if (error) {
       setState({ status: "error" });
       return;
@@ -45,6 +51,7 @@ export function useRoom(
           .eq("room_id", room.id)
           .order("joined_at")
       : { data: [], error: null };
+    if (isStale()) return;
     if (playersError) {
       setState({ status: "error" });
       return;
