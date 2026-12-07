@@ -87,4 +87,18 @@ export const fr = {
     goodTiming: "Bon timing",
     ruleRespected: "Consigne respectée",
   } satisfies Record<ScoreLineKey, string>,
+
+  /** Messages for the error codes returned by Server Actions. */
+  errors: {
+    NOT_SIGNED_IN: "Session expirée. Recharge la page.",
+    INVALID_INPUT: "Données invalides.",
+    ROOM_NOT_FOUND: "Salon introuvable. Vérifie le code.",
+    NOT_A_MEMBER: "Tu ne fais pas partie de ce salon.",
+    NOT_HOST: "Seul l'hôte peut faire ça.",
+    INVALID_TRANSITION: "Action impossible à ce moment de la partie.",
+    INVALID_TEAMS: "Chaque équipe doit compter entre 3 et 5 joueurs.",
+    NOT_ENOUGH_ROLES: "Pas assez de rôles actifs pour remplir les équipes.",
+    CONFLICT: "Quelqu'un a agi en même temps. Réessaie.",
+    UNKNOWN: "Une erreur est survenue. Réessaie.",
+  },
 } as const;
