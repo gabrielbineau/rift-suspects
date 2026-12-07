@@ -1,0 +1,162 @@
+/**
+ * Core types of the game engine. Pure TypeScript: no runtime dependency.
+ * Rules: docs/REGLES.md
+ */
+
+export const ROLE_IDS = [
+  "impostor",
+  "superhero",
+  "serpentine",
+  "droid",
+  "twoFace",
+  "romeo",
+  "swindler",
+  "oracle",
+  "chatterbox",
+] as const;
+export type RoleId = (typeof ROLE_IDS)[number];
+
+export const TEAM_IDS = ["A", "B"] as const;
+export type TeamId = (typeof TEAM_IDS)[number];
+
+export const ROOM_FORMATS = ["single", "duo"] as const;
+export type RoomFormat = (typeof ROOM_FORMATS)[number];
+
+export const PHASES = [
+  "LOBBY",
+  "REVEAL",
+  "PLAYING",
+  "STATS",
+  "DEBATE",
+  "VOTING",
+  "SCORING",
+  "FINISHED",
+] as const;
+export type Phase = (typeof PHASES)[number];
+
+/** A player of the room. Strangers of the LoL game never exist for the engine. */
+export interface Player {
+  id: string;
+  nickname: string;
+  team: TeamId;
+}
+
+export type TwoFaceMode = "ally" | "impostor";
+
+/** Secret information only ever sent to the player who owns the role. */
+export type SecretInfo =
+  | { kind: "romeo"; soulmateId: string }
+  | { kind: "oracle"; targetId: string; targetRole: RoleId }
+  | { kind: "chatterbox"; word: string }
+  | { kind: "twoFace"; startMode: TwoFaceMode };
+
+export interface RoleAssignment {
+  playerId: string;
+  team: TeamId;
+  role: RoleId;
+  secret: SecretInfo | null;
+}
+
+export interface ScoringScale {
+  universal: {
+    correctGuess: number;
+    wrongGuess: number;
+    discovered: number;
+    undiscovered: number;
+  };
+  impostor: { win: number; loss: number; notDesignatedImpostor: number };
+  superhero: {
+    win: number;
+    loss: number;
+    topDamage: number;
+    topAssists: number;
+    topKills: number;
+  };
+  serpentine: { win: number; loss: number; topDamage: number; topDeaths: number };
+  twoFace: { goodTiming: number };
+  romeo: { win: number; loss: number; ruleRespected: number };
+  droid: { win: number; loss: number; ruleRespected: number };
+  swindler: { win: number; loss: number; designatedImpostor: number };
+  oracle: { win: number; loss: number };
+  chatterbox: { win: number; loss: number; ruleRespected: number };
+}
+
+export interface RoomSettings {
+  format: RoomFormat;
+  activeRoles: RoleId[];
+  /** 2 only applies to teams of 5 players; smaller teams always get 1. */
+  impostorsPerTeam: 1 | 2;
+  rounds: number;
+  debateSeconds: number;
+  votingSeconds: number;
+  /** When true, the team votes on whether Roméo, Droïde and Bavard respected their rule. */
+  votedRuleChecks: boolean;
+  scoring: ScoringScale;
+}
+
+export interface RoundState {
+  phase: Phase;
+  /** 0 in the lobby, then 1-based. */
+  round: number;
+  totalRounds: number;
+}
+
+export type GameOutcome = "win" | "loss";
+
+export interface TeamResult {
+  team: TeamId;
+  outcome: GameOutcome;
+  durationSeconds: number;
+}
+
+export interface PlayerStats {
+  playerId: string;
+  kills: number;
+  deaths: number;
+  assists: number;
+  damage: number;
+}
+
+export interface RoleGuess {
+  voterId: string;
+  targetId: string;
+  guessedRole: RoleId;
+}
+
+/** "Did they respect their rule?" vote, only used when `votedRuleChecks` is on. */
+export interface RuleCheck {
+  voterId: string;
+  targetId: string;
+  respected: boolean;
+}
+
+export type ScoreLineKey =
+  | "correctGuess"
+  | "wrongGuess"
+  | "discovered"
+  | "undiscovered"
+  | "win"
+  | "loss"
+  | "notDesignatedImpostor"
+  | "designatedImpostor"
+  | "topDamage"
+  | "topAssists"
+  | "topKills"
+  | "topDeaths"
+  | "goodTiming"
+  | "ruleRespected";
+
+/** One line of the score breakdown, e.g. "2 × correct guess = +2". */
+export interface ScoreLine {
+  key: ScoreLineKey;
+  count: number;
+  pointsEach: number;
+  points: number;
+}
+
+export interface RoundScore {
+  playerId: string;
+  role: RoleId;
+  points: number;
+  breakdown: ScoreLine[];
+}
