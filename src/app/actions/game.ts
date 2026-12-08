@@ -244,3 +244,31 @@ export async function startGameClock(roomCode: string): Promise<ActionResult> {
     }
   });
 }
+
+/**
+ * Host only, FINISHED → LOBBY: « Rejouer avec les mêmes joueurs » (REGLES.md
+ * §8). Same players, teams and settings; the previous game's rounds (and with
+ * them roles, votes and scores) and the players' totals are cleared.
+ */
+export async function replayGame(roomCode: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const { admin, room } = await requireHost(roomCode);
+    const settings = roomSettings(room);
+    // Throws InvalidTransitionError unless the game is FINISHED.
+    const next = nextPhase(roundState(room, settings), "REPLAY");
+
+    // Cleared first: round 1 of the new game must not clash with the old one.
+    const { error: roundsError } = await admin
+      .from("rounds")
+      .delete()
+      .eq("room_id", room.id);
+    if (roundsError) throw roundsError;
+    const { error: scoresError } = await admin
+      .from("players")
+      .update({ total_score: 0 })
+      .eq("room_id", room.id);
+    if (scoresError) throw scoresError;
+
+    await commitRoomState(admin, room, next);
+  });
+}

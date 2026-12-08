@@ -72,6 +72,15 @@ describe("state machine (§4)", () => {
     expect(nextPhase(at("SCORING", 1, 3), "FINISH").phase).toBe("FINISHED");
   });
 
+  it("goes back to the lobby from FINISHED to replay, before round 1 again", () => {
+    expect(nextPhase(at("FINISHED", 3, 3), "REPLAY")).toEqual(
+      at("LOBBY", 0, 3),
+    );
+    expect(nextPhase(at("FINISHED", 1, 3), "REPLAY")).toEqual(
+      at("LOBBY", 0, 3),
+    );
+  });
+
   it("does not mutate the given state", () => {
     const state = at("LOBBY", 0);
     nextPhase(state, "START_GAME");
@@ -87,7 +96,7 @@ describe("state machine (§4)", () => {
       DEBATE: ["END_DEBATE"],
       VOTING: ["END_VOTING"],
       SCORING: ["NEXT_ROUND", "FINISH"],
-      FINISHED: [],
+      FINISHED: ["REPLAY"],
     };
     for (const [phase, events] of Object.entries(allowed)) {
       for (const event of GAME_EVENTS) {

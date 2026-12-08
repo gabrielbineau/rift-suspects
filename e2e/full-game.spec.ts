@@ -229,10 +229,44 @@ test("a 3-round session in the 2-team format is played end to end", async ({
     host.getByRole("button", { name: "Manche suivante" }),
   ).toHaveCount(0);
   await host.getByRole("button", { name: "Terminer la partie" }).click();
-  await everyone(pages, (page) =>
-    expect(
+  await everyone(pages, async (page) => {
+    await expect(
       page.getByRole("heading", { name: "Partie terminée" }),
-    ).toBeVisible(),
+    ).toBeVisible();
+    await expect(page.getByText("3 manches jouées")).toBeVisible();
+    await expect(
+      page.getByTestId("podium").getByRole("listitem").first(),
+    ).toBeVisible();
+    // Everybody voted « Imposteur » for everyone: someone was suspected.
+    await expect(page.getByTestId("awards")).toContainText("Le plus soupçonné");
+    const history = page.getByTestId("history-table");
+    await expect(history.getByRole("row")).toHaveCount(7);
+    await expect(
+      history.getByRole("columnheader", { name: "M3" }),
+    ).toBeVisible();
+  });
+  // Only the host can replay.
+  await expect(
+    pages[1]!.getByRole("button", { name: "Rejouer avec les mêmes joueurs" }),
+  ).toHaveCount(0);
+
+  // Replay: back to the lobby, same players, same teams.
+  await host
+    .getByRole("button", { name: "Rejouer avec les mêmes joueurs" })
+    .click();
+  await everyone(pages, async (page) => {
+    await expect(page.getByTestId("lobby-status")).toBeVisible();
+    await expect(page.getByTestId("player")).toHaveCount(6);
+  });
+  await expect(host.getByTestId("lobby-status")).toContainText("Équipe A : 3");
+  await expect(host.getByTestId("lobby-status")).toContainText("Équipe B : 3");
+
+  // A new game starts again at round 1.
+  await host.getByRole("button", { name: "Lancer la manche" }).click();
+  await everyone(pages, (page) =>
+    expect(page.getByTestId("reveal-progress")).toHaveText(
+      "0/6 joueurs ont vu leur rôle",
+    ),
   );
 
   await Promise.all(pages.map((p) => p.context().close()));

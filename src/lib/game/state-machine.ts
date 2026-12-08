@@ -18,6 +18,8 @@ export const GAME_EVENTS = [
   "NEXT_ROUND",
   /** Host clicks "Terminer". */
   "FINISH",
+  /** Host clicks "Rejouer avec les mêmes joueurs": back to the lobby, scores reset. */
+  "REPLAY",
 ] as const;
 export type GameEvent = (typeof GAME_EVENTS)[number];
 
@@ -30,6 +32,7 @@ const TRANSITIONS: Partial<Record<Phase, Partial<Record<GameEvent, Phase>>>> = {
   DEBATE: { END_DEBATE: "VOTING" },
   VOTING: { END_VOTING: "SCORING" },
   SCORING: { NEXT_ROUND: "REVEAL", FINISH: "FINISHED" },
+  FINISHED: { REPLAY: "LOBBY" },
 };
 
 export function initialRoundState(totalRounds: number): RoundState {
@@ -54,6 +57,6 @@ export function nextPhase(state: RoundState, event: GameEvent): RoundState {
   return {
     ...state,
     phase,
-    round: startsRound ? state.round + 1 : state.round,
+    round: event === "REPLAY" ? 0 : startsRound ? state.round + 1 : state.round,
   };
 }
