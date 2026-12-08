@@ -129,14 +129,14 @@ isOneToOne: false
                   ]
                 },"rooms": {
                   Row: {
-                    "code": string,"created_at": string,"current_round": number,"format": string,"host_id": string,"id": string,"phase": string,"settings": NonNullable<Json>
+                    "code": string,"created_at": string,"current_round": number,"format": string,"host_id": string,"id": string,"last_activity_at": string,"phase": string,"settings": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"current_round"?: number,"format"?: string,"host_id": string,"id"?: string,"phase"?: string,"settings"?: NonNullable<Json>
+                    "code": string,"created_at"?: string,"current_round"?: number,"format"?: string,"host_id": string,"id"?: string,"last_activity_at"?: string,"phase"?: string,"settings"?: NonNullable<Json>
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"current_round"?: number,"format"?: string,"host_id"?: string,"id"?: string,"phase"?: string,"settings"?: NonNullable<Json>
+                    "code"?: string,"created_at"?: string,"current_round"?: number,"format"?: string,"host_id"?: string,"id"?: string,"last_activity_at"?: string,"phase"?: string,"settings"?: NonNullable<Json>
                   }
                   Relationships: [
                     
@@ -297,7 +297,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_own_player":
+            "delete_inactive_rooms":
+{ Args: { "p_max_idle"?: string }; Returns: number
+                           },
+"is_own_player":
 { Args: { "p_player_id": string }; Returns: boolean
                            },
 "is_room_host":
