@@ -1,6 +1,6 @@
 import { pickOne, type Rng } from "../random";
 
-/** Secret words of the Bavard: everyday words unrelated to LoL (REGLES.md §8). */
+/** Secret words of the Bavard: everyday words unrelated to LoL (REGLES.md §9). */
 export const SECRET_WORDS: readonly string[] = [
   "aubergine",
   "parapluie",

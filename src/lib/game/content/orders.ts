@@ -8,7 +8,7 @@ export interface DroidOrder {
   text: string;
 }
 
-/** Orders sent to the Droïde during the game (REGLES.md §8). Original texts. */
+/** Orders sent to the Droïde during the game (REGLES.md §9). Original texts. */
 export const DROID_ORDERS: readonly DroidOrder[] = [
   // Easy
   {

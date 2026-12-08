@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DROID_ORDERS, pickOrder } from "../content/orders";
 import { SECRET_WORDS, pickWord } from "../content/words";
 
-describe("content bank (§8)", () => {
+describe("content bank (§9)", () => {
   it("has at least 40 Droïde orders with unique ids", () => {
     expect(DROID_ORDERS.length).toBeGreaterThanOrEqual(40);
     expect(new Set(DROID_ORDERS.map((o) => o.id)).size).toBe(
