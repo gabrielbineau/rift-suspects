@@ -1,6 +1,10 @@
 # Règles du jeu — Rift Suspects
 
+<!-- dev -->
 > Nom de travail : **Rift Suspects** (à changer librement).
+>
+> Ce document est aussi affiché tel quel sur la page « Règles » du site (`/regles`). Les passages encadrés par des commentaires HTML `dev` et `/dev` ne concernent que les développeurs et n'y apparaissent pas.
+<!-- /dev -->
 > Jeu de déduction sociale à jouer pendant une partie de League of Legends entre amis, sur le modèle d'*Among Legends* (Solary).
 > Le site sert de « maître du jeu » : il distribue les rôles secrets, envoie des consignes, recueille les stats de fin de partie, gère le vote et compte les points.
 
@@ -179,7 +183,9 @@ Barème repris d'Among Legends. Toutes les valeurs sont configurables dans les r
 >
 > Pour ne révéler aucun rôle pendant le vote, la question « a-t-il respecté sa consigne ? » n'apparaît que lorsqu'on attribue à un coéquipier le rôle Roméo, Droïde ou Bavard, et la réponse est alors obligatoire. Seules comptent les réponses des coéquipiers qui ont deviné le **vrai** rôle du joueur : une réponse sur un coéquipier désigné Droïde alors qu'il est Roméo est ignorée.
 
+<!-- dev -->
 > La logique de calcul vit dans un **module pur** (`src/lib/game/scoring.ts`). Elle doit être couverte à 100 % par les tests unitaires, avec au moins un test par ligne des tableaux ci-dessus.
+<!-- /dev -->
 
 ### Exemple de calcul
 Équipe de 4 : Anna (Imposteur), Bilal (Super-héros), Chloé (Escroc), Dylan (Serpentin). L'équipe **perd**.
@@ -225,11 +231,15 @@ Points d'Anna :
 
 ## 9. Banque de contenus
 
-- **Ordres du Droïde** (`src/lib/game/content/orders.ts`) : au moins 40 ordres, classés par difficulté. Exemples :
+- **Ordres du Droïde** : au moins 40 ordres, classés par difficulté. Exemples :
   - « Achète une Pink Ward et pose-la dans les 2 prochaines minutes. »
   - « Dis "gg" dans le chat de toutes les équipes à ton prochain kill. »
   - « Va voir une autre lane pendant 30 secondes. »
-- **Mots secrets du Bavard** (`src/lib/game/content/words.ts`) : au moins 60 mots du quotidien, sans lien avec LoL, pour que ce soit drôle à placer (« aubergine », « parapluie »…).
+- **Mots secrets du Bavard** : au moins 60 mots du quotidien, sans lien avec LoL, pour que ce soit drôle à placer (« aubergine », « parapluie »…).
+
+<!-- dev -->
+Fichiers : `src/lib/game/content/orders.ts` et `src/lib/game/content/words.ts`.
+<!-- /dev -->
 
 ---
 

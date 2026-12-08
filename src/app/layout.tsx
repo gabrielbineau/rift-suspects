@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { fr } from "@/lib/i18n/fr";
@@ -47,8 +48,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionProvider>
           <div className="flex flex-1 flex-col">{children}</div>
         </MotionProvider>
-        <footer className="px-4 py-6 text-center text-xs text-ink-400">
-          {fr.common.legal}
+        <footer className="flex flex-col items-center gap-2 px-4 py-6 text-center text-xs text-ink-400">
+          <Link href="/regles" className="text-sm text-rift-300 underline">
+            {fr.rules.link}
+          </Link>
+          <p data-testid="legal-notice">{fr.common.legal}</p>
         </footer>
       </body>
     </html>

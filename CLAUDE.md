@@ -2,7 +2,7 @@
 
 Jeu web de déduction sociale à jouer entre amis pendant une partie de League of Legends, sur le modèle d'*Among Legends* (Solary). Les salons comptent 1 ou 2 équipes de 3 à 5 joueurs. Chaque joueur reçoit un rôle secret (Imposteur, Super-héros, Serpentin, Droïde, Double-face, Roméo, Escroc…). Après la partie, chacun saisit ses stats (kills, morts, assists, dégâts), puis tout le monde débat et chaque joueur devine le rôle de chacun de ses coéquipiers. Le site joue le rôle de maître du jeu.
 
-- **Règles du jeu (source de vérité)** : `docs/REGLES.md`
+- **Règles du jeu (source de vérité)** : `docs/REGLES.md` (affiché aux joueurs sur `/regles` : encadrer les notes pour développeurs par `<!-- dev -->` … `<!-- /dev -->`)
 - **Plan de travail** : `ROADMAP.md`. Avant chaque tâche, repère la phase en cours. Coche les cases terminées (`- [x]`) à la fin de la tâche.
 
 ## Stack
@@ -35,6 +35,7 @@ src/
   app/                    # routes Next.js
     page.tsx              # accueil : créer / rejoindre
     room/[code]/page.tsx  # salon : affiche le composant de la phase courante
+    regles/page.tsx       # page « Règles » : affiche docs/REGLES.md (sans les passages <!-- dev -->)
     actions/              # Server Actions (seul endroit qui écrit l'état du jeu)
   components/
     phases/               # LobbyPhase, RevealPhase, PlayingPhase, StatsPhase, DebatePhase, VotingPhase, ScoringPhase, FinishedPhase

@@ -321,6 +321,14 @@ export const fr = {
       `${team} : ${outcome} en ${duration}`,
   },
 
+  rules: {
+    title: "Règles du jeu",
+    description:
+      "Rôles, déroulé d'une manche, vote et barème des points de Rift Suspects.",
+    contents: "Sommaire",
+    link: "Règles du jeu",
+  },
+
   sound: {
     label: "Sons",
     turnOn: "Activer les sons",

@@ -146,7 +146,7 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 - [x] Sons courts optionnels, désactivables : synthétisés en Web Audio (aucun fichier), bouton 🔊 dans l'en-tête, choix mémorisé sur l'appareil. Jamais de son pour les alertes secrètes (REGLES.md §4)
 - [x] PWA (installable sur téléphone) et écran qui reste allumé pendant `PLAYING` (Wake Lock API, important pour les alertes du Double-face et du Droïde) : `app/manifest.ts`, icônes générées par `scripts/generate-icons.mjs`, `useWakeLock`. Pas de service worker : le jeu n'a pas de sens hors ligne et Chrome n'en exige plus pour l'installation
 - [x] Accessibilité : contrastes, navigation au clavier, `aria-live` pour les changements de phase : texte ≥ 4,5:1, contour de focus partout, lien d'évitement, focus et annonce à chaque phase (`e2e/a11y.spec.ts`)
-- [ ] Page « Règles » qui reprend [REGLES.md](docs/REGLES.md)
+- [x] Page « Règles » qui reprend [REGLES.md](docs/REGLES.md) : `/regles` lit le document au build (parseur `src/lib/markdown.ts`), avec un sommaire et un lien en pied de page
 - [ ] Mention légale : « Projet fan non affilié à Riot Games ni à Solary. League of Legends est une marque de Riot Games, Inc. »
 
 ---
