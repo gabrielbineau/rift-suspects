@@ -8,7 +8,7 @@ Production = un projet **Supabase** (base, auth anonyme, Realtime) + un projet *
 2. Le brancher et pousser :
    ```bash
    git remote add origin https://github.com/<compte>/rift-suspects.git
-   git push -u origin main
+   git push -u origin master
    ```
 3. Onglet **Actions** : le workflow `CI` (`.github/workflows/ci.yml`) se lance. Il doit passer au vert (environ 10 minutes) avant de déployer.
 
@@ -44,7 +44,7 @@ Production = un projet **Supabase** (base, auth anonyme, Realtime) + un projet *
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | clé `anon` |
    | `SUPABASE_SERVICE_ROLE_KEY` | clé `service_role` : **sans** préfixe `NEXT_PUBLIC_`, jamais exposée au navigateur |
 
-3. **Deploy**. Chaque push sur `main` redéploie ensuite la production, et chaque pull request a son aperçu.
+3. **Deploy**. Chaque push sur `master` redéploie ensuite la production, et chaque pull request a son aperçu.
 4. Dans Supabase, **Authentication → URL Configuration** : mettre l'URL Vercel dans **Site URL**.
 
 ## 4. Vérification après déploiement
@@ -59,5 +59,5 @@ Sur l'URL de production, avec 3 téléphones ou fenêtres privées :
 
 ## Mettre à jour la production
 
-- Code : push sur `main`, Vercel redéploie.
+- Code : push sur `master`, Vercel redéploie.
 - Schéma : nouvelle migration dans `supabase/migrations/`, testée en local (`npx supabase db reset`), puis `npx supabase db push` **avant** de pousser le code qui en dépend.
