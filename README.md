@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rift Suspects
 
-## Getting Started
+Jeu web de déduction sociale à jouer entre amis pendant une partie de League of Legends : rôles secrets, saisie des stats, débat, vote et score. Le site joue le rôle de maître du jeu.
 
-First, run the development server:
+- Règles du jeu : [docs/REGLES.md](docs/REGLES.md) (aussi sur la page `/regles`)
+- Plan de travail : [ROADMAP.md](ROADMAP.md)
+- Conventions de code : [CLAUDE.md](CLAUDE.md)
+- Mise en production : [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)
+
+## Développement local
+
+Prérequis : Node 24, Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start        # Supabase local ; recopier URL et clés dans .env.local (voir .env.example)
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Commande | Rôle |
+| --- | --- |
+| `npm run lint` · `npm run typecheck` | vérifications statiques |
+| `npm run test` | tests unitaires du moteur (Vitest) |
+| `npm run test:rls` | tests d'intégration du secret des rôles (Supabase local) |
+| `npm run test:e2e` | parties complètes dans plusieurs navigateurs (Playwright, Supabase local) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+La CI GitHub Actions (`.github/workflows/ci.yml`) lance tout cela à chaque push et pull request.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Projet fan non affilié à Riot Games ni à Solary. League of Legends est une marque de Riot Games, Inc.
