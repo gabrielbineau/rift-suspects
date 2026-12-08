@@ -45,7 +45,16 @@ Production = un projet **Supabase** (base, auth anonyme, Realtime) + un projet *
    | `SUPABASE_SERVICE_ROLE_KEY` | clé `service_role` : **sans** préfixe `NEXT_PUBLIC_`, jamais exposée au navigateur |
 
 3. **Deploy**. Chaque push sur `master` redéploie ensuite la production, et chaque pull request a son aperçu.
-4. Dans Supabase, **Authentication → URL Configuration** : mettre l'URL Vercel dans **Site URL**.
+4. Dans Supabase, **Authentication → URL Configuration** : mettre dans **Site URL** le domaine **stable** de production, `https://<projet>.vercel.app` (Vercel → projet → **Settings → Domains**). Les URL aléatoires (`<projet>-<hash>-<compte>.vercel.app`) désignent chacune un déploiement précis : ne pas les partager ni les utiliser ici.
+
+### Dépannage : « Impossible de se connecter. Recharge la page. »
+
+La connexion anonyme échoue dans le navigateur. Vérifier d'abord le projet Supabase avec `npm run check:supabase -- .env.hosted.local`. S'il passe, le problème vient des variables sur Vercel : ouvrir la console du navigateur (F12) sur le site.
+
+- `Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY` : les variables n'existaient pas au moment du build (elles y sont intégrées). Vérifier leur nom exact et l'environnement coché, puis **Deployments → ⋯ → Redeploy**.
+- `Invalid API key` (401) : la clé `anon` collée sur Vercel est fausse (guillemets, espace, retour à la ligne, clé d'un autre projet).
+- Erreur réseau vers `…supabase.co` : l'URL est fausse (guillemets, `/` final, `http` au lieu de `https`).
+- `Anonymous sign-ins are disabled` : activer la connexion anonyme dans Supabase (étape 2.2).
 
 ## 4. Vérification après déploiement
 
