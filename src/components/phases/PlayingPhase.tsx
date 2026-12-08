@@ -17,6 +17,7 @@ import { useMyRole } from "@/lib/hooks/useMyRole";
 import { useNow } from "@/lib/hooks/useNow";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
 import { useRound } from "@/lib/hooks/useRound";
+import { useWakeLock } from "@/lib/hooks/useWakeLock";
 import { fr } from "@/lib/i18n/fr";
 
 interface PlayingPhaseProps {
@@ -35,6 +36,7 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   const now = useNow();
   const { run, pending, error } = useAction();
   const isHost = room.host_id === me.user_id;
+  const screenKeptOn = useWakeLock(true);
 
   const startedAt = round?.game_started_at ?? null;
   const elapsed = startedAt
@@ -63,11 +65,11 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   return (
     <div className="flex flex-col gap-6">
       <Card className="flex flex-col items-center gap-2 text-center">
-        <span className="text-sm tracking-wide text-ink-400 uppercase">
+        <span className="text-ink-400 text-sm tracking-wide uppercase">
           {fr.playing.clockLabel}
         </span>
         {elapsed === null ? (
-          <p className="text-lg text-ink-300">{fr.playing.notStarted}</p>
+          <p className="text-ink-300 text-lg">{fr.playing.notStarted}</p>
         ) : (
           <span
             data-testid="game-clock"
@@ -77,8 +79,13 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
           </span>
         )}
         {elapsed === null && (
-          <p className="text-sm text-ink-400">
+          <p className="text-ink-400 text-sm">
             {isHost ? fr.playing.hostStartHint : fr.playing.waitingStart}
+          </p>
+        )}
+        {screenKeptOn && (
+          <p className="text-ink-400 text-xs" data-testid="wake-lock">
+            {fr.playing.screenOn}
           </p>
         )}
       </Card>

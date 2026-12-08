@@ -17,10 +17,17 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: fr.common.appName,
   description: fr.common.tagline,
+  applicationName: fr.common.appName,
+  appleWebApp: {
+    capable: true,
+    title: fr.common.appName,
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#08070f",
+  viewportFit: "cover",
   colorScheme: "dark",
 };
 

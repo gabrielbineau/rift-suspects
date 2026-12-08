@@ -144,7 +144,7 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 - [x] Design **mobile first** et soigné : thème sombre, identité visuelle originale (aucun asset Riot, Solary ou Among Legends) : couleurs `ink` / `rift` dans `globals.css`, logo SVG maison (`Logo.tsx`, `app/icon.svg`)
 - [x] Animations (Framer Motion) pour la révélation et le score : paquet `motion` (nouveau nom de Framer Motion), carte retournée, révélation pas à pas, compteur de points, classement, podium, changement de phase. Respecte « réduire les animations » du système
 - [x] Sons courts optionnels, désactivables : synthétisés en Web Audio (aucun fichier), bouton 🔊 dans l'en-tête, choix mémorisé sur l'appareil. Jamais de son pour les alertes secrètes (REGLES.md §4)
-- [ ] PWA (installable sur téléphone) et écran qui reste allumé pendant `PLAYING` (Wake Lock API, important pour les alertes du Double-face et du Droïde)
+- [x] PWA (installable sur téléphone) et écran qui reste allumé pendant `PLAYING` (Wake Lock API, important pour les alertes du Double-face et du Droïde) : `app/manifest.ts`, icônes générées par `scripts/generate-icons.mjs`, `useWakeLock`. Pas de service worker : le jeu n'a pas de sens hors ligne et Chrome n'en exige plus pour l'installation
 - [ ] Accessibilité : contrastes, navigation au clavier, `aria-live` pour les changements de phase
 - [ ] Page « Règles » qui reprend [REGLES.md](docs/REGLES.md)
 - [ ] Mention légale : « Projet fan non affilié à Riot Games ni à Solary. League of Legends est une marque de Riot Games, Inc. »

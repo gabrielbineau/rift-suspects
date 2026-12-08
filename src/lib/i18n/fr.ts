@@ -274,6 +274,7 @@ export const fr = {
     droidNone:
       "Pas encore d'ordre. Le premier arrive entre 4 et 7 minutes de jeu.",
     droidSentAt: (clock: string) => `Reçu à ${clock}`,
+    screenOn: "L'écran reste allumé pendant la partie.",
   },
 
   outcomes: {

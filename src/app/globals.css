@@ -63,6 +63,9 @@ body {
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  /* Installed app on a phone with a notch (viewport-fit=cover). */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 /* Brand gradient text, for the wordmark and big titles. */
