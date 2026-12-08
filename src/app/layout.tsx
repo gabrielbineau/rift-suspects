@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { fr } from "@/lib/i18n/fr";
 import "./globals.css";
 
@@ -30,8 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <div className="flex flex-1 flex-col">{children}</div>
-        <footer className="px-4 py-6 text-center text-xs text-ink-500">
+        <MotionProvider>
+          <div className="flex flex-1 flex-col">{children}</div>
+        </MotionProvider>
+        <footer className="text-ink-500 px-4 py-6 text-center text-xs">
           {fr.common.legal}
         </footer>
       </body>

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { DebatePhase } from "@/components/phases/DebatePhase";
@@ -70,7 +71,15 @@ function Room({
   return (
     <>
       <RoomHeader room={room} onLeaving={onLeaving} />
-      <CurrentPhase room={room} players={players} me={me} online={online} />
+      {/* Each phase slides in. No exit animation, so two phases never share the page. */}
+      <motion.div
+        key={`${room.phase}-${room.current_round}`}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+      >
+        <CurrentPhase room={room} players={players} me={me} online={online} />
+      </motion.div>
     </>
   );
 }
@@ -114,7 +123,7 @@ function Status({ text }: { text: string }) {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
       <p className="text-ink-300">{text}</p>
-      <Link href="/" className="text-sm text-rift-300 underline">
+      <Link href="/" className="text-rift-300 text-sm underline">
         {fr.common.backHome}
       </Link>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 
 interface HoldToRevealProps {
@@ -71,26 +72,33 @@ export function HoldToReveal({
       }}
       onBlur={hide}
       onContextMenu={(e) => e.preventDefault()}
-      className={`flex min-h-48 w-full touch-none flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rift-400 ${
+      className={`focus-visible:outline-rift-400 flex min-h-48 w-full touch-none flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors select-none [perspective:800px] focus-visible:outline-2 focus-visible:outline-offset-2 ${
         held
           ? "border-rift-400/60 bg-ink-900"
           : highlight
             ? "animate-pulse border-amber-400/70 bg-amber-500/10"
-            : "border-dashed border-white/20 bg-ink-900/70 hover:bg-ink-900"
+            : "bg-ink-900/70 hover:bg-ink-900 border-dashed border-white/20"
       } ${className}`}
     >
       {held ? (
-        <>
+        // Flips in when pressed. No exit animation: the secret leaves the
+        // DOM as soon as the card is released.
+        <motion.div
+          initial={{ opacity: 0, rotateY: -80, scale: 0.94 }}
+          animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 380, damping: 26 }}
+          className="flex w-full flex-col items-center gap-2 [transform-style:preserve-3d]"
+        >
           {children}
-          <span className="mt-2 text-xs text-ink-500">{releaseHint}</span>
-        </>
+          <span className="text-ink-500 mt-2 text-xs">{releaseHint}</span>
+        </motion.div>
       ) : (
         <>
           <span className="text-4xl" aria-hidden>
             🂠
           </span>
-          <span className="font-medium text-ink-100">{label}</span>
-          {hint && <span className="text-sm text-ink-400">{hint}</span>}
+          <span className="text-ink-100 font-medium">{label}</span>
+          {hint && <span className="text-ink-400 text-sm">{hint}</span>}
         </>
       )}
     </button>

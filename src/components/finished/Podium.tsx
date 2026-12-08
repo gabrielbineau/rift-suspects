@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "motion/react";
 import { podium, rankByScore } from "@/lib/game";
 import type { PlayerRow } from "@/lib/hooks/useRoom";
 import { fr } from "@/lib/i18n/fr";
@@ -25,10 +28,19 @@ export function Podium({
     <section className="flex flex-col gap-3" data-testid="podium">
       <h3 className="text-lg font-semibold">{fr.finished.podium}</h3>
       <ol className="flex flex-col gap-2">
-        {top.map(({ player, score, rank }) => (
-          <li
+        {top.map(({ player, score, rank }, i) => (
+          <motion.li
             key={player.id}
-            className={`animate-reveal flex items-center gap-3 rounded-xl border px-4 py-3 ${PLACE_STYLES[rank] ?? ""}`}
+            initial={{ opacity: 0, y: 24, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
+              type: "spring",
+              stiffness: 220,
+              damping: 16,
+              // Third place first, the winner last.
+              delay: (top.length - 1 - i) * 0.35,
+            }}
+            className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${PLACE_STYLES[rank] ?? ""}`}
           >
             <span className="w-10 text-lg font-bold">
               {fr.finished.place(rank)}
@@ -39,7 +51,7 @@ export function Podium({
             <span className="font-semibold tabular-nums">
               {fr.scoring.total(score)}
             </span>
-          </li>
+          </motion.li>
         ))}
       </ol>
     </section>

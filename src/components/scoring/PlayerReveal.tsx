@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, type Variants } from "motion/react";
+import { CountUp } from "@/components/motion/CountUp";
 import { getRole, type RoleGuess, type RoundScore } from "@/lib/game";
 import { formatPoints } from "@/lib/format";
 import type { PlayerRow } from "@/lib/hooks/useRoom";
@@ -13,6 +17,34 @@ interface PlayerRevealProps {
   animate: boolean;
 }
 
+/** Steps of a card: header, role, votes, points, one after the other. */
+const card: Variants = {
+  hidden: { opacity: 0, y: 12, scale: 0.98 },
+  shown: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.35,
+      when: "beforeChildren",
+      staggerChildren: 0.9,
+    },
+  },
+};
+const step: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+};
+const roleStep: Variants = {
+  hidden: { opacity: 0, scale: 1.6, filter: "blur(8px)" },
+  shown: {
+    opacity: 1,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { type: "spring", stiffness: 260, damping: 18 },
+  },
+};
+
 /** One player's reveal: real role, then what teammates voted, then points. */
 export function PlayerReveal({
   player,
@@ -24,30 +56,33 @@ export function PlayerReveal({
   const teammates = players.filter(
     (p) => p.team === player.team && p.id !== player.id,
   );
-  const step = (delay: string) => (animate ? `animate-reveal ${delay}` : "");
-
   return (
-    <article
-      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-ink-900/70 p-4"
+    <motion.article
+      variants={card}
+      initial={animate ? "hidden" : false}
+      animate="shown"
+      className="bg-ink-900/70 flex flex-col gap-3 rounded-2xl border border-white/10 p-4 shadow-xl shadow-black/30"
       data-testid="player-reveal"
     >
-      <header
-        className={`flex items-baseline justify-between gap-2 ${step("")}`}
+      <motion.header
+        variants={step}
+        className="flex items-baseline justify-between gap-2"
       >
         <h3 className="text-lg font-semibold">{player.nickname}</h3>
-        <span className="text-xs text-ink-400 uppercase">
+        <span className="text-ink-400 text-xs uppercase">
           {fr.scoring.realRole}
         </span>
-      </header>
-      <p
-        className={`text-2xl font-bold text-rift-200 ${step("[animation-delay:0.4s]")}`}
+      </motion.header>
+      <motion.p
+        variants={roleStep}
+        className="text-rift-gradient w-fit text-3xl font-black"
         data-testid="revealed-role"
       >
         {getRole(score.role).name}
-      </p>
+      </motion.p>
 
-      <div className={`flex flex-col gap-1 ${step("[animation-delay:1.4s]")}`}>
-        <span className="text-xs text-ink-400 uppercase">
+      <motion.div variants={step} className="flex flex-col gap-1">
+        <span className="text-ink-400 text-xs uppercase">
           {fr.scoring.guessedBy}
         </span>
         <ul className="flex flex-col gap-0.5 text-sm">
@@ -73,14 +108,14 @@ export function PlayerReveal({
             );
           })}
         </ul>
-      </div>
+      </motion.div>
 
-      <div className={`flex flex-col gap-1 ${step("[animation-delay:2.4s]")}`}>
-        <span className="text-xs text-ink-400 uppercase">
+      <motion.div variants={step} className="flex flex-col gap-1">
+        <span className="text-ink-400 text-xs uppercase">
           {fr.scoring.points}
         </span>
         {score.breakdown.length === 0 ? (
-          <p className="text-sm text-ink-500">{fr.scoring.noPoints}</p>
+          <p className="text-ink-500 text-sm">{fr.scoring.noPoints}</p>
         ) : (
           <ul className="flex flex-col gap-0.5 text-sm">
             {score.breakdown.map((line) => (
@@ -100,9 +135,15 @@ export function PlayerReveal({
           data-testid="round-points"
         >
           <span>{fr.scoring.roundTotal}</span>
-          <span className="tabular-nums">{formatPoints(score.points)}</span>
+          <span className="tabular-nums">
+            {animate ? (
+              <CountUp value={score.points} format={formatPoints} delay={0.3} />
+            ) : (
+              formatPoints(score.points)
+            )}
+          </span>
         </p>
-      </div>
-    </article>
+      </motion.div>
+    </motion.article>
   );
 }

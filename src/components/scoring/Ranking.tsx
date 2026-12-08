@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "motion/react";
 import { rankByScore, type RoundScore } from "@/lib/game";
 import { formatPoints } from "@/lib/format";
 import type { PlayerRow } from "@/lib/hooks/useRoom";
@@ -15,35 +18,41 @@ export function Ranking({
     players.map((p) => ({ player: p, score: p.total_score })),
   );
   return (
-    <section
-      className="animate-reveal flex flex-col gap-2"
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col gap-2"
       data-testid="ranking"
     >
       <h3 className="text-lg font-semibold">{fr.scoring.ranking}</h3>
       <ol className="flex flex-col gap-1">
-        {ranked.map(({ player, score, rank }) => {
+        {ranked.map(({ player, score, rank }, i) => {
           const round = scores.find((s) => s.playerId === player.id);
           return (
-            <li
+            <motion.li
               key={player.id}
+              layout
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 + i * 0.08 }}
               className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2"
             >
-              <span className="w-6 text-center font-bold text-rift-300">
+              <span className="text-rift-300 w-6 text-center font-bold">
                 {rank}
               </span>
               <span className="flex-1">{player.nickname}</span>
               {round && (
-                <span className="text-sm text-ink-400 tabular-nums">
+                <span className="text-ink-400 text-sm tabular-nums">
                   ({formatPoints(round.points)})
                 </span>
               )}
               <span className="font-semibold tabular-nums">
                 {fr.scoring.total(score)}
               </span>
-            </li>
+            </motion.li>
           );
         })}
       </ol>
-    </section>
+    </motion.section>
   );
 }
