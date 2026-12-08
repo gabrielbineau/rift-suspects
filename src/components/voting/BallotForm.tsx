@@ -88,7 +88,7 @@ export function BallotForm({
                 const value = e.target.value;
                 if (isRoleId(value)) setGuesses({ ...guesses, [t.id]: value });
               }}
-              className="rounded-lg border border-white/10 bg-zinc-950 px-3 py-2.5 text-base focus:border-violet-400 focus:outline-none"
+              className="rounded-lg border border-white/10 bg-ink-950 px-3 py-2.5 text-base focus:border-rift-400 focus:outline-none"
             >
               <option value="" disabled>
                 {fr.voting.pick}
@@ -105,7 +105,7 @@ export function BallotForm({
               <legend className="sr-only">
                 {`${t.nickname} : ${fr.voting.ruleQuestion}`}
               </legend>
-              <span aria-hidden className="text-sm text-zinc-300">
+              <span aria-hidden className="text-sm text-ink-300">
                 {fr.voting.ruleQuestion}
               </span>
               <div className="flex gap-2">

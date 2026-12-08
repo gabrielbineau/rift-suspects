@@ -42,12 +42,12 @@ export function TeamColumn({
   return (
     <section
       data-testid={`team-${team}`}
-      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-900/70 p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-ink-900/70 p-4"
     >
       <header className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">
           {isDuo ? fr.lobby.team(team) : fr.lobby.players}{" "}
-          <span className="text-sm font-normal text-zinc-400">
+          <span className="text-sm font-normal text-ink-400">
             {players.length}/{TEAM_MAX_PLAYERS}
           </span>
         </h2>
@@ -64,7 +64,7 @@ export function TeamColumn({
       </header>
 
       {players.length === 0 ? (
-        <p className="text-sm text-zinc-500">{fr.lobby.empty}</p>
+        <p className="text-sm text-ink-500">{fr.lobby.empty}</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {players.map((p) => {
@@ -79,11 +79,11 @@ export function TeamColumn({
                 <span
                   aria-label={isOnline ? fr.common.online : fr.common.offline}
                   title={isOnline ? fr.common.online : fr.common.offline}
-                  className={`size-2.5 shrink-0 rounded-full ${isOnline ? "bg-emerald-400" : "bg-zinc-600"}`}
+                  className={`size-2.5 shrink-0 rounded-full ${isOnline ? "bg-emerald-400" : "bg-ink-600"}`}
                 />
                 <span className="truncate font-medium">{p.nickname}</span>
                 {isMe && (
-                  <span className="text-xs text-zinc-400">
+                  <span className="text-xs text-ink-400">
                     ({fr.common.you})
                   </span>
                 )}

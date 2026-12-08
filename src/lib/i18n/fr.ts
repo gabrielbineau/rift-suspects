@@ -156,6 +156,11 @@ export const fr = {
     codePlaceholder: "ABCDE",
     create: "Créer",
     join: "Rejoindre",
+    steps: [
+      "Reçois un rôle secret",
+      "Joue ta partie de LoL",
+      "Démasque tes coéquipiers",
+    ],
   },
 
   formats: {

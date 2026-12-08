@@ -113,8 +113,8 @@ function CurrentPhase({
 function Status({ text }: { text: string }) {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
-      <p className="text-zinc-300">{text}</p>
-      <Link href="/" className="text-sm text-violet-300 underline">
+      <p className="text-ink-300">{text}</p>
+      <Link href="/" className="text-sm text-rift-300 underline">
         {fr.common.backHome}
       </Link>
     </div>

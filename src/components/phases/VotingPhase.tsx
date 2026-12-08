@@ -46,7 +46,7 @@ export function VotingPhase({ room, players, me }: VotingPhaseProps) {
           </p>
         ) : (
           <>
-            <p className="text-sm text-zinc-400">{fr.voting.hint}</p>
+            <p className="text-sm text-ink-400">{fr.voting.hint}</p>
             <BallotForm
               roomCode={room.code}
               teammates={teammates}

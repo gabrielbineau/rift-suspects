@@ -71,26 +71,26 @@ export function HoldToReveal({
       }}
       onBlur={hide}
       onContextMenu={(e) => e.preventDefault()}
-      className={`flex min-h-48 w-full touch-none flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
+      className={`flex min-h-48 w-full touch-none flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rift-400 ${
         held
-          ? "border-violet-400/60 bg-zinc-900"
+          ? "border-rift-400/60 bg-ink-900"
           : highlight
             ? "animate-pulse border-amber-400/70 bg-amber-500/10"
-            : "border-dashed border-white/20 bg-zinc-900/70 hover:bg-zinc-900"
+            : "border-dashed border-white/20 bg-ink-900/70 hover:bg-ink-900"
       } ${className}`}
     >
       {held ? (
         <>
           {children}
-          <span className="mt-2 text-xs text-zinc-500">{releaseHint}</span>
+          <span className="mt-2 text-xs text-ink-500">{releaseHint}</span>
         </>
       ) : (
         <>
           <span className="text-4xl" aria-hidden>
             🂠
           </span>
-          <span className="font-medium text-zinc-100">{label}</span>
-          {hint && <span className="text-sm text-zinc-400">{hint}</span>}
+          <span className="font-medium text-ink-100">{label}</span>
+          {hint && <span className="text-sm text-ink-400">{hint}</span>}
         </>
       )}
     </button>

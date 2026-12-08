@@ -7,7 +7,7 @@ export function Timer({ seconds }: { seconds: number | null }) {
   const urgent = seconds <= 10;
   return (
     <div className="flex flex-col items-center gap-1">
-      <span className="text-sm tracking-wide text-zinc-400 uppercase">
+      <span className="text-sm tracking-wide text-ink-400 uppercase">
         {seconds > 0 ? fr.timer.left : fr.timer.over}
       </span>
       <span

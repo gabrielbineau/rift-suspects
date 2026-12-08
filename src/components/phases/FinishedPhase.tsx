@@ -37,14 +37,14 @@ export function FinishedPhase({ room, players, me }: FinishedPhaseProps) {
       <header className="flex flex-col gap-1">
         <h2 className="text-2xl font-bold">{fr.finished.title}</h2>
         {history.status === "ready" && (
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-ink-400">
             {fr.finished.roundsPlayed(history.rounds.length)}
           </p>
         )}
       </header>
 
       {history.status === "loading" && (
-        <p className="text-zinc-400">{fr.finished.loading}</p>
+        <p className="text-ink-400">{fr.finished.loading}</p>
       )}
       {history.status === "error" && (
         <p className="text-red-300">{fr.finished.error}</p>
@@ -88,7 +88,7 @@ function ReplayControls({
   const { run, pending, error } = useAction();
   if (!isHost)
     return (
-      <p className="text-center text-zinc-400">{fr.finished.waitingHost}</p>
+      <p className="text-center text-ink-400">{fr.finished.waitingHost}</p>
     );
   return (
     <div className="flex flex-col gap-2">
@@ -102,7 +102,7 @@ function ReplayControls({
       >
         {fr.finished.replay}
       </Button>
-      <p className="text-center text-sm text-zinc-400">
+      <p className="text-center text-sm text-ink-400">
         {fr.finished.replayHint}
       </p>
       <ErrorMessage code={error} />

@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <div className="flex flex-1 flex-col">{children}</div>
-        <footer className="px-4 py-6 text-center text-xs text-zinc-500">
+        <footer className="px-4 py-6 text-center text-xs text-ink-500">
           {fr.common.legal}
         </footer>
       </body>

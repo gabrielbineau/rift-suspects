@@ -4,7 +4,7 @@ import { fr } from "@/lib/i18n/fr";
 
 const PLACE_STYLES: Record<number, string> = {
   1: "border-amber-300/60 bg-amber-300/10 text-amber-200",
-  2: "border-zinc-300/50 bg-zinc-300/10 text-zinc-100",
+  2: "border-ink-300/50 bg-ink-300/10 text-ink-100",
   3: "border-orange-400/50 bg-orange-400/10 text-orange-200",
 };
 

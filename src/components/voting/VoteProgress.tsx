@@ -12,7 +12,7 @@ export function VoteProgress({
   return (
     <div className="flex flex-col gap-2">
       <p
-        className="text-center text-zinc-300"
+        className="text-center text-ink-300"
         data-testid="vote-progress"
         aria-live="polite"
       >
@@ -24,7 +24,7 @@ export function VoteProgress({
           return (
             <li
               key={p.id}
-              className={`rounded-full px-3 py-1 text-sm ${done ? "bg-emerald-500/15 text-emerald-200" : "bg-white/5 text-zinc-400"}`}
+              className={`rounded-full px-3 py-1 text-sm ${done ? "bg-emerald-500/15 text-emerald-200" : "bg-white/5 text-ink-400"}`}
             >
               {p.nickname} · {done ? fr.voting.done : fr.voting.pending}
             </li>

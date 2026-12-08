@@ -40,7 +40,7 @@ export function StatsPhase({ room, players, me }: StatsPhaseProps) {
   const isHost = room.host_id === me.user_id;
   const format = roomFormat(room);
 
-  if (!results) return <p className="text-zinc-400">{fr.common.loading}</p>;
+  if (!results) return <p className="text-ink-400">{fr.common.loading}</p>;
 
   const myStats = results.stats.find((s) => s.player_id === me.id) ?? null;
   const entered = players.filter((p) =>
@@ -54,7 +54,7 @@ export function StatsPhase({ room, players, me }: StatsPhaseProps) {
       <Card className="flex flex-col gap-3">
         <div>
           <h3 className="font-semibold">{fr.stats.myStats}</h3>
-          <p className="text-sm text-zinc-400">{fr.stats.myStatsHint}</p>
+          <p className="text-sm text-ink-400">{fr.stats.myStatsHint}</p>
         </div>
         <StatsForm
           // Reset the form when the host corrects my stats.
@@ -81,7 +81,7 @@ export function StatsPhase({ room, players, me }: StatsPhaseProps) {
       <Card className="flex flex-col gap-3">
         <h3 className="font-semibold">{fr.stats.recap}</h3>
         <p
-          className="text-sm text-zinc-300"
+          className="text-sm text-ink-300"
           data-testid="stats-progress"
           aria-live="polite"
         >
@@ -112,7 +112,7 @@ export function StatsPhase({ room, players, me }: StatsPhaseProps) {
           missingStats={players.length - entered}
         />
       ) : (
-        <p className="text-center text-zinc-400">{fr.stats.waitingHost}</p>
+        <p className="text-center text-ink-400">{fr.stats.waitingHost}</p>
       )}
     </div>
   );
@@ -135,7 +135,7 @@ function HostResults({
     <Card className="flex flex-col gap-4">
       <div>
         <h3 className="font-semibold">{fr.stats.teamResults}</h3>
-        <p className="text-sm text-zinc-400">{fr.stats.teamResultsHint}</p>
+        <p className="text-sm text-ink-400">{fr.stats.teamResultsHint}</p>
       </div>
       {format === "duo" && (
         <label className="flex items-center gap-2 text-sm">
@@ -143,7 +143,7 @@ function HostResults({
             type="checkbox"
             checked={sameGame}
             onChange={(e) => setSameGame(e.target.checked)}
-            className="size-4 accent-violet-500"
+            className="size-4 accent-rift-500"
           />
           {fr.stats.sameGame}
         </label>
@@ -179,7 +179,7 @@ function ValidateButton({
   return (
     <div className="flex flex-col gap-2">
       {missingResults && (
-        <p className="text-center text-sm text-zinc-400">
+        <p className="text-center text-sm text-ink-400">
           {fr.errors.RESULTS_MISSING}
         </p>
       )}

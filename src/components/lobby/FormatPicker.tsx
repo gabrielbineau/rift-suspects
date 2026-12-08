@@ -23,9 +23,9 @@ export function FormatPicker({
       {ROOM_FORMATS.map((format) => (
         <label
           key={format}
-          className={`flex cursor-pointer flex-col gap-1 rounded-xl border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-violet-400 ${
+          className={`flex cursor-pointer flex-col gap-1 rounded-xl border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-rift-400 ${
             value === format
-              ? "border-violet-400 bg-violet-500/15"
+              ? "border-rift-400 bg-rift-500/15"
               : "border-white/10 hover:border-white/25"
           }`}
         >
@@ -38,7 +38,7 @@ export function FormatPicker({
             className="sr-only"
           />
           <span className="font-semibold">{fr.formats[format].label}</span>
-          <span className="text-xs text-zinc-400">
+          <span className="text-xs text-ink-400">
             {fr.formats[format].hint}
           </span>
         </label>

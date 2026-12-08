@@ -19,7 +19,7 @@ export function AwardList({
     <section className="flex flex-col gap-3" data-testid="awards">
       <h3 className="text-lg font-semibold">{fr.finished.awards}</h3>
       {awards.length === 0 ? (
-        <p className="text-sm text-zinc-400">{fr.finished.noAwards}</p>
+        <p className="text-sm text-ink-400">{fr.finished.noAwards}</p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {awards.map((award) => {
@@ -30,13 +30,13 @@ export function AwardList({
                 className="flex flex-col gap-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3"
                 data-testid="award"
               >
-                <span className="text-xs text-violet-300 uppercase">
+                <span className="text-xs text-rift-300 uppercase">
                   {text.title}
                 </span>
                 <span className="font-semibold">
                   {nicknames(award.playerIds)}
                 </span>
-                <span className="text-sm text-zinc-400">
+                <span className="text-sm text-ink-400">
                   {text.detail(award.value, award.outOf ?? 0)}
                 </span>
               </li>

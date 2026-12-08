@@ -141,7 +141,7 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 
 ## Phase 7 — Finitions (1–3 jours)
 
-- [ ] Design **mobile first** et soigné : thème sombre, identité visuelle originale (aucun asset Riot, Solary ou Among Legends)
+- [x] Design **mobile first** et soigné : thème sombre, identité visuelle originale (aucun asset Riot, Solary ou Among Legends) : couleurs `ink` / `rift` dans `globals.css`, logo SVG maison (`Logo.tsx`, `app/icon.svg`)
 - [ ] Animations (Framer Motion) pour la révélation et le score
 - [ ] Sons courts optionnels, désactivables
 - [ ] PWA (installable sur téléphone) et écran qui reste allumé pendant `PLAYING` (Wake Lock API, important pour les alertes du Double-face et du Droïde)

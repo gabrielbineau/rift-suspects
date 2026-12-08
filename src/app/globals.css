@@ -1,9 +1,44 @@
 @import "tailwindcss";
 
-/* Dark theme by default (and only, for now). */
+/*
+ * Rift Suspects visual identity (original, dark only):
+ * - "ink": night-purple neutrals for surfaces and text.
+ * - "rift": electric violet accent, with a pink glow ("the crack in the rift").
+ * Text on the background uses ink-400 or lighter (contrast ≥ 4.5:1).
+ */
+@theme {
+  --color-ink-50: #f5f3fb;
+  --color-ink-100: #e9e6f4;
+  --color-ink-200: #cfcae3;
+  --color-ink-300: #b2acca;
+  --color-ink-400: #9690b2;
+  --color-ink-500: #6f6a8c;
+  --color-ink-600: #4f4b6a;
+  --color-ink-700: #37344f;
+  --color-ink-800: #25233a;
+  --color-ink-900: #18172a;
+  --color-ink-950: #0d0c19;
+
+  --color-rift-50: #f6f0ff;
+  --color-rift-100: #ece0ff;
+  --color-rift-200: #dcc6ff;
+  --color-rift-300: #c6a3ff;
+  --color-rift-400: #ad78ff;
+  --color-rift-500: #9450f5;
+  --color-rift-600: #7c36dc;
+  --color-rift-700: #6527b5;
+  --color-rift-800: #4d1f87;
+  --color-rift-900: #34175a;
+  --color-rift-950: #1d0b36;
+
+  --color-glow: #ff5fa8;
+
+  --animate-reveal: reveal-in 0.5s ease-out both;
+}
+
 :root {
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #08070f;
+  --foreground: var(--color-ink-50);
   color-scheme: dark;
 }
 
@@ -17,13 +52,31 @@
 body {
   background:
     radial-gradient(
-      circle at 50% -20%,
-      rgb(139 92 246 / 0.18),
-      transparent 60%
+      ellipse 80% 50% at 50% -10%,
+      rgb(148 80 245 / 0.22),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 100% 0%,
+      rgb(255 95 168 / 0.08),
+      transparent 70%
     ),
     var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Brand gradient text, for the wordmark and big titles. */
+@utility text-rift-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-rift-200),
+    var(--color-rift-400) 45%,
+    var(--color-glow)
+  );
+  background-clip: text;
+  color: transparent;
 }
 
 /* SCORING reveal: each part of a player's card appears in turn. */
@@ -36,10 +89,6 @@ body {
     opacity: 1;
     transform: none;
   }
-}
-
-@theme {
-  --animate-reveal: reveal-in 0.5s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

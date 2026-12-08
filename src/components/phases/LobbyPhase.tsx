@@ -56,7 +56,7 @@ export function LobbyPhase({ room, players, me, online }: LobbyPhaseProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-zinc-400">{fr.lobby.shareHint}</p>
+      <p className="text-sm text-ink-400">{fr.lobby.shareHint}</p>
       <LobbyStatusBar status={status} />
 
       <div
@@ -101,7 +101,7 @@ export function LobbyPhase({ room, players, me, online }: LobbyPhaseProps) {
           )}
         </div>
       ) : (
-        <p className="text-center text-zinc-400">{fr.lobby.waitingForHost}</p>
+        <p className="text-center text-ink-400">{fr.lobby.waitingForHost}</p>
       )}
 
       {isHost ? (

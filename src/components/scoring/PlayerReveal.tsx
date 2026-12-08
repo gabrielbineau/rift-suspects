@@ -28,26 +28,26 @@ export function PlayerReveal({
 
   return (
     <article
-      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-900/70 p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-ink-900/70 p-4"
       data-testid="player-reveal"
     >
       <header
         className={`flex items-baseline justify-between gap-2 ${step("")}`}
       >
         <h3 className="text-lg font-semibold">{player.nickname}</h3>
-        <span className="text-xs text-zinc-400 uppercase">
+        <span className="text-xs text-ink-400 uppercase">
           {fr.scoring.realRole}
         </span>
       </header>
       <p
-        className={`text-2xl font-bold text-violet-200 ${step("[animation-delay:0.4s]")}`}
+        className={`text-2xl font-bold text-rift-200 ${step("[animation-delay:0.4s]")}`}
         data-testid="revealed-role"
       >
         {getRole(score.role).name}
       </p>
 
       <div className={`flex flex-col gap-1 ${step("[animation-delay:1.4s]")}`}>
-        <span className="text-xs text-zinc-400 uppercase">
+        <span className="text-xs text-ink-400 uppercase">
           {fr.scoring.guessedBy}
         </span>
         <ul className="flex flex-col gap-0.5 text-sm">
@@ -56,14 +56,14 @@ export function PlayerReveal({
             const right = guess?.guessedRole === score.role;
             return (
               <li key={t.id} className="flex justify-between gap-2">
-                <span className="text-zinc-300">{t.nickname}</span>
+                <span className="text-ink-300">{t.nickname}</span>
                 <span
                   className={
                     !guess
-                      ? "text-zinc-500 italic"
+                      ? "text-ink-500 italic"
                       : right
                         ? "text-emerald-300"
-                        : "text-zinc-100"
+                        : "text-ink-100"
                   }
                 >
                   {guess ? getRole(guess.guessedRole).name : fr.scoring.noVote}
@@ -76,16 +76,16 @@ export function PlayerReveal({
       </div>
 
       <div className={`flex flex-col gap-1 ${step("[animation-delay:2.4s]")}`}>
-        <span className="text-xs text-zinc-400 uppercase">
+        <span className="text-xs text-ink-400 uppercase">
           {fr.scoring.points}
         </span>
         {score.breakdown.length === 0 ? (
-          <p className="text-sm text-zinc-500">{fr.scoring.noPoints}</p>
+          <p className="text-sm text-ink-500">{fr.scoring.noPoints}</p>
         ) : (
           <ul className="flex flex-col gap-0.5 text-sm">
             {score.breakdown.map((line) => (
               <li key={line.key} className="flex justify-between gap-2">
-                <span className="text-zinc-300">
+                <span className="text-ink-300">
                   {fr.scoring.line(fr.scoreLines[line.key], line.count)}
                 </span>
                 <span className="tabular-nums">

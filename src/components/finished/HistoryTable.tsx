@@ -19,7 +19,7 @@ export function HistoryTable({
       <h3 className="text-lg font-semibold">{fr.finished.history}</h3>
       <div className="overflow-x-auto rounded-xl border border-white/10">
         <table className="w-full text-sm" data-testid="history-table">
-          <thead className="bg-white/5 text-left text-xs text-zinc-400 uppercase">
+          <thead className="bg-white/5 text-left text-xs text-ink-400 uppercase">
             <tr>
               <th className="px-3 py-2">{fr.finished.player}</th>
               {rounds.map((r) => (
@@ -40,15 +40,15 @@ export function HistoryTable({
                     <td key={r.number} className="px-3 py-2 whitespace-nowrap">
                       {score ? (
                         <>
-                          <span className="text-zinc-300">
+                          <span className="text-ink-300">
                             {getRole(score.role).name}
                           </span>{" "}
-                          <span className="text-zinc-400 tabular-nums">
+                          <span className="text-ink-400 tabular-nums">
                             ({formatPoints(score.points)})
                           </span>
                         </>
                       ) : (
-                        <span className="text-zinc-500">—</span>
+                        <span className="text-ink-500">—</span>
                       )}
                     </td>
                   );

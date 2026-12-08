@@ -18,11 +18,11 @@ export function RoleDetails({
       className="flex flex-col items-center gap-2"
       data-testid="role-details"
     >
-      <span className="text-2xl font-bold text-violet-200">
+      <span className="text-2xl font-bold text-rift-200">
         {definition.name}
       </span>
-      <span className="text-zinc-100">{definition.objective}</span>
-      <span className="text-sm text-zinc-400">{definition.description}</span>
+      <span className="text-ink-100">{definition.objective}</span>
+      <span className="text-sm text-ink-400">{definition.description}</span>
       <SecretLine role={role} secret={secret} players={players} />
     </div>
   );
@@ -40,9 +40,9 @@ function SecretLine({
   const nickname = (id: string) =>
     players.find((p) => p.id === id)?.nickname ?? fr.secret.unknownPlayer;
   const box = (text: string, hint?: string) => (
-    <span className="mt-2 rounded-lg bg-violet-500/15 px-3 py-2 text-sm text-violet-100">
+    <span className="mt-2 rounded-lg bg-rift-500/15 px-3 py-2 text-sm text-rift-100">
       {text}
-      {hint && <span className="block text-xs text-violet-300">{hint}</span>}
+      {hint && <span className="block text-xs text-rift-300">{hint}</span>}
     </span>
   );
 

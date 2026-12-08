@@ -28,12 +28,12 @@ export function Ranking({
               key={player.id}
               className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2"
             >
-              <span className="w-6 text-center font-bold text-violet-300">
+              <span className="w-6 text-center font-bold text-rift-300">
                 {rank}
               </span>
               <span className="flex-1">{player.nickname}</span>
               {round && (
-                <span className="text-sm text-zinc-400 tabular-nums">
+                <span className="text-sm text-ink-400 tabular-nums">
                   ({formatPoints(round.points)})
                 </span>
               )}

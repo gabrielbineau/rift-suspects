@@ -7,7 +7,7 @@ export function SettingsSummary({ settings }: { settings: RoomSettings }) {
   return (
     <Card className="flex flex-col gap-2 text-sm">
       <h2 className="text-lg font-semibold">{fr.settings.summaryTitle}</h2>
-      <p className="text-zinc-300">
+      <p className="text-ink-300">
         {fr.settings.summary({
           format: fr.formats[settings.format].label,
           rounds: settings.rounds,
@@ -15,7 +15,7 @@ export function SettingsSummary({ settings }: { settings: RoomSettings }) {
           debate: settings.debateSeconds,
         })}
       </p>
-      <p className="text-zinc-400">
+      <p className="text-ink-400">
         {settings.activeRoles.map((role) => ROLES[role].name).join(" · ")}
       </p>
     </Card>

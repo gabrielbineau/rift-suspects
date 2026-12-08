@@ -34,7 +34,7 @@ export function DebatePhase({ room, players, me }: DebatePhaseProps) {
       <Card className="flex flex-col items-center gap-3 text-center">
         <h2 className="text-xl font-semibold">{fr.debate.title}</h2>
         <Timer seconds={left} />
-        <p className="text-sm text-zinc-400">{fr.debate.hint}</p>
+        <p className="text-sm text-ink-400">{fr.debate.hint}</p>
       </Card>
 
       {results && (

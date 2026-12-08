@@ -4,10 +4,9 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-violet-500 text-white hover:bg-violet-400 disabled:bg-violet-500/40",
-  secondary:
-    "bg-white/10 text-zinc-100 hover:bg-white/15 disabled:text-zinc-500",
-  ghost: "text-zinc-300 hover:bg-white/10 hover:text-white",
+    "bg-gradient-to-r from-rift-600 to-rift-500 text-white shadow-lg shadow-rift-900/40 hover:from-rift-500 hover:to-rift-400 disabled:from-rift-600/40 disabled:to-rift-500/40 disabled:text-white/60 disabled:shadow-none",
+  secondary: "bg-white/10 text-ink-100 hover:bg-white/15 disabled:text-ink-500",
+  ghost: "text-ink-300 hover:bg-white/10 hover:text-white",
   danger: "text-rose-300 hover:bg-rose-500/15 hover:text-rose-200",
 };
 
@@ -27,7 +26,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 disabled:cursor-not-allowed ${sizing} ${VARIANTS[variant]} ${className}`}
+      className={`focus-visible:outline-rift-400 rounded-xl font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed ${sizing} ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

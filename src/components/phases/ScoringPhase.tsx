@@ -45,7 +45,7 @@ export function ScoringPhase({ room, players, me }: ScoringPhaseProps) {
     return () => clearTimeout(id);
   }, [data, allShown, shown]);
 
-  if (!data) return <p className="text-zinc-400">{fr.scoring.loading}</p>;
+  if (!data) return <p className="text-ink-400">{fr.scoring.loading}</p>;
 
   // Newest card on top, so nobody has to scroll during the reveal.
   const revealed = order.slice(0, shown).reverse();
@@ -54,7 +54,7 @@ export function ScoringPhase({ room, players, me }: ScoringPhaseProps) {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold">{fr.scoring.title}</h2>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-ink-400">
           {fr.scoring.roundOf(room.current_round, totalRounds)}
         </p>
       </header>
@@ -119,12 +119,12 @@ function HostControls({
   const { run, pending, error } = useAction();
   if (!isHost)
     return (
-      <p className="text-center text-zinc-400">{fr.scoring.waitingHost}</p>
+      <p className="text-center text-ink-400">{fr.scoring.waitingHost}</p>
     );
   return (
     <div className="flex flex-col gap-2">
       {!canContinue && (
-        <p className="text-center text-sm text-zinc-400">
+        <p className="text-center text-sm text-ink-400">
           {fr.scoring.lastRound}
         </p>
       )}

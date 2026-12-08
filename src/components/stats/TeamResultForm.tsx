@@ -81,7 +81,7 @@ export function TeamResultForm({
     >
       {showTeam && <h3 className="font-semibold">{fr.lobby.team(team)}</h3>}
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm text-zinc-300">
+        <legend className="mb-1.5 text-sm text-ink-300">
           {fr.stats.result}
         </legend>
         <div className="grid grid-cols-2 gap-2">
@@ -98,7 +98,7 @@ export function TeamResultForm({
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-1.5 text-sm text-zinc-300">
+        <legend className="mb-1.5 text-sm text-ink-300">
           {fr.stats.duration}
         </legend>
         <div className="grid grid-cols-2 gap-2">

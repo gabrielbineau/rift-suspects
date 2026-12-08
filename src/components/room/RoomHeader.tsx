@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { leaveRoom } from "@/app/actions/lobby";
 import { Button } from "@/components/ui/Button";
+import { LogoMark } from "@/components/ui/Logo";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { useAction } from "@/lib/hooks/useAction";
 import type { RoomRow } from "@/lib/hooks/useRoom";
 import { fr } from "@/lib/i18n/fr";
+import { phaseLabel } from "@/lib/room";
 
 /** Room code, share link and "leave" button. */
 export function RoomHeader({
@@ -40,15 +42,29 @@ export function RoomHeader({
   return (
     <header className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">
-          {fr.room.title}{" "}
-          <span
-            data-testid="room-code"
-            className="font-mono tracking-[0.25em] text-violet-300"
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            aria-label={fr.common.backHome}
+            className="focus-visible:outline-rift-400 rounded-lg focus-visible:outline-2"
           >
-            {room.code}
-          </span>
-        </h1>
+            <LogoMark className="size-9" />
+          </Link>
+          <div className="flex flex-col">
+            <h1 className="text-xl font-bold sm:text-2xl">
+              {fr.room.title}{" "}
+              <span
+                data-testid="room-code"
+                className="text-rift-300 font-mono tracking-[0.25em]"
+              >
+                {room.code}
+              </span>
+            </h1>
+            <span className="bg-rift-500/15 text-rift-200 w-fit rounded-full px-2 py-0.5 text-xs font-medium">
+              {phaseLabel(room.phase)}
+            </span>
+          </div>
+        </div>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={copyLink}>
             {copied ? fr.room.linkCopied : fr.room.copyLink}
@@ -68,7 +84,7 @@ export function RoomHeader({
             // gone), anyone can start a new room from the home page.
             <Link
               href="/"
-              className="rounded-lg px-2.5 py-1 text-sm text-zinc-300 hover:bg-white/10 hover:text-white"
+              className="text-ink-300 rounded-lg px-2.5 py-1 text-sm hover:bg-white/10 hover:text-white"
             >
               {fr.room.newRoom}
             </Link>

@@ -67,7 +67,7 @@ function NumberField({
       htmlFor={id}
       className="flex items-center justify-between gap-3 text-sm"
     >
-      <span className="text-zinc-300">{label}</span>
+      <span className="text-ink-300">{label}</span>
       <input
         id={id}
         type="number"
@@ -76,7 +76,7 @@ function NumberField({
         max={max}
         value={Number.isNaN(value) ? "" : value}
         onChange={(e) => onChange(e.target.valueAsNumber)}
-        className="w-20 rounded-lg border border-white/10 bg-zinc-950 px-2 py-1.5 text-right text-zinc-50 focus:border-violet-400 focus:outline-none"
+        className="w-20 rounded-lg border border-white/10 bg-ink-950 px-2 py-1.5 text-right text-ink-50 focus:border-rift-400 focus:outline-none"
       />
     </label>
   );
@@ -144,7 +144,7 @@ export function SettingsPanel({
       />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm text-zinc-300">
+        <legend className="mb-2 text-sm text-ink-300">
           {fr.settings.roles}
         </legend>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -155,7 +155,7 @@ export function SettingsPanel({
             >
               <input
                 type="checkbox"
-                className="mt-0.5 accent-violet-500"
+                className="mt-0.5 accent-rift-500"
                 checked={draft.activeRoles.includes(role)}
                 disabled={role === MANDATORY_ROLE}
                 onChange={(e) => toggleRole(role, e.target.checked)}
@@ -163,7 +163,7 @@ export function SettingsPanel({
               <span>
                 <span className="font-medium">{ROLES[role].name}</span>
                 {role === MANDATORY_ROLE && (
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-xs text-ink-500">
                     {" "}
                     ({fr.settings.mandatory})
                   </span>
@@ -185,9 +185,9 @@ export function SettingsPanel({
           htmlFor="impostors"
           className="flex items-center justify-between gap-3 text-sm"
         >
-          <span className="text-zinc-300">
+          <span className="text-ink-300">
             {fr.settings.impostors}
-            <span className="block text-xs text-zinc-500">
+            <span className="block text-xs text-ink-500">
               {fr.settings.impostorsHint}
             </span>
           </span>
@@ -197,7 +197,7 @@ export function SettingsPanel({
             onChange={(e) =>
               set("impostorsPerTeam", e.target.value === "2" ? 2 : 1)
             }
-            className="rounded-lg border border-white/10 bg-zinc-950 px-2 py-1.5"
+            className="rounded-lg border border-white/10 bg-ink-950 px-2 py-1.5"
           >
             <option value="1">1</option>
             <option value="2">2</option>
@@ -230,13 +230,13 @@ export function SettingsPanel({
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
-            className="mt-0.5 accent-violet-500"
+            className="mt-0.5 accent-rift-500"
             checked={draft.votedRuleChecks}
             onChange={(e) => set("votedRuleChecks", e.target.checked)}
           />
           <span>
             {fr.settings.votedRuleChecks}
-            <span className="block text-xs text-zinc-500">
+            <span className="block text-xs text-ink-500">
               {fr.settings.votedRuleChecksHint}
             </span>
           </span>
@@ -284,7 +284,7 @@ export function SettingsPanel({
         <Button onClick={save} disabled={!dirty || !parsed.success || pending}>
           {fr.settings.save}
         </Button>
-        <span className="text-sm text-zinc-400">
+        <span className="text-sm text-ink-400">
           {dirty ? fr.settings.unsaved : fr.settings.saved}
         </span>
       </div>

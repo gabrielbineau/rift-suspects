@@ -6,7 +6,7 @@ import { fr } from "@/lib/i18n/fr";
 export default function RoomPage({ params }: PageProps<"/room/[code]">) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6">
-      <Suspense fallback={<p className="text-zinc-400">{fr.common.loading}</p>}>
+      <Suspense fallback={<p className="text-ink-400">{fr.common.loading}</p>}>
         <RoomLoader params={params} />
       </Suspense>
     </main>

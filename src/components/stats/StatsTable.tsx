@@ -37,7 +37,7 @@ export function StatsTable({
           <TeamResultLine team={team} format={format} results={results} />
           <div className="overflow-x-auto">
             <table className="w-full text-sm tabular-nums">
-              <thead className="text-left text-zinc-400">
+              <thead className="text-left text-ink-400">
                 <tr>
                   <th className="py-1 pr-2 font-normal">{fr.stats.player}</th>
                   <th className="px-1 text-center font-normal">K</th>
@@ -73,7 +73,7 @@ export function StatsTable({
                           ) : (
                             <td
                               colSpan={4}
-                              className="px-1 text-center text-zinc-500 italic"
+                              className="px-1 text-center text-ink-500 italic"
                             >
                               {fr.stats.notEntered}
                             </td>
@@ -96,7 +96,7 @@ export function StatsTable({
                         {canEdit && editing === p.id && (
                           <tr>
                             <td colSpan={6} className="pb-3">
-                              <p className="mb-2 text-sm text-zinc-300">
+                              <p className="mb-2 text-sm text-ink-300">
                                 {fr.stats.editFor(p.nickname)}
                               </p>
                               <StatsForm

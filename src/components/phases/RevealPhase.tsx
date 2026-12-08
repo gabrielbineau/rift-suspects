@@ -52,7 +52,7 @@ export function RevealPhase({ room, players, me }: RevealPhaseProps) {
             />
           </HoldToReveal>
         ) : (
-          <p className="text-zinc-400">{fr.reveal.loading}</p>
+          <p className="text-ink-400">{fr.reveal.loading}</p>
         )}
         {iHaveSeen ? (
           <p className="text-center text-emerald-300">{fr.reveal.seenDone}</p>
@@ -67,7 +67,7 @@ export function RevealPhase({ room, players, me }: RevealPhaseProps) {
       </Card>
 
       <p
-        className="text-center text-zinc-300"
+        className="text-center text-ink-300"
         data-testid="reveal-progress"
         aria-live="polite"
       >
