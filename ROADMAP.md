@@ -133,9 +133,9 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 
 ## Phase 6 — Fin de partie et historique (½–1 jour)
 
-- [ ] Écran final : podium et stats amusantes (« Imposteur le plus discret », « Meilleur détective » pour le plus de votes corrects, « Le plus soupçonné »…)
-- [ ] Bouton « Rejouer avec les mêmes joueurs » (en gardant les équipes)
-- [ ] Nettoyage automatique des salons inactifs depuis plus de 24 h (cron Supabase ou Vercel Cron)
+- [x] Écran final : podium et stats amusantes (« Imposteur le plus discret », « Meilleur détective » pour le plus de votes corrects, « Le plus soupçonné »…), avec l'historique des manches (règles des distinctions : REGLES.md §8)
+- [x] Bouton « Rejouer avec les mêmes joueurs » (en gardant les équipes) : transition `REPLAY` FINISHED → LOBBY, points et manches précédentes effacés
+- [x] Nettoyage automatique des salons inactifs depuis plus de 24 h (cron Supabase ou Vercel Cron) : `pg_cron` toutes les heures, `rooms.last_activity_at` (migration `0003`)
 
 ---
 

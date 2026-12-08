@@ -88,7 +88,7 @@ LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING → (RE
 | `DEBATE` | Chrono de débat commun à tout le salon (5 min par défaut, réglable). | Fin du chrono, ou l'hôte passe |
 | `VOTING` | Chaque joueur attribue un rôle à **chacun de ses coéquipiers** (voir §6). | Automatique quand tous ont voté, ou fin du chrono (3 min par défaut) |
 | `SCORING` | Révélation animée des rôles, des votes et des points de la manche, puis du classement général. | L'hôte (« Manche suivante » ou « Terminer ») |
-| `FINISHED` | Fin de la partie : écran final et podium. | — |
+| `FINISHED` | Fin de la partie : écran final, podium et distinctions (voir §8). | L'hôte (« Rejouer avec les mêmes joueurs », retour au `LOBBY`) |
 
 « Manche suivante » n'est possible que tant que le nombre de manches réglé n'est pas atteint. « Terminer » est possible à n'importe quelle manche.
 
@@ -196,7 +196,34 @@ Points d'Anna :
 
 ---
 
-## 8. Banque de contenus
+## 8. Fin de partie (phase `FINISHED`)
+
+### Écran final
+- **Podium** : les joueurs classés 1ᵉʳ, 2ᵉ et 3ᵉ au classement général (total des points de toutes les manches, tout le salon confondu). Les égalités partagent la même place : il peut donc y avoir plus de 3 joueurs sur le podium.
+- **Historique** : pour chaque joueur, son rôle et ses points à chaque manche.
+- **Distinctions**, calculées sur toutes les manches de la partie :
+
+| Distinction | Gagnant |
+|---|---|
+| **Meilleur détective** | Le plus de votes corrects. |
+| **Imposteur le plus discret** | Parmi les joueurs qui ont été Imposteur, la plus grande **part** des votes reçus en tant qu'Imposteur qui ne le désignaient pas Imposteur. À part égale, celui qui a trompé le plus de coéquipiers. |
+| **Le plus soupçonné** | Le plus de votes « Imposteur » reçus, quel que soit son vrai rôle. |
+| **Livre ouvert** | Celui dont le vrai rôle a été découvert le plus souvent. |
+
+- Un vote absent ne compte pour aucune distinction.
+- En cas d'égalité, tous les joueurs à égalité reçoivent la distinction.
+- Une distinction que personne ne mérite (aucun vote correct, aucun Imposteur qui a trompé quelqu'un…) n'est pas affichée.
+
+### Rejouer
+- L'hôte peut **rejouer avec les mêmes joueurs** : le salon revient au `LOBBY` avec les mêmes joueurs, **les mêmes équipes** et les mêmes réglages (modifiables). Les points et l'historique de la partie précédente sont effacés, et la manche 1 recommence au prochain « Lancer ».
+- Comme dans tout lobby, de nouveaux joueurs peuvent alors rejoindre et les joueurs peuvent quitter le salon.
+
+### Salons inactifs
+- Un salon sans activité depuis **plus de 24 h** (aucun changement de phase ou de réglage, aucun joueur arrivé) est supprimé automatiquement, avec toutes ses manches. La vérification tourne toutes les heures côté base de données.
+
+---
+
+## 9. Banque de contenus
 
 - **Ordres du Droïde** (`src/lib/game/content/orders.ts`) : au moins 40 ordres, classés par difficulté. Exemples :
   - « Achète une Pink Ward et pose-la dans les 2 prochaines minutes. »
@@ -206,7 +233,7 @@ Points d'Anna :
 
 ---
 
-## 9. Ce que le jeu n'est PAS
+## 10. Ce que le jeu n'est PAS
 
 - Pas un client LoL et pas une intégration à la partie : tout est déclaratif (résultat et stats saisis à la main).
 - Aucun asset Riot (splash arts, logos, sons) et aucun visuel de Solary ni d'Among Legends (logo, images, charte graphique). Les **mécaniques et les noms de rôles** viennent d'Among Legends, mais les textes et l'identité visuelle du site sont originaux.
