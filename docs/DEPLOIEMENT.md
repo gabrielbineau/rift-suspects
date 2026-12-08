@@ -19,9 +19,12 @@ Production = un projet **Supabase** (base, auth anonyme, Realtime) + un projet *
 3. Appliquer les migrations depuis le poste :
    ```bash
    npx supabase login
-   npx supabase link --project-ref <ref du projet>   # demande le mot de passe de la base
-   npx supabase db push                              # applique supabase/migrations/*
+   npx supabase link --project-ref <ref du projet>
+   npx supabase db push --remote --dry-run           # liste les migrations à appliquer
+   npx supabase db push --remote                     # applique supabase/migrations/* sur la prod
    ```
+   ⚠️ Avec le CLI v3, `db push` **sans** `--remote` vise la base locale (« Local database is up to date ») et ne touche pas la prod. Le mot de passe de la base peut être demandé au push (**Project Settings → Database** pour le réinitialiser).
+
    La migration `0003` active `pg_cron` et planifie le nettoyage horaire des salons inactifs : vérifier dans **Integrations → Cron** que la tâche existe.
 4. Récupérer dans **Project Settings → API** l'URL, la clé `anon` et la clé `service_role`, et les mettre dans `.env.hosted.local` (jamais commité, voir `.env.example`).
 5. Vérifier le projet :
@@ -53,8 +56,11 @@ La connexion anonyme échoue dans le navigateur. Vérifier d'abord le projet Sup
 
 - `Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY` : les variables n'existaient pas au moment du build (elles y sont intégrées). Vérifier leur nom exact et l'environnement coché, puis **Deployments → ⋯ → Redeploy**.
 - `Invalid API key` (401) : la clé `anon` collée sur Vercel est fausse (guillemets, espace, retour à la ligne, clé d'un autre projet).
+- Requête vers `supabase.com/dashboard/…` bloquée (CORS) : `NEXT_PUBLIC_SUPABASE_URL` contient l'adresse du dashboard au lieu de `https://<ref>.supabase.co` (**Project Settings → API → Project URL**).
 - Erreur réseau vers `…supabase.co` : l'URL est fausse (guillemets, `/` final, `http` au lieu de `https`).
 - `Anonymous sign-ins are disabled` : activer la connexion anonyme dans Supabase (étape 2.2).
+
+Si la connexion marche mais que « Créer un salon » échoue, les migrations n'ont pas été appliquées sur la prod (étape 2.3, avec `--remote`).
 
 ## 4. Vérification après déploiement
 
@@ -69,4 +75,4 @@ Sur l'URL de production, avec 3 téléphones ou fenêtres privées :
 ## Mettre à jour la production
 
 - Code : push sur `master`, Vercel redéploie.
-- Schéma : nouvelle migration dans `supabase/migrations/`, testée en local (`npx supabase db reset`), puis `npx supabase db push` **avant** de pousser le code qui en dépend.
+- Schéma : nouvelle migration dans `supabase/migrations/`, testée en local (`npx supabase db reset`), puis `npx supabase db push --remote` **avant** de pousser le code qui en dépend.
