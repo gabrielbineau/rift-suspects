@@ -19,7 +19,7 @@ Jeu web de déduction sociale à jouer entre amis pendant une partie de League o
 npm run dev          # serveur local http://localhost:3000
 npm run test         # tests unitaires (Vitest)
 npm run test:e2e     # tests Playwright
-npm run typecheck    # tsc --noEmit
+npm run typecheck    # next typegen (types des routes) puis tsc --noEmit
 npm run lint
 npx supabase start   # Supabase local (Docker requis)
 npx supabase db reset                                   # réapplique les migrations et le seed
