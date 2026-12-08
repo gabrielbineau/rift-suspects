@@ -6,6 +6,7 @@ import { useState } from "react";
 import { leaveRoom } from "@/app/actions/lobby";
 import { Button } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/Logo";
+import { SoundToggle } from "@/components/ui/SoundToggle";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { useAction } from "@/lib/hooks/useAction";
 import type { RoomRow } from "@/lib/hooks/useRoom";
@@ -66,6 +67,7 @@ export function RoomHeader({
           </div>
         </div>
         <div className="flex gap-2">
+          <SoundToggle />
           <Button variant="secondary" size="sm" onClick={copyLink}>
             {copied ? fr.room.linkCopied : fr.room.copyLink}
           </Button>

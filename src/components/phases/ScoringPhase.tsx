@@ -11,6 +11,7 @@ import { useAction } from "@/lib/hooks/useAction";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
 import { useRound } from "@/lib/hooks/useRound";
 import { useRoundScores } from "@/lib/hooks/useRoundScores";
+import { useSound } from "@/lib/hooks/useSound";
 import { fr } from "@/lib/i18n/fr";
 
 interface ScoringPhaseProps {
@@ -38,6 +39,13 @@ export function ScoringPhase({ room, players, me }: ScoringPhaseProps) {
         .filter((p) => data.scores.some((s) => s.playerId === p.id))
     : [];
   const allShown = shown >= order.length;
+  const play = useSound();
+  const ready = data !== null;
+
+  // One sound per revealed card.
+  useEffect(() => {
+    if (ready) play("reveal");
+  }, [ready, shown, play]);
 
   useEffect(() => {
     if (!data || allShown) return;
@@ -54,7 +62,7 @@ export function ScoringPhase({ room, players, me }: ScoringPhaseProps) {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold">{fr.scoring.title}</h2>
-        <p className="text-sm text-ink-400">
+        <p className="text-ink-400 text-sm">
           {fr.scoring.roundOf(room.current_round, totalRounds)}
         </p>
       </header>
@@ -118,13 +126,11 @@ function HostControls({
 }) {
   const { run, pending, error } = useAction();
   if (!isHost)
-    return (
-      <p className="text-center text-ink-400">{fr.scoring.waitingHost}</p>
-    );
+    return <p className="text-ink-400 text-center">{fr.scoring.waitingHost}</p>;
   return (
     <div className="flex flex-col gap-2">
       {!canContinue && (
-        <p className="text-center text-sm text-ink-400">
+        <p className="text-ink-400 text-center text-sm">
           {fr.scoring.lastRound}
         </p>
       )}

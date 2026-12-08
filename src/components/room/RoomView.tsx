@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DebatePhase } from "@/components/phases/DebatePhase";
 import { FinishedPhase } from "@/components/phases/FinishedPhase";
 import { LobbyPhase } from "@/components/phases/LobbyPhase";
@@ -14,6 +14,7 @@ import { VotingPhase } from "@/components/phases/VotingPhase";
 import { useAnonymousSession } from "@/lib/hooks/useAnonymousSession";
 import { usePresence } from "@/lib/hooks/usePresence";
 import { useRoom, type PlayerRow, type RoomRow } from "@/lib/hooks/useRoom";
+import { useSound } from "@/lib/hooks/useSound";
 import { fr } from "@/lib/i18n/fr";
 import { JoinRoomForm } from "./JoinRoomForm";
 import { PhasePlaceholder } from "./PhasePlaceholder";
@@ -68,6 +69,7 @@ function Room({
   onLeaving: (leaving: boolean) => void;
 }) {
   const online = usePresence(room.id, me.id);
+  usePhaseChangeSound(room.phase);
   return (
     <>
       <RoomHeader room={room} onLeaving={onLeaving} />
@@ -82,6 +84,17 @@ function Room({
       </motion.div>
     </>
   );
+}
+
+/** Short chime when the phase changes (not when the page opens). */
+function usePhaseChangeSound(phase: string) {
+  const play = useSound();
+  const previous = useRef(phase);
+  useEffect(() => {
+    if (previous.current === phase) return;
+    previous.current = phase;
+    play("phase");
+  }, [phase, play]);
 }
 
 function CurrentPhase({

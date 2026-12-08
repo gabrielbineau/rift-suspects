@@ -1,8 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useEffect } from "react";
 import { podium, rankByScore } from "@/lib/game";
 import type { PlayerRow } from "@/lib/hooks/useRoom";
+import { useSound } from "@/lib/hooks/useSound";
 import { fr } from "@/lib/i18n/fr";
 
 const PLACE_STYLES: Record<number, string> = {
@@ -19,6 +21,8 @@ export function Podium({
   players: PlayerRow[];
   totals: ReadonlyMap<string, number>;
 }) {
+  const play = useSound();
+  useEffect(() => play("victory"), [play]);
   const top = podium(
     rankByScore(
       players.map((p) => ({ player: p, score: totals.get(p.id) ?? 0 })),

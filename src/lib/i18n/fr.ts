@@ -318,6 +318,12 @@ export const fr = {
       `${team} : ${outcome} en ${duration}`,
   },
 
+  sound: {
+    label: "Sons",
+    turnOn: "Activer les sons",
+    turnOff: "Couper les sons",
+  },
+
   timer: {
     left: "Temps restant",
     over: "Temps écoulé",
