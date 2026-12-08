@@ -15,7 +15,7 @@ export function TextField({
       {label}
       <input
         id={id}
-        className={`rounded-lg border border-white/10 bg-ink-950 px-3 py-2.5 text-base text-ink-50 placeholder:text-ink-600 focus:border-rift-400 focus:outline-none ${className}`}
+        className={`rounded-lg border border-white/10 bg-ink-950 px-3 py-2.5 text-base text-ink-50 placeholder:text-ink-400 focus:border-rift-400 focus:outline-none ${className}`}
         {...props}
       />
     </label>

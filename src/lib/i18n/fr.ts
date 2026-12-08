@@ -140,6 +140,7 @@ export const fr = {
     signingIn: "Connexion…",
     signInFailed: "Impossible de se connecter. Recharge la page.",
     backHome: "Retour à l'accueil",
+    skipToContent: "Aller au contenu",
     you: "toi",
     host: "Hôte",
     online: "En ligne",
@@ -184,6 +185,7 @@ export const fr = {
     joinThisRoom: (code: string) => `Rejoindre le salon ${code}`,
     kicked: "Tu as été expulsé du salon.",
     phaseSoon: "Cette phase arrive bientôt.",
+    phaseAnnounce: (phase: string) => `Nouvelle phase : ${phase}`,
     phases: {
       LOBBY: "Lobby",
       REVEAL: "Révélation des rôles",

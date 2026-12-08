@@ -61,7 +61,7 @@ export function PlayerReveal({
       variants={card}
       initial={animate ? "hidden" : false}
       animate="shown"
-      className="bg-ink-900/70 flex flex-col gap-3 rounded-2xl border border-white/10 p-4 shadow-xl shadow-black/30"
+      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-ink-900/70 p-4 shadow-xl shadow-black/30"
       data-testid="player-reveal"
     >
       <motion.header
@@ -69,20 +69,20 @@ export function PlayerReveal({
         className="flex items-baseline justify-between gap-2"
       >
         <h3 className="text-lg font-semibold">{player.nickname}</h3>
-        <span className="text-ink-400 text-xs uppercase">
+        <span className="text-xs text-ink-400 uppercase">
           {fr.scoring.realRole}
         </span>
       </motion.header>
       <motion.p
         variants={roleStep}
-        className="text-rift-gradient w-fit text-3xl font-black"
+        className="w-fit text-rift-gradient text-3xl font-black"
         data-testid="revealed-role"
       >
         {getRole(score.role).name}
       </motion.p>
 
       <motion.div variants={step} className="flex flex-col gap-1">
-        <span className="text-ink-400 text-xs uppercase">
+        <span className="text-xs text-ink-400 uppercase">
           {fr.scoring.guessedBy}
         </span>
         <ul className="flex flex-col gap-0.5 text-sm">
@@ -95,7 +95,7 @@ export function PlayerReveal({
                 <span
                   className={
                     !guess
-                      ? "text-ink-500 italic"
+                      ? "text-ink-400 italic"
                       : right
                         ? "text-emerald-300"
                         : "text-ink-100"
@@ -111,11 +111,11 @@ export function PlayerReveal({
       </motion.div>
 
       <motion.div variants={step} className="flex flex-col gap-1">
-        <span className="text-ink-400 text-xs uppercase">
+        <span className="text-xs text-ink-400 uppercase">
           {fr.scoring.points}
         </span>
         {score.breakdown.length === 0 ? (
-          <p className="text-ink-500 text-sm">{fr.scoring.noPoints}</p>
+          <p className="text-sm text-ink-400">{fr.scoring.noPoints}</p>
         ) : (
           <ul className="flex flex-col gap-0.5 text-sm">
             {score.breakdown.map((line) => (

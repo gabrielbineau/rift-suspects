@@ -72,12 +72,12 @@ export function HoldToReveal({
       }}
       onBlur={hide}
       onContextMenu={(e) => e.preventDefault()}
-      className={`focus-visible:outline-rift-400 flex min-h-48 w-full touch-none flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors select-none [perspective:800px] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+      className={`flex min-h-48 w-full touch-none flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors select-none [perspective:800px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rift-400 ${
         held
           ? "border-rift-400/60 bg-ink-900"
           : highlight
             ? "animate-pulse border-amber-400/70 bg-amber-500/10"
-            : "bg-ink-900/70 hover:bg-ink-900 border-dashed border-white/20"
+            : "border-dashed border-white/20 bg-ink-900/70 hover:bg-ink-900"
       } ${className}`}
     >
       {held ? (
@@ -90,15 +90,15 @@ export function HoldToReveal({
           className="flex w-full flex-col items-center gap-2 [transform-style:preserve-3d]"
         >
           {children}
-          <span className="text-ink-500 mt-2 text-xs">{releaseHint}</span>
+          <span className="mt-2 text-xs text-ink-400">{releaseHint}</span>
         </motion.div>
       ) : (
         <>
           <span className="text-4xl" aria-hidden>
             🂠
           </span>
-          <span className="text-ink-100 font-medium">{label}</span>
-          {hint && <span className="text-ink-400 text-sm">{hint}</span>}
+          <span className="font-medium text-ink-100">{label}</span>
+          {hint && <span className="text-sm text-ink-400">{hint}</span>}
         </>
       )}
     </button>

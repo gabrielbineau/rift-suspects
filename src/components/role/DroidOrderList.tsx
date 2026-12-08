@@ -32,7 +32,7 @@ export function DroidOrderList({
             >
               {order.text}
               {start !== null && (
-                <span className="block text-xs text-ink-500">
+                <span className="block text-xs text-ink-400">
                   {fr.playing.droidSentAt(
                     formatClock(
                       (new Date(order.sent_at).getTime() - start) / 1000,

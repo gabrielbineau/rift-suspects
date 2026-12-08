@@ -47,7 +47,7 @@ export function RoomHeader({
           <Link
             href="/"
             aria-label={fr.common.backHome}
-            className="focus-visible:outline-rift-400 rounded-lg focus-visible:outline-2"
+            className="rounded-lg focus-visible:outline-2 focus-visible:outline-rift-400"
           >
             <LogoMark className="size-9" />
           </Link>
@@ -56,12 +56,12 @@ export function RoomHeader({
               {fr.room.title}{" "}
               <span
                 data-testid="room-code"
-                className="text-rift-300 font-mono tracking-[0.25em]"
+                className="font-mono tracking-[0.25em] text-rift-300"
               >
                 {room.code}
               </span>
             </h1>
-            <span className="bg-rift-500/15 text-rift-200 w-fit rounded-full px-2 py-0.5 text-xs font-medium">
+            <span className="w-fit rounded-full bg-rift-500/15 px-2 py-0.5 text-xs font-medium text-rift-200">
               {phaseLabel(room.phase)}
             </span>
           </div>
@@ -86,7 +86,7 @@ export function RoomHeader({
             // gone), anyone can start a new room from the home page.
             <Link
               href="/"
-              className="text-ink-300 rounded-lg px-2.5 py-1 text-sm hover:bg-white/10 hover:text-white"
+              className="rounded-lg px-2.5 py-1 text-sm text-ink-300 hover:bg-white/10 hover:text-white"
             >
               {fr.room.newRoom}
             </Link>

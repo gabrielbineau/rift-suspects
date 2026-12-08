@@ -38,10 +38,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <a
+          href="#contenu"
+          className="sr-only rounded-lg bg-rift-700 px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
+        >
+          {fr.common.skipToContent}
+        </a>
         <MotionProvider>
           <div className="flex flex-1 flex-col">{children}</div>
         </MotionProvider>
-        <footer className="text-ink-500 px-4 py-6 text-center text-xs">
+        <footer className="px-4 py-6 text-center text-xs text-ink-400">
           {fr.common.legal}
         </footer>
       </body>

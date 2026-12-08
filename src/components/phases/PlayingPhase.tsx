@@ -65,11 +65,11 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   return (
     <div className="flex flex-col gap-6">
       <Card className="flex flex-col items-center gap-2 text-center">
-        <span className="text-ink-400 text-sm tracking-wide uppercase">
+        <span className="text-sm tracking-wide text-ink-400 uppercase">
           {fr.playing.clockLabel}
         </span>
         {elapsed === null ? (
-          <p className="text-ink-300 text-lg">{fr.playing.notStarted}</p>
+          <p className="text-lg text-ink-300">{fr.playing.notStarted}</p>
         ) : (
           <span
             data-testid="game-clock"
@@ -79,12 +79,12 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
           </span>
         )}
         {elapsed === null && (
-          <p className="text-ink-400 text-sm">
+          <p className="text-sm text-ink-400">
             {isHost ? fr.playing.hostStartHint : fr.playing.waitingStart}
           </p>
         )}
         {screenKeptOn && (
-          <p className="text-ink-400 text-xs" data-testid="wake-lock">
+          <p className="text-xs text-ink-400" data-testid="wake-lock">
             {fr.playing.screenOn}
           </p>
         )}

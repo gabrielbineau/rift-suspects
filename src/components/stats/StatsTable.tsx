@@ -73,7 +73,7 @@ export function StatsTable({
                           ) : (
                             <td
                               colSpan={4}
-                              className="px-1 text-center text-ink-500 italic"
+                              className="px-1 text-center text-ink-400 italic"
                             >
                               {fr.stats.notEntered}
                             </td>

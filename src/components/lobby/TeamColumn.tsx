@@ -64,7 +64,7 @@ export function TeamColumn({
       </header>
 
       {players.length === 0 ? (
-        <p className="text-sm text-ink-500">{fr.lobby.empty}</p>
+        <p className="text-sm text-ink-400">{fr.lobby.empty}</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {players.map((p) => {

@@ -16,6 +16,7 @@ import { usePresence } from "@/lib/hooks/usePresence";
 import { useRoom, type PlayerRow, type RoomRow } from "@/lib/hooks/useRoom";
 import { useSound } from "@/lib/hooks/useSound";
 import { fr } from "@/lib/i18n/fr";
+import { phaseLabel } from "@/lib/room";
 import { JoinRoomForm } from "./JoinRoomForm";
 import { PhasePlaceholder } from "./PhasePlaceholder";
 import { RoomHeader } from "./RoomHeader";
@@ -69,12 +70,26 @@ function Room({
   onLeaving: (leaving: boolean) => void;
 }) {
   const online = usePresence(room.id, me.id);
-  usePhaseChangeSound(room.phase);
+  const phaseRef = useRef<HTMLDivElement>(null);
+  const play = useSound();
+  usePhaseChange(room.phase, () => {
+    play("phase");
+    // The old phase's content is gone: start keyboard and screen reader
+    // users at the top of the new one.
+    phaseRef.current?.focus();
+  });
   return (
     <>
       <RoomHeader room={room} onLeaving={onLeaving} />
+      {/* Announced by screen readers each time the phase changes. */}
+      <p className="sr-only" aria-live="polite" data-testid="phase-announcer">
+        {fr.room.phaseAnnounce(phaseLabel(room.phase))}
+      </p>
       {/* Each phase slides in. No exit animation, so two phases never share the page. */}
       <motion.div
+        ref={phaseRef}
+        tabIndex={-1}
+        className="outline-none"
         key={`${room.phase}-${room.current_round}`}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -86,15 +101,18 @@ function Room({
   );
 }
 
-/** Short chime when the phase changes (not when the page opens). */
-function usePhaseChangeSound(phase: string) {
-  const play = useSound();
+/** Calls `onChange` when the phase changes (not when the page opens). */
+function usePhaseChange(phase: string, onChange: () => void) {
   const previous = useRef(phase);
+  const latest = useRef(onChange);
+  useEffect(() => {
+    latest.current = onChange;
+  });
   useEffect(() => {
     if (previous.current === phase) return;
     previous.current = phase;
-    play("phase");
-  }, [phase, play]);
+    latest.current();
+  }, [phase]);
 }
 
 function CurrentPhase({
@@ -136,7 +154,7 @@ function Status({ text }: { text: string }) {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
       <p className="text-ink-300">{text}</p>
-      <Link href="/" className="text-rift-300 text-sm underline">
+      <Link href="/" className="text-sm text-rift-300 underline">
         {fr.common.backHome}
       </Link>
     </div>

@@ -163,7 +163,7 @@ export function SettingsPanel({
               <span>
                 <span className="font-medium">{ROLES[role].name}</span>
                 {role === MANDATORY_ROLE && (
-                  <span className="text-xs text-ink-500">
+                  <span className="text-xs text-ink-400">
                     {" "}
                     ({fr.settings.mandatory})
                   </span>
@@ -187,7 +187,7 @@ export function SettingsPanel({
         >
           <span className="text-ink-300">
             {fr.settings.impostors}
-            <span className="block text-xs text-ink-500">
+            <span className="block text-xs text-ink-400">
               {fr.settings.impostorsHint}
             </span>
           </span>
@@ -236,7 +236,7 @@ export function SettingsPanel({
           />
           <span>
             {fr.settings.votedRuleChecks}
-            <span className="block text-xs text-ink-500">
+            <span className="block text-xs text-ink-400">
               {fr.settings.votedRuleChecksHint}
             </span>
           </span>

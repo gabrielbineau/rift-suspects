@@ -62,7 +62,7 @@ export function ScoringPhase({ room, players, me }: ScoringPhaseProps) {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold">{fr.scoring.title}</h2>
-        <p className="text-ink-400 text-sm">
+        <p className="text-sm text-ink-400">
           {fr.scoring.roundOf(room.current_round, totalRounds)}
         </p>
       </header>
@@ -126,11 +126,11 @@ function HostControls({
 }) {
   const { run, pending, error } = useAction();
   if (!isHost)
-    return <p className="text-ink-400 text-center">{fr.scoring.waitingHost}</p>;
+    return <p className="text-center text-ink-400">{fr.scoring.waitingHost}</p>;
   return (
     <div className="flex flex-col gap-2">
       {!canContinue && (
-        <p className="text-ink-400 text-center text-sm">
+        <p className="text-center text-sm text-ink-400">
           {fr.scoring.lastRound}
         </p>
       )}

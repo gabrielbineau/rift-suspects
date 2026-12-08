@@ -13,7 +13,7 @@ export function SoundToggle() {
       aria-label={fr.sound.label}
       title={enabled ? fr.sound.turnOff : fr.sound.turnOn}
       onClick={() => setSoundEnabled(!enabled)}
-      className="text-ink-300 focus-visible:outline-rift-400 rounded-xl px-2.5 py-1 text-sm hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="rounded-xl px-2.5 py-1 text-sm text-ink-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rift-400"
     >
       <span aria-hidden>{enabled ? "🔊" : "🔇"}</span>
     </button>

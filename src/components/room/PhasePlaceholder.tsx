@@ -8,7 +8,7 @@ export function PhasePlaceholder({ room }: { room: RoomRow }) {
   return (
     <Card className="text-center">
       <h2 className="text-xl font-semibold">{phaseLabel(room.phase)}</h2>
-      <p className="text-ink-400 mt-2">{fr.room.phaseSoon}</p>
+      <p className="mt-2 text-ink-400">{fr.room.phaseSoon}</p>
     </Card>
   );
 }

@@ -18,10 +18,11 @@ export function Timer({ seconds }: { seconds: number | null }) {
   const urgent = seconds <= 10;
   return (
     <div className="flex flex-col items-center gap-1">
-      <span className="text-ink-400 text-sm tracking-wide uppercase">
+      <span className="text-sm tracking-wide text-ink-400 uppercase">
         {seconds > 0 ? fr.timer.left : fr.timer.over}
       </span>
       <span
+        role="timer"
         data-testid="phase-timer"
         className={`font-mono text-5xl font-bold tabular-nums ${urgent ? "text-rose-300" : ""}`}
       >

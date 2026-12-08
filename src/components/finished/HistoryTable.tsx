@@ -48,7 +48,7 @@ export function HistoryTable({
                           </span>
                         </>
                       ) : (
-                        <span className="text-ink-500">—</span>
+                        <span className="text-ink-400">—</span>
                       )}
                     </td>
                   );

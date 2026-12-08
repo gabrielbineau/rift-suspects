@@ -40,7 +40,11 @@ export function LobbyStatusBar({ status }: { status: LobbyStatus }) {
     >
       {items.map((item, i) => (
         <span key={item.key} className="flex gap-2">
-          {i > 0 && <span className="text-ink-600">·</span>}
+          {i > 0 && (
+            <span aria-hidden className="text-ink-500">
+              ·
+            </span>
+          )}
           <span className={item.ok ? "text-emerald-300" : "text-rose-300"}>
             {item.text}
           </span>
