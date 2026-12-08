@@ -153,7 +153,7 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 
 ## Phase 8 — Tests de bout en bout et déploiement (1 jour)
 
-- [ ] Tests Playwright : un salon à 1 équipe (3 contextes de navigateur) et un salon à 2 équipes (6 contextes) jouent chacun une manche complète
+- [x] Tests Playwright : un salon à 1 équipe (3 contextes de navigateur) et un salon à 2 équipes (6 contextes) jouent chacun une manche complète : `e2e/complete-round.spec.ts` (le rôle révélé au score est celui vu sur la carte), aides partagées dans `e2e/helpers.ts`
 - [ ] CI GitHub Actions : lint + typecheck + tests unitaires + e2e
 - [ ] Déploiement : projet Supabase de production avec migrations appliquées, et projet Vercel avec les variables d'environnement
 - [ ] Partie test réelle avec des amis 🎮 et collecte des retours
