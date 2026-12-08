@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DebatePhase } from "@/components/phases/DebatePhase";
+import { FinishedPhase } from "@/components/phases/FinishedPhase";
 import { LobbyPhase } from "@/components/phases/LobbyPhase";
 import { PlayingPhase } from "@/components/phases/PlayingPhase";
 import { RevealPhase } from "@/components/phases/RevealPhase";
@@ -102,6 +103,8 @@ function CurrentPhase({
       return <VotingPhase room={room} players={players} me={me} />;
     case "SCORING":
       return <ScoringPhase room={room} players={players} me={me} />;
+    case "FINISHED":
+      return <FinishedPhase room={room} players={players} me={me} />;
     default:
       return <PhasePlaceholder room={room} />;
   }

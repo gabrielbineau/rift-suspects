@@ -1,3 +1,4 @@
+import type { AwardId } from "@/lib/game/awards";
 import type {
   GameOutcome,
   Phase,
@@ -12,6 +13,9 @@ interface RoleText {
   objective: string;
   description: string;
 }
+
+/** "s" when a French noun needs the plural. */
+const plural = (count: number) => (Math.abs(count) > 1 ? "s" : "");
 
 /** All French UI texts. Grouped here to prepare a future translation. */
 export const fr = {
@@ -359,6 +363,51 @@ export const fr = {
     lastRound: "C'était la dernière manche.",
     waitingHost: "En attente de l'hôte pour la suite…",
     loading: "Calcul des points…",
+  },
+
+  finished: {
+    title: "Partie terminée",
+    roundsPlayed: (count: number) =>
+      `${count} manche${plural(count)} jouée${plural(count)}`,
+    podium: "Podium",
+    place: (rank: number) => (rank === 1 ? "1er" : `${rank}e`),
+    awards: "Distinctions",
+    noAwards: "Aucune distinction cette fois-ci.",
+    award: {
+      detective: {
+        title: "Meilleur détective",
+        detail: (value: number) =>
+          `${value} vote${plural(value)} correct${plural(value)}`,
+      },
+      stealthiestImpostor: {
+        title: "Imposteur le plus discret",
+        detail: (value: number, outOf: number) =>
+          `${value} coéquipier${plural(value)} trompé${plural(value)} sur ${outOf}`,
+      },
+      mostSuspected: {
+        title: "Le plus soupçonné",
+        detail: (value: number) => `Désigné Imposteur ${value} fois`,
+      },
+      openBook: {
+        title: "Livre ouvert",
+        detail: (value: number) => `Rôle découvert ${value} fois`,
+      },
+    } satisfies Record<
+      AwardId,
+      { title: string; detail: (value: number, outOf: number) => string }
+    >,
+    history: "Historique des manches",
+    player: "Joueur",
+    roundShort: (round: number) => `M${round}`,
+    total: "Total",
+    replay: "Rejouer avec les mêmes joueurs",
+    replayHint:
+      "Mêmes joueurs, mêmes équipes et mêmes réglages : retour au lobby et les points repartent de zéro.",
+    replayConfirm:
+      "Rejouer avec les mêmes joueurs ? Les points et l'historique de cette partie seront effacés.",
+    waitingHost: "L'hôte peut relancer une partie avec les mêmes joueurs.",
+    loading: "Chargement du bilan…",
+    error: "Impossible de charger le bilan de la partie.",
   },
 
   settings: {

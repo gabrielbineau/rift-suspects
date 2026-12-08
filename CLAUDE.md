@@ -37,7 +37,7 @@ src/
     room/[code]/page.tsx  # salon : affiche le composant de la phase courante
     actions/              # Server Actions (seul endroit qui écrit l'état du jeu)
   components/
-    phases/               # LobbyPhase, RevealPhase, PlayingPhase, StatsPhase, DebatePhase, VotingPhase, ScoringPhase
+    phases/               # LobbyPhase, RevealPhase, PlayingPhase, StatsPhase, DebatePhase, VotingPhase, ScoringPhase, FinishedPhase
     ui/                   # composants génériques (Button, Card, Timer…)
   lib/
     game/                 # ⭐ MOTEUR PUR : types, rôles, équipes, distribution, double-face, stats, machine à états, votes, score, contenus
