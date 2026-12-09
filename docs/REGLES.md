@@ -253,10 +253,10 @@ Points d'Anna :
 
 ## 9. Banque de contenus
 
-- **Ordres du Droïde** : au moins 40 ordres, classés par difficulté. Exemples :
-  - « Achète une Pink Ward et pose-la dans les 2 prochaines minutes. »
-  - « Dis "gg" dans le chat de toutes les équipes à ton prochain kill. »
-  - « Va voir une autre lane pendant 30 secondes. »
+- **Ordres du Droïde** : classés par difficulté, et rattachés à un ou deux modes de jeu. Le Droïde ne reçoit que des ordres du mode choisi, sans doublon dans une même manche. Chaque mode a assez d'ordres pour une heure de jeu au rythme par défaut.
+  - **Draft seulement** (balises, voies, jungle, objectifs, retour à la base…) : « Achète une Pink Ward et pose-la dans les 2 prochaines minutes. », « Va voir une autre lane pendant 30 secondes. »
+  - **ARAM seulement** (boule de neige, packs de soin, une seule voie…) : « Ramasse le prochain pack de soin de ton côté du pont, même si tu as toute ta vie. »
+  - **Les deux modes** : « Dis "gg" dans le chat de toutes les équipes à ton prochain kill. »
 - **Mots secrets du Bavard** : au moins 60 mots du quotidien, sans lien avec LoL, pour que ce soit drôle à placer (« aubergine », « parapluie »…). Ils servent aussi aux nouveaux mots envoyés pendant la partie : avec un intervalle de 5 min, une heure de jeu en demande 13.
 
 <!-- dev -->
