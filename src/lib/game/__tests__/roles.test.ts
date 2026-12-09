@@ -18,18 +18,18 @@ describe("roles (§3)", () => {
     }
   });
 
-  it("enables the 7 Among Legends roles by default", () => {
-    expect([...DEFAULT_ACTIVE_ROLES].sort()).toEqual(
-      [
-        "impostor",
-        "superhero",
-        "serpentine",
-        "droid",
-        "twoFace",
-        "romeo",
-        "swindler",
-      ].sort(),
-    );
+  it("enables the 7 Among Legends roles by default, in each mode", () => {
+    const amongLegends = [
+      "impostor",
+      "superhero",
+      "serpentine",
+      "droid",
+      "twoFace",
+      "romeo",
+      "swindler",
+    ].sort();
+    expect([...DEFAULT_ACTIVE_ROLES.draft].sort()).toEqual(amongLegends);
+    expect([...DEFAULT_ACTIVE_ROLES.aram].sort()).toEqual(amongLegends);
   });
 
   it("disables the 2 house roles (Oracle, Bavard) by default", () => {

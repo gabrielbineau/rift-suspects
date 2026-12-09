@@ -6,6 +6,12 @@ import { DEFAULT_SETTINGS } from "../settings";
 import type { Player, RoleAssignment, RoleId, RoomSettings } from "../types";
 import { makeTeam, seededRng } from "./helpers";
 
+/** The same active roles in both modes. */
+const both = (roles: RoleId[]): RoomSettings["activeRoles"] => ({
+  draft: roles,
+  aram: roles,
+});
+
 const settings = (over: Partial<RoomSettings> = {}): RoomSettings => ({
   ...DEFAULT_SETTINGS,
   ...over,
@@ -95,7 +101,7 @@ describe("assignRoles: distribution per team (§3)", () => {
         duo,
         settings({
           format: "duo",
-          activeRoles: ALL_ROLES,
+          activeRoles: both(ALL_ROLES),
           impostorsPerTeam: 2,
         }),
         seededRng(seed),
@@ -114,7 +120,7 @@ describe("assignRoles: distribution per team (§3)", () => {
     for (let seed = 0; seed < 50; seed++) {
       const result = assignRoles(
         makeTeam("A", ids("a", 4)),
-        settings({ activeRoles: active }),
+        settings({ activeRoles: both(active) }),
         seededRng(seed),
       );
       for (const role of rolesOf(result)) expect(active).toContain(role);
@@ -134,14 +140,16 @@ describe("assignRoles: distribution per team (§3)", () => {
     }
     // With 3 players, only 3 of the 7 default roles are in play each round,
     // but over many rounds every one of them shows up.
-    expect([...seen].sort()).toEqual([...DEFAULT_SETTINGS.activeRoles].sort());
+    expect([...seen].sort()).toEqual(
+      [...DEFAULT_SETTINGS.activeRoles.draft].sort(),
+    );
   });
 
   it("distributes the two teams independently (the same role can exist in both)", () => {
     const active: RoleId[] = ["impostor", "superhero", "romeo"];
     const result = assignRoles(
       [...makeTeam("A", ids("a", 3)), ...makeTeam("B", ids("b", 3))],
-      settings({ format: "duo", activeRoles: active }),
+      settings({ format: "duo", activeRoles: both(active) }),
       seededRng(3),
     );
     expect(rolesOf(byTeam(result, "A")).sort()).toEqual([
@@ -200,7 +208,7 @@ describe("assignRoles: not enough roles (§3)", () => {
     ];
     const s = settings({
       format: "duo",
-      activeRoles: ["impostor", "superhero", "romeo", "droid"],
+      activeRoles: both(["impostor", "superhero", "romeo", "droid"]),
     });
     let error: unknown;
     try {
@@ -217,7 +225,9 @@ describe("assignRoles: not enough roles (§3)", () => {
   });
 
   it("accepts exactly enough roles", () => {
-    const s = settings({ activeRoles: ["impostor", "superhero", "romeo"] });
+    const s = settings({
+      activeRoles: both(["impostor", "superhero", "romeo"]),
+    });
     expect(() =>
       assignRoles(makeTeam("A", ids("a", 3)), s, seededRng(1)),
     ).not.toThrow();
@@ -226,7 +236,7 @@ describe("assignRoles: not enough roles (§3)", () => {
 
 describe("assignRoles: secret info (§3)", () => {
   const players = makeTeam("A", ids("a", 5));
-  const all = settings({ activeRoles: ALL_ROLES });
+  const all = settings({ activeRoles: both(ALL_ROLES) });
   const runs = Array.from({ length: 150 }, (_, seed) =>
     assignRoles(players, all, seededRng(seed)),
   );
@@ -235,7 +245,7 @@ describe("assignRoles: secret info (§3)", () => {
     const duo = [...makeTeam("A", ids("a", 3)), ...makeTeam("B", ids("b", 3))];
     const s = settings({
       format: "duo",
-      activeRoles: ["impostor", "romeo", "superhero"],
+      activeRoles: both(["impostor", "romeo", "superhero"]),
     });
     for (let seed = 0; seed < 50; seed++) {
       const result = assignRoles(duo, s, seededRng(seed));
@@ -254,7 +264,7 @@ describe("assignRoles: secret info (§3)", () => {
     const duo = [...makeTeam("A", ids("a", 3)), ...makeTeam("B", ids("b", 3))];
     const s = settings({
       format: "duo",
-      activeRoles: ["impostor", "oracle", "superhero"],
+      activeRoles: both(["impostor", "oracle", "superhero"]),
     });
     for (let seed = 0; seed < 50; seed++) {
       const result = assignRoles(duo, s, seededRng(seed));

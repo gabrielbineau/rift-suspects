@@ -19,6 +19,10 @@ export type RoleId = (typeof ROLE_IDS)[number];
 export const TEAM_IDS = ["A", "B"] as const;
 export type TeamId = (typeof TEAM_IDS)[number];
 
+/** Kind of LoL game played: Draft (Summoner's Rift) or ARAM (REGLES.md §2). */
+export const GAME_MODES = ["draft", "aram"] as const;
+export type GameMode = (typeof GAME_MODES)[number];
+
 export const ROOM_FORMATS = ["single", "duo"] as const;
 export type RoomFormat = (typeof ROOM_FORMATS)[number];
 
@@ -95,7 +99,10 @@ export interface ScoringScale {
 
 export interface RoomSettings {
   format: RoomFormat;
-  activeRoles: RoleId[];
+  /** Draft or ARAM: chooses the roles and the Droïde's orders in play. */
+  gameMode: GameMode;
+  /** Active roles of each mode; only the chosen mode's list is used. */
+  activeRoles: Record<GameMode, RoleId[]>;
   /** 2 only applies to teams of 5 players; smaller teams always get 1. */
   impostorsPerTeam: 1 | 2;
   rounds: number;

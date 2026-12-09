@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { Timer } from "@/components/ui/Timer";
 import { BallotForm } from "@/components/voting/BallotForm";
 import { VoteProgress } from "@/components/voting/VoteProgress";
-import { parseSettings } from "@/lib/game";
+import { activeRolesOf, parseSettings } from "@/lib/game";
 import { usePhaseTimer } from "@/lib/hooks/usePhaseTimer";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
 import { useRound } from "@/lib/hooks/useRound";
@@ -57,7 +57,7 @@ export function VotingPhase({ room, players, me }: VotingPhaseProps) {
             <BallotForm
               roomCode={room.code}
               teammates={teammates}
-              activeRoles={settings.activeRoles}
+              activeRoles={activeRolesOf(settings)}
               ruleChecks={settings.votedRuleChecks}
               onLocked={() => setLockedHere(true)}
             />

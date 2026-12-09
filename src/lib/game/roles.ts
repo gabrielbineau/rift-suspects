@@ -1,5 +1,5 @@
 import { fr } from "@/lib/i18n/fr";
-import { ROLE_IDS, type RoleId } from "./types";
+import { GAME_MODES, ROLE_IDS, type GameMode, type RoleId } from "./types";
 
 /** What a role learns or receives on top of its role (REGLES.md §3). */
 export type SecretInfoKind =
@@ -19,6 +19,8 @@ export interface RoleDefinition {
   origin: "amongLegends" | "house";
   enabledByDefault: boolean;
   secretInfo: SecretInfoKind;
+  /** Modes the role exists in (every role exists in both for now). */
+  modes: readonly GameMode[];
 }
 
 type RoleMeta = Pick<RoleDefinition, "origin" | "secretInfo">;
@@ -44,13 +46,23 @@ export const ROLES: Readonly<Record<RoleId, RoleDefinition>> =
         ...fr.roles[id],
         ...META[id],
         enabledByDefault: META[id].origin === "amongLegends",
+        modes: GAME_MODES as readonly GameMode[],
       },
     ]),
   ) as Record<RoleId, RoleDefinition>;
 
-export const DEFAULT_ACTIVE_ROLES: readonly RoleId[] = ROLE_IDS.filter(
-  (id) => ROLES[id].enabledByDefault,
-);
+/** Roles that exist in a mode. */
+export function rolesOfMode(mode: GameMode): RoleId[] {
+  return ROLE_IDS.filter((id) => ROLES[id].modes.includes(mode));
+}
+
+/** Roles active by default in each mode: the Among Legends roles. */
+export const DEFAULT_ACTIVE_ROLES: Readonly<
+  Record<GameMode, readonly RoleId[]>
+> = {
+  draft: rolesOfMode("draft").filter((id) => ROLES[id].enabledByDefault),
+  aram: rolesOfMode("aram").filter((id) => ROLES[id].enabledByDefault),
+};
 
 /** The Impostor is always in play: it cannot be turned off. */
 export const MANDATORY_ROLE: RoleId = "impostor";

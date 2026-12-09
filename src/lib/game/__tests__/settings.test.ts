@@ -152,6 +152,10 @@ describe("settings", () => {
     const settings = parseSettings({
       activeRoles: ["impostor", "oracle", "chatterbox"],
     });
-    expect(settings.activeRoles).toEqual(["impostor", "oracle", "chatterbox"]);
+    expect(settings.activeRoles.draft).toEqual([
+      "impostor",
+      "oracle",
+      "chatterbox",
+    ]);
   });
 });

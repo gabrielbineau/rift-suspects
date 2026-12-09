@@ -128,7 +128,10 @@ describe("lobby status (§2, §3)", () => {
   it("is not ready without enough active roles for the largest team", () => {
     const settings: RoomSettings = {
       ...DEFAULT_SETTINGS,
-      activeRoles: ["impostor", "superhero", "serpentine"],
+      activeRoles: {
+        draft: ["impostor", "superhero", "serpentine"],
+        aram: ["impostor", "superhero", "serpentine"],
+      },
     };
     const status = lobbyStatus(makeTeam("A", ids("a", 4)), settings);
     expect(status.roles).toEqual({ needed: 3, available: 2, valid: false });
@@ -139,7 +142,10 @@ describe("lobby status (§2, §3)", () => {
     const settings: RoomSettings = {
       ...DEFAULT_SETTINGS,
       impostorsPerTeam: 2,
-      activeRoles: ["impostor", "superhero", "serpentine", "droid"],
+      activeRoles: {
+        draft: ["impostor", "superhero", "serpentine", "droid"],
+        aram: ["impostor", "superhero", "serpentine", "droid"],
+      },
     };
     const status = lobbyStatus(makeTeam("A", ids("a", 5)), settings);
     expect(status.roles).toEqual({ needed: 3, available: 3, valid: true });

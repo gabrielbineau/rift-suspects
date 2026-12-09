@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import {
+  activeRolesOf,
   ballotSchema,
   fillMissingStats,
   isPhaseOver,
@@ -258,7 +259,7 @@ export async function submitVote(
         playerId: p.id,
         team: teamSchema.parse(p.team),
       })),
-      activeRoles: settings.activeRoles,
+      activeRoles: activeRolesOf(settings),
     });
     const checks = validateRuleChecks({
       voterId: player.id,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assignRoles } from "../assign";
 import { scoreRound } from "../scoring";
-import { parseSettings } from "../settings";
+import { activeRolesOf, parseSettings } from "../settings";
 import { initialRoundState, nextPhase } from "../state-machine";
 import { balanceTeams, validateTeams } from "../teams";
 import type { Player, PlayerStats, RoleGuess, TeamResult } from "../types";
@@ -76,7 +76,7 @@ describe("full round, 2 teams", () => {
             .filter((p) => p.team === voter.team && p.id !== voter.id)
             .map((p) => ({ targetId: p.id, guessedRole: "impostor" as const })),
           members: roles,
-          activeRoles: settings.activeRoles,
+          activeRoles: activeRolesOf(settings),
         }),
       );
     state = nextPhase(state, "END_VOTING");

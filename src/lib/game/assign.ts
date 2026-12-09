@@ -2,6 +2,7 @@ import { pickWord } from "./content/words";
 import { NotEnoughRolesError } from "./errors";
 import { pickOne, shuffle, type Rng } from "./random";
 import { MANDATORY_ROLE } from "./roles";
+import { activeRolesOf } from "./settings";
 import { assertValidTeams, groupByTeam, teamsInPlay } from "./teams";
 import type {
   Player,
@@ -20,7 +21,7 @@ export function impostorCount(
 }
 
 function nonImpostorRoles(settings: RoomSettings): RoleId[] {
-  return settings.activeRoles.filter((r) => r !== MANDATORY_ROLE);
+  return activeRolesOf(settings).filter((r) => r !== MANDATORY_ROLE);
 }
 
 /** Non-impostor active roles needed to fill the team that needs the most. */

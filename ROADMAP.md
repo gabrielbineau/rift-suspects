@@ -212,7 +212,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 ## Phase 12 — Modes Draft et ARAM (2 jours)
 
 - [ ] `types.ts` : `GameMode = "draft" | "aram"`. Réglage `gameMode` (draft par défaut) choisi par l'hôte dans le lobby
-- [ ] `roles.ts` : chaque rôle déclare les modes où il existe (`modes: GameMode[]`, aujourd'hui les deux). Rôles actifs stockés **par mode** (`activeRoles: { draft: RoleId[]; aram: RoleId[] }`) avec leurs valeurs par défaut. Distribution, vote et validation du lobby lisent la liste du mode choisi. Les anciens réglages (tableau simple) sont convertis par le schéma Zod
+- [x] `roles.ts` : chaque rôle déclare les modes où il existe (`modes: GameMode[]`, aujourd'hui les deux). Rôles actifs stockés **par mode** (`activeRoles: { draft: RoleId[]; aram: RoleId[] }`) avec leurs valeurs par défaut. Distribution, vote et validation du lobby lisent la liste du mode choisi. Les anciens réglages (tableau simple) sont convertis par le schéma Zod
 - [ ] `content/orders.ts` : chaque mission déclare ses modes (`modes: GameMode[]`). Revoir les 45 missions actuelles (balises, lanes, retour à la base… ne vont pas en ARAM) et écrire **au moins 30 missions ARAM** originales. `pickOrder` filtre par mode. Tests : assez de missions par mode pour une heure de jeu sans doublon aux réglages par défaut, et la planification s'arrête proprement quand il n'y a plus de missions inédites (intervalle très court)
 - [ ] Lobby : sélecteur Draft / ARAM visible de tous, et liste des rôles actifs du mode choisi
 - [ ] REGLES.md : nouvelle partie sur les modes (§2), §3 et §9

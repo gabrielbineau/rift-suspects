@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { DEFAULT_ACTIVE_ROLES, MANDATORY_ROLE } from "./roles";
+import { DEFAULT_ACTIVE_ROLES, MANDATORY_ROLE, rolesOfMode } from "./roles";
 import {
+  GAME_MODES,
   ROLE_IDS,
   ROOM_FORMATS,
+  type GameMode,
+  type RoleId,
   type RoomSettings,
   type ScoringScale,
 } from "./types";
@@ -35,7 +38,11 @@ export const DEFAULT_SCORING: ScoringScale = {
 
 export const DEFAULT_SETTINGS: RoomSettings = {
   format: "single",
-  activeRoles: [...DEFAULT_ACTIVE_ROLES],
+  gameMode: "draft",
+  activeRoles: {
+    draft: [...DEFAULT_ACTIVE_ROLES.draft],
+    aram: [...DEFAULT_ACTIVE_ROLES.aram],
+  },
   impostorsPerTeam: 1,
   rounds: 3,
   votingSeconds: 240,
@@ -52,6 +59,22 @@ const pts = (fallback: number) =>
   z.number().int().min(-20).max(20).default(fallback);
 
 const d = DEFAULT_SCORING;
+
+/** Active roles of one mode: roles of that mode, no duplicate, the Impostor included. */
+function activeRolesOfModeSchema(mode: GameMode) {
+  return z
+    .array(z.enum(ROLE_IDS))
+    .refine((roles) => new Set(roles).size === roles.length, {
+      message: "duplicateRole",
+    })
+    .refine((roles) => roles.includes(MANDATORY_ROLE), {
+      message: "impostorRequired",
+    })
+    .refine((roles) => roles.every((r) => rolesOfMode(mode).includes(r)), {
+      message: "roleNotInMode",
+    })
+    .default(() => [...DEFAULT_ACTIVE_ROLES[mode]]);
+}
 
 /** Interval of a role's secret events, in whole minutes (1 to 20). */
 const minutes = (fallback: number) =>
@@ -132,15 +155,17 @@ export const scoringScaleSchema = z
 export const roomSettingsSchema = z
   .object({
     format: z.enum(ROOM_FORMATS).default(DEFAULT_SETTINGS.format),
-    activeRoles: z
-      .array(z.enum(ROLE_IDS))
-      .refine((roles) => new Set(roles).size === roles.length, {
-        message: "duplicateRole",
-      })
-      .refine((roles) => roles.includes(MANDATORY_ROLE), {
-        message: "impostorRequired",
-      })
-      .default(() => [...DEFAULT_SETTINGS.activeRoles]),
+    gameMode: z.enum(GAME_MODES).default(DEFAULT_SETTINGS.gameMode),
+    activeRoles: z.preprocess(
+      // Settings saved before v1.1 hold one list: it applies to both modes.
+      (value) => (Array.isArray(value) ? { draft: value, aram: value } : value),
+      z
+        .object({
+          draft: activeRolesOfModeSchema("draft"),
+          aram: activeRolesOfModeSchema("aram"),
+        })
+        .prefault({}),
+    ),
     impostorsPerTeam: z
       .union([z.literal(1), z.literal(2)])
       .default(DEFAULT_SETTINGS.impostorsPerTeam),
@@ -170,6 +195,13 @@ type SchemaOutput = z.output<typeof roomSettingsSchema>;
 type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const schemaMatchesType: Equal<SchemaOutput, RoomSettings> = true;
 void schemaMatchesType;
+
+/** The active roles of the chosen mode: the ones dealt and voted on. */
+export function activeRolesOf(
+  settings: Pick<RoomSettings, "gameMode" | "activeRoles">,
+): RoleId[] {
+  return settings.activeRoles[settings.gameMode];
+}
 
 /** Validates untrusted settings (e.g. a jsonb column or a form) and fills in defaults. */
 export function parseSettings(input: unknown): RoomSettings {
