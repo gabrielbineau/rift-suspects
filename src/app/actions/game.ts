@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   assignRoles,
   droidTimingFromSettings,
+  scheduleChatterboxWords,
   gameDurationSeconds,
   nextPhase,
   scheduleDroidOrders,
@@ -94,6 +95,27 @@ export async function startRound(roomCode: string): Promise<ActionResult> {
       );
       if (rolesError) throw rolesError;
 
+      // The Bavard's first word is known from the reveal (REGLES.md §4).
+      const dealtAt = new Date().toISOString();
+      const firstWords = assignments.flatMap((a) =>
+        a.secret?.kind === "chatterbox"
+          ? [
+              {
+                round_id: round.id,
+                player_id: a.playerId,
+                word: a.secret.word,
+                sent_at: dealtAt,
+              },
+            ]
+          : [],
+      );
+      if (firstWords.length > 0) {
+        const { error: wordsError } = await admin
+          .from("chatterbox_words")
+          .insert(firstWords);
+        if (wordsError) throw wordsError;
+      }
+
       await commitRoomState(admin, room, next);
     } catch (error) {
       // Roll back: removing the round cascades to its teams and roles.
@@ -131,20 +153,23 @@ export async function advancePhase(
 }
 
 /**
- * The game is over: secret events planned for later (Droïde orders) must
- * never show up, so the ones not sent yet are deleted.
+ * The game is over: secret events planned for later (Droïde orders, Bavard
+ * words) must never show up, so the ones not sent yet are deleted.
  */
 async function dropUnsentSecrets(
   admin: AdminClient,
   room: RoomAccess["room"],
 ): Promise<void> {
   const round = await currentRound(admin, room);
-  const { error } = await admin
-    .from("droid_orders")
-    .delete()
-    .eq("round_id", round.id)
-    .gt("sent_at", new Date().toISOString());
-  if (error) throw error;
+  const now = new Date().toISOString();
+  for (const table of ["droid_orders", "chatterbox_words"] as const) {
+    const { error } = await admin
+      .from(table)
+      .delete()
+      .eq("round_id", round.id)
+      .gt("sent_at", now);
+    if (error) throw error;
+  }
 }
 
 /**
@@ -217,7 +242,8 @@ export async function startGameClock(roomCode: string): Promise<ActionResult> {
     const { admin, room } = await requireHost(roomCode);
     requirePhase(room, "PLAYING");
     const round = await currentRound(admin, room);
-    const timing = droidTimingFromSettings(roomSettings(room));
+    const settings = roomSettings(room);
+    const timing = droidTimingFromSettings(settings);
     const startedAt = new Date();
 
     const { data: started, error: startError } = await admin
@@ -254,9 +280,42 @@ export async function startGameClock(roomCode: string): Promise<ActionResult> {
           .insert(orders);
         if (ordersError) throw ordersError;
       }
+
+      // The Bavard's next words, one every N minutes after the top départ.
+      const { data: firstWords, error: wordsReadError } = await admin
+        .from("chatterbox_words")
+        .select("player_id, word")
+        .eq("round_id", round.id);
+      if (wordsReadError) throw wordsReadError;
+      const bavards = [...new Set(firstWords.map((w) => w.player_id))];
+      const words = bavards.flatMap((playerId) =>
+        scheduleChatterboxWords(
+          secureRng,
+          settings.chatterboxWordMinutes * 60,
+          firstWords.filter((w) => w.player_id === playerId).map((w) => w.word),
+        ).map((w) => ({
+          round_id: round.id,
+          player_id: playerId,
+          word: w.word,
+          sent_at: new Date(
+            startedAt.getTime() + w.atSeconds * 1000,
+          ).toISOString(),
+        })),
+      );
+      if (words.length > 0) {
+        const { error: wordsError } = await admin
+          .from("chatterbox_words")
+          .insert(words);
+        if (wordsError) throw wordsError;
+      }
     } catch (error) {
-      // Roll back so the host can press again.
+      // Roll back so the host can press again (the first words stay).
       await admin.from("droid_orders").delete().eq("round_id", round.id);
+      await admin
+        .from("chatterbox_words")
+        .delete()
+        .eq("round_id", round.id)
+        .gte("sent_at", startedAt.toISOString());
       await admin
         .from("rounds")
         .update({ game_started_at: null })

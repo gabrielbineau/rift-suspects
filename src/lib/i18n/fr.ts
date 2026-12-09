@@ -76,9 +76,9 @@ export const fr = {
     chatterbox: {
       name: "Bavard",
       objective:
-        "Gagner, en plaçant ton mot secret dans le vocal sans te faire remarquer.",
+        "Gagner, en plaçant tes mots secrets dans le vocal sans te faire remarquer.",
       description:
-        "Glisse ton mot l'air de rien : personne ne doit deviner qu'il était imposé.",
+        "Glisse tes mots l'air de rien. Si personne ne te démasque, tu gagnes ou perds des points selon la part de mots placés.",
     },
   } satisfies Record<RoleId, RoleText>,
 
@@ -238,7 +238,9 @@ export const fr = {
     soulmateHint: "Meurs à chaque fois qu'elle meurt. Elle n'en sait rien.",
     oracle: (nickname: string, role: string) =>
       `Ta vision : ${nickname} est ${role}`,
-    word: (word: string) => `Ton mot secret : « ${word} »`,
+    word: (word: string) => `Ton 1er mot secret : « ${word} »`,
+    wordEvery: (minutes: number) =>
+      `Un nouveau mot arrive toutes les ${minutes} min de jeu après le top départ.`,
     twoFaceStart: (mode: string) => `Tu commences en mode ${mode}.`,
     droid: (min: number, max: number) =>
       min === max
@@ -280,6 +282,8 @@ export const fr = {
     twoFaceNext: (clock: string) => `Prochaine bascule dans ${clock}`,
     twoFaceBeforeStart: "Ton mode commence à changer après le top départ.",
     droidTitle: "Tes ordres",
+    wordsTitle: "Tes mots secrets",
+    wordAtReveal: "Reçu avec ton rôle",
     droidNone: "Pas encore d'ordre : le premier arrive au top départ.",
     droidSentAt: (clock: string) => `Reçu à ${clock}`,
     screenOn: "L'écran reste allumé pendant la partie.",

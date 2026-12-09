@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { advancePhase, startGameClock } from "@/app/actions/game";
+import { ChatterboxWordList } from "@/components/role/ChatterboxWordList";
 import { DroidOrderList } from "@/components/role/DroidOrderList";
 import { RoleDetails } from "@/components/role/RoleDetails";
 import { TwoFaceStatus } from "@/components/role/TwoFaceStatus";
@@ -12,6 +13,7 @@ import { HoldToReveal } from "@/components/ui/HoldToReveal";
 import { parseSettings, switchCount, twoFaceSwitchSeconds } from "@/lib/game";
 import { formatClock } from "@/lib/format";
 import { useAction } from "@/lib/hooks/useAction";
+import { useChatterboxWords } from "@/lib/hooks/useChatterboxWords";
 import { useDroidOrders } from "@/lib/hooks/useDroidOrders";
 import { useMyRole } from "@/lib/hooks/useMyRole";
 import { useNow } from "@/lib/hooks/useNow";
@@ -51,6 +53,8 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   const twoFaceStart =
     myRole?.secret?.kind === "twoFace" ? myRole.secret.startMode : null;
   const droid = useDroidOrders(round?.id ?? null, isDroid, startedAt);
+  const isBavard = myRole?.role === "chatterbox";
+  const bavard = useChatterboxWords(round?.id ?? null, isBavard, startedAt);
 
   // A Double-face switch or a new Droid order is a new secret event. The
   // alert stays generic (no role shown) until the player holds the card.
@@ -58,11 +62,16 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
     twoFaceStart !== null && elapsed !== null
       ? switchCount(elapsed, switchSeconds)
       : 0;
-  const eventKey = `${switches}:${droid.orders.length}`;
-  const ready = myRole !== null && (!isDroid || droid.loaded);
+  const eventKey = `${switches}:${droid.orders.length}:${bavard.words.length}`;
+  const ready =
+    myRole !== null &&
+    (!isDroid || droid.loaded) &&
+    (!isBavard || bavard.loaded);
   const [acknowledged, setAcknowledged] = useState<string | null>(null);
   if (ready && acknowledged === null) setAcknowledged(eventKey);
-  const hasAlert = acknowledged !== null && acknowledged !== eventKey;
+  // Not while secrets reload (e.g. at the top départ): an empty list for a
+  // moment is not a new event.
+  const hasAlert = ready && acknowledged !== null && acknowledged !== eventKey;
 
   // Vibration does not exist on iPhone: the short, neutral sound is the alert
   // there (each player can turn it off, REGLES.md §4).
@@ -134,6 +143,12 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
           )}
           {isDroid && (
             <DroidOrderList orders={droid.orders} gameStartedAt={startedAt} />
+          )}
+          {isBavard && (
+            <ChatterboxWordList
+              words={bavard.words}
+              gameStartedAt={startedAt}
+            />
           )}
         </HoldToReveal>
       )}

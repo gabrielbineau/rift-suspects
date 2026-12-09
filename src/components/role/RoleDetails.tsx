@@ -83,7 +83,10 @@ function SecretLine({
         ),
       );
     case "chatterbox":
-      return box(fr.secret.word(secret.word));
+      return box(
+        fr.secret.word(secret.word),
+        fr.secret.wordEvery(settings.chatterboxWordMinutes),
+      );
     case "twoFace":
       return box(
         fr.secret.twoFaceStart(fr.twoFaceModes[secret.startMode]),
