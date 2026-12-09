@@ -193,7 +193,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 - [x] `droid.ts` : `scheduleDroidOrders(rng, { minGap, maxGap, horizon })` avec la **1ʳᵉ mission à 0 s** (au top départ), puis un écart aléatoire entre min et max. Tests
 - [x] Panneau de l'hôte : section « Rythme des rôles » (3 réglages) et résumé visible des joueurs
 - [x] À « Partie terminée », supprimer les ordres (et mots) planifiés mais pas encore envoyés, pour qu'ils n'apparaissent pas plus tard
-- [ ] REGLES.md §3 et §4 : les fréquences deviennent des réglages, avec leurs valeurs par défaut
+- [x] REGLES.md §3 et §4 : les fréquences deviennent des réglages, avec leurs valeurs par défaut
 
 ---
 

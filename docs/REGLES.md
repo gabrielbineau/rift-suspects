@@ -55,7 +55,7 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 | **Super-héros** | **Gagner** absolument (gros malus en cas de défaite). Il doit aussi terminer premier de son équipe en kills, en dégâts **et** en assists : chaque classement où il est premier lui rapporte un bonus, et ces bonus se cumulent (voir §7). | Rien de plus. |
 | **Serpentin** | Gagner la partie tout en étant celui de son équipe qui a le **plus de morts** et qui fait le **plus de dégâts**. | Rien de plus. |
 | **Droïde** | Gagner la partie tout en **obéissant aux ordres** que le site lui envoie pendant la partie (ex. « Ping 5 fois un objectif dans les 60 s »). | Reçoit des ordres en direct. |
-| **Double-face** | Son camp **change toutes les 7 minutes** : en mode « allié », il doit faire gagner son équipe. En mode « imposteur », il doit la faire perdre. Il est jugé sur le mode qu'il a au **moment où la partie se termine**. | Le site lui affiche son mode actuel et le prévient à chaque changement. |
+| **Double-face** | Son camp **change à intervalle régulier** (toutes les 7 minutes par défaut, réglable par l'hôte) : en mode « allié », il doit faire gagner son équipe. En mode « imposteur », il doit la faire perdre. Il est jugé sur le mode qu'il a au **moment où la partie se termine**. | Le site lui affiche son mode actuel et le prévient à chaque changement. |
 | **Roméo** | Gagner la partie, et **mourir à chaque fois que son âme sœur meurt**. | Connaît son âme sœur (un coéquipier tiré au hasard). L'âme sœur, elle, n'est pas au courant. |
 | **Escroc** | **Se faire voter comme Imposteur** par un maximum de joueurs, tout en **gagnant** la partie (malus en cas de défaite). | Rien de plus. |
 
@@ -85,9 +85,9 @@ LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING → (REVEAL suivan
 
 | Phase | Ce qui se passe | Qui avance la phase |
 |---|---|---|
-| `LOBBY` | Les joueurs rejoignent le salon et se répartissent dans les équipes. L'hôte règle le format, les rôles actifs, le nombre de manches et les durées. | L'hôte (« Lancer ») |
+| `LOBBY` | Les joueurs rejoignent le salon et se répartissent dans les équipes. L'hôte règle le format, les rôles actifs, le nombre de manches, la durée du vote et le rythme des rôles (voir ci-dessous). | L'hôte (« Lancer ») |
 | `REVEAL` | Chaque joueur **maintient appuyé** pour voir son rôle et ses infos secrètes, puis valide « J'ai vu ». | Automatique quand tous ont validé, ou l'hôte force |
-| `PLAYING` | L'hôte appuie sur « Top départ » quand le chrono de LoL affiche 0:00. Le chrono du site sert de référence pour le Double-face (changement de mode toutes les 7 min) et pour les ordres du Droïde (1 ordre toutes les 4 à 7 min, au hasard). | L'hôte (« Partie terminée ») |
+| `PLAYING` | L'hôte appuie sur « Top départ » quand le chrono de LoL affiche 0:00. Le chrono du site sert de référence pour le Double-face (changement de mode à intervalle régulier) et pour les ordres du Droïde. | L'hôte (« Partie terminée ») |
 | `STATS` | Saisie des infos de fin de partie (voir §5). | L'hôte valide une fois toutes les équipes complètes |
 | `VOTING` | On débat en vocal pendant le vote (il n'y a pas de phase de débat à part), avec les stats de son équipe à l'écran. Chaque joueur attribue un rôle à **chacun de ses coéquipiers** (voir §6). | Automatique quand tous ont voté, ou fin du chrono commun à tout le salon (4 min par défaut, réglable jusqu'à 30 min) |
 | `SCORING` | Révélation animée des rôles, des votes et des points de la manche, puis du classement général. | L'hôte (« Manche suivante » ou « Terminer ») |
@@ -98,7 +98,15 @@ LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING → (REVEAL suivan
 ### Précisions sur `REVEAL` et `PLAYING`
 - **Révélation** : la carte du rôle ne s'affiche que tant qu'on la **maintient appuyée**. Le bouton « J'ai vu » ne s'active qu'après l'avoir regardée au moins une fois. Tout le monde voit combien de joueurs ont validé, jamais leur rôle.
 - **Top départ** : l'hôte ne peut appuyer qu'une seule fois par manche. Avant le top départ, aucun chrono ne tourne et le Double-face reste dans son mode de départ.
-- **Ordres du Droïde** : ils sont planifiés côté serveur au top départ. Le premier arrive entre 4 et 7 min de jeu, puis un nouvel ordre toutes les 4 à 7 min, sur la première heure de jeu. Un même ordre n'est jamais envoyé deux fois dans une manche. Un ordre n'est visible par le Droïde qu'à partir de son heure d'envoi.
+- **Rythme des rôles** : l'hôte le règle dans le lobby, en minutes de jeu comptées depuis le top départ (de 1 à 20 min).
+
+| Réglage | Par défaut |
+|---|---|
+| Écart entre deux ordres du Droïde | au hasard entre **4 et 7 min** (minimum et maximum réglables, le minimum ne peut pas dépasser le maximum ; s'ils sont égaux, l'écart est fixe) |
+| Intervalle entre deux bascules du Double-face | **7 min** |
+| Intervalle entre deux mots du Bavard | **5 min** |
+
+- **Ordres du Droïde** : ils sont planifiés côté serveur au top départ. Le **premier arrive dès le top départ** (0:00), puis un nouvel ordre à chaque écart tiré au hasard entre le minimum et le maximum, sur la première heure de jeu. Un même ordre n'est jamais envoyé deux fois dans une manche : si la banque d'ordres est épuisée (écart très court), il n'y a plus de nouvel ordre. Un ordre n'est visible par le Droïde qu'à partir de son heure d'envoi, et les ordres pas encore envoyés sont annulés quand l'hôte appuie sur « Partie terminée ».
 - **Alertes secrètes** : à chaque bascule du Double-face et à chaque nouvel ordre du Droïde, le téléphone vibre (si l'appareil le permet, ce qui n'est pas le cas de l'iPhone), joue un **son court et neutre** et affiche un message **neutre** (« Nouvelle info secrète »). Le contenu ne s'affiche qu'en maintenant la carte appuyée, pour qu'un voisin ne devine pas le rôle. Le son suit le volume réglé et ne joue que si les sons du site sont activés. Chaque joueur peut couper le son des alertes secrètes à part (bouton son de l'en-tête), par exemple si son micro risque de le capter dans le vocal.
 
 ---
@@ -128,7 +136,7 @@ L'hôte voit toutes les saisies, peut les corriger et valide.
 - En cas d'**égalité**, tous les joueurs à égalité sont considérés comme premiers, y compris quand tout le monde est à 0.
 
 ### Mode final du Double-face
-`mode_final = mode_départ` inversé `floor(durée_en_minutes / 7)` fois.
+`mode_final = mode_départ` inversé `floor(durée / intervalle)` fois, l'intervalle étant celui réglé par l'hôte (7 min par défaut).
 Exemple : départ « allié », partie de 30:12 → 4 changements → fin en mode « allié ».
 
 ---
