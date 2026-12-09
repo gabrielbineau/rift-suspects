@@ -17,6 +17,7 @@ import {
   teamResultInputSchema,
   validateBallot,
   validateRuleChecks,
+  type ChatterboxWords,
   type RoleAssignment,
   type TeamResult,
 } from "@/lib/game";
@@ -334,6 +335,24 @@ export async function submitVote(
  * the players' totals, then moves on. Inserting the scores is the lock: if
  * they already exist, another caller is finishing the vote and we stop.
  */
+/** Words received and ticked as placed, per Bavard. */
+function chatterboxWordCounts(
+  rows: readonly { player_id: string; said: boolean }[],
+): ChatterboxWords[] {
+  const counts = new Map<string, ChatterboxWords>();
+  for (const row of rows) {
+    const c = counts.get(row.player_id) ?? {
+      playerId: row.player_id,
+      received: 0,
+      said: 0,
+    };
+    c.received += 1;
+    if (row.said) c.said += 1;
+    counts.set(row.player_id, c);
+  }
+  return [...counts.values()];
+}
+
 async function finishVoting(
   admin: AdminClient,
   room: Room,
@@ -342,7 +361,7 @@ async function finishVoting(
   const settings = roomSettings(room);
   const next = nextPhase(roundState(room, settings), "END_VOTING");
 
-  const [players, roles, guesses, checks, teams, stats] =
+  const [players, roles, guesses, checks, teams, stats, words] =
     await Promise.all([
       admin.from("players").select("id, team").eq("room_id", room.id),
       admin
@@ -365,8 +384,14 @@ async function finishVoting(
         .from("player_stats")
         .select("player_id, kills, deaths, assists, damage")
         .eq("round_id", roundId),
-      ]);
-  for (const r of [players, roles, guesses, checks, teams, stats])
+      // Words received during the game (later ones were dropped at its end).
+      admin
+        .from("chatterbox_words")
+        .select("player_id, said")
+        .eq("round_id", roundId)
+        .lte("sent_at", new Date().toISOString()),
+    ]);
+  for (const r of [players, roles, guesses, checks, teams, stats, words])
     if (r.error) throw r.error;
 
   const teamOf = new Map(
@@ -415,6 +440,7 @@ async function finishVoting(
       targetId: c.target_id,
       respected: c.respected,
     })),
+    chatterboxWordCounts(words.data ?? []),
   );
 
   const { error: scoresError } = await admin.from("round_scores").insert(

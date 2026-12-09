@@ -204,7 +204,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 - [x] Migration : table `chatterbox_words` (round_id, player_id, word, sent_at, said) calquée sur `droid_orders` : RLS lecture par le propriétaire seulement et `sent_at <= now()`, droits `service_role`. Fonction `my_next_chatterbox_word_at()` sur le modèle de `my_next_droid_order_at()`. Régénérer les types
 - [x] `PLAYING` : la carte du Bavard affiche ses mots reçus, avec la même alerte (vibration + son secret) qu'un ordre du Droïde. Hook `useChatterboxWords` sur le modèle de `useDroidOrders`
 - [x] `STATS` : le Bavard coche, dans un bloc discret de son écran, les mots qu'il a vraiment placés (Server Action dédiée qui vérifie qu'il est bien le Bavard de la manche). Non coché = non dit
-- [ ] `SCORING` : ligne « X / Y mots placés » dans le détail des points
+- [x] `SCORING` : ligne « X / Y mots placés » dans le détail des points
 - [ ] REGLES.md §3, §7 (tableau du Bavard et nouvelle règle) et §9
 
 ---

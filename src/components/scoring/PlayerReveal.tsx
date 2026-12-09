@@ -122,6 +122,17 @@ export function PlayerReveal({
               <li key={line.key} className="flex justify-between gap-2">
                 <span className="text-ink-300">
                   {fr.scoring.line(fr.scoreLines[line.key], line.count)}
+                  {line.words && (
+                    <span className="text-ink-400">
+                      {" "}
+                      (
+                      {fr.stats.wordsCount(
+                        line.words.said,
+                        line.words.received,
+                      )}
+                      )
+                    </span>
+                  )}
                 </span>
                 <span className="tabular-nums">
                   {formatPoints(line.points)}
