@@ -94,6 +94,8 @@ export function SettingsPanel({
   const [saved, setSaved] = useState(() => toDraft(settings));
   const [draft, setDraft] = useState(saved);
   const parsed = roomSettingsSchema.safeParse(draft);
+  const droidRangeInvalid =
+    draft.droidOrderMinMinutes > draft.droidOrderMaxMinutes;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
 
   // When the stored settings change (Realtime), they become the saved
@@ -234,6 +236,52 @@ export function SettingsPanel({
           </span>
         </label>
       </div>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-sm font-semibold">
+          {fr.settings.timings}
+          <span className="block text-xs font-normal text-ink-400">
+            {fr.settings.timingsHint}
+          </span>
+        </legend>
+        <NumberField
+          id="droid-min"
+          label={fr.settings.droidOrderMinMinutes}
+          value={draft.droidOrderMinMinutes}
+          min={1}
+          max={20}
+          onChange={(v) => set("droidOrderMinMinutes", v)}
+        />
+        <NumberField
+          id="droid-max"
+          label={fr.settings.droidOrderMaxMinutes}
+          value={draft.droidOrderMaxMinutes}
+          min={1}
+          max={20}
+          onChange={(v) => set("droidOrderMaxMinutes", v)}
+        />
+        {droidRangeInvalid && (
+          <p role="alert" className="text-sm text-rose-300">
+            {fr.settings.droidMinAboveMax}
+          </p>
+        )}
+        <NumberField
+          id="two-face"
+          label={fr.settings.twoFaceSwitchMinutes}
+          value={draft.twoFaceSwitchMinutes}
+          min={1}
+          max={20}
+          onChange={(v) => set("twoFaceSwitchMinutes", v)}
+        />
+        <NumberField
+          id="chatterbox"
+          label={fr.settings.chatterboxWordMinutes}
+          value={draft.chatterboxWordMinutes}
+          min={1}
+          max={20}
+          onChange={(v) => set("chatterboxWordMinutes", v)}
+        />
+      </fieldset>
 
       <details className="rounded-xl bg-white/5 p-3">
         <summary className="cursor-pointer text-sm font-medium">

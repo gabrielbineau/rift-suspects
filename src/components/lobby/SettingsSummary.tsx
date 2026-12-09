@@ -15,6 +15,14 @@ export function SettingsSummary({ settings }: { settings: RoomSettings }) {
           voting: settings.votingSeconds,
         })}
       </p>
+      <p className="text-ink-300">
+        {fr.settings.timingsSummary({
+          droidMin: settings.droidOrderMinMinutes,
+          droidMax: settings.droidOrderMaxMinutes,
+          twoFace: settings.twoFaceSwitchMinutes,
+          chatterbox: settings.chatterboxWordMinutes,
+        })}
+      </p>
       <p className="text-ink-400">
         {settings.activeRoles.map((role) => ROLES[role].name).join(" · ")}
       </p>

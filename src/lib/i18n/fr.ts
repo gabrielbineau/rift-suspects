@@ -447,6 +447,22 @@ export const fr = {
     impostorsHint: "Le 2ᵉ Imposteur ne s'applique qu'aux équipes de 5.",
     rounds: "Nombre de manches",
     votingSeconds: "Durée du débat et du vote (secondes)",
+    timings: "Rythme des rôles",
+    timingsHint:
+      "En minutes de jeu, à partir du top départ. Le 1er ordre du Droïde arrive dès le top départ.",
+    droidOrderMinMinutes: "Droïde : écart minimum entre deux ordres (min)",
+    droidOrderMaxMinutes: "Droïde : écart maximum entre deux ordres (min)",
+    droidMinAboveMax:
+      "Pour le Droïde, le minimum ne peut pas dépasser le maximum.",
+    twoFaceSwitchMinutes: "Double-face : intervalle entre deux bascules (min)",
+    chatterboxWordMinutes: "Bavard : intervalle entre deux mots (min)",
+    timingsSummary: (t: {
+      droidMin: number;
+      droidMax: number;
+      twoFace: number;
+      chatterbox: number;
+    }) =>
+      `Droïde : un ordre toutes les ${t.droidMin === t.droidMax ? t.droidMin : `${t.droidMin} à ${t.droidMax}`} min · Double-face : bascule toutes les ${t.twoFace} min · Bavard : un mot toutes les ${t.chatterbox} min`,
     votedRuleChecks: "Consignes votées",
     votedRuleChecksHint:
       "L'équipe vote si Roméo, le Droïde et le Bavard ont respecté leur consigne.",

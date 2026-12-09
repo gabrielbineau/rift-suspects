@@ -182,6 +182,34 @@ test("host settings are saved and shown live to the other players", async ({
   await expect(host.page.getByText("Réglages enregistrés.")).toBeVisible();
   await expect(guest.page.getByText("5 manches")).toBeVisible();
 
+  // Role timings: the Droïde's minimum cannot exceed its maximum.
+  await expect(
+    guest.page.getByText(/Droïde : un ordre toutes les 4 à 7 min/),
+  ).toBeVisible();
+  await host.page
+    .getByLabel("Droïde : écart minimum entre deux ordres (min)")
+    .fill("9");
+  await expect(
+    host.page.getByText(
+      "Pour le Droïde, le minimum ne peut pas dépasser le maximum.",
+    ),
+  ).toBeVisible();
+  await expect(
+    host.page.getByRole("button", { name: "Enregistrer" }),
+  ).toBeDisabled();
+  await host.page
+    .getByLabel("Droïde : écart minimum entre deux ordres (min)")
+    .fill("2");
+  await host.page
+    .getByLabel("Double-face : intervalle entre deux bascules (min)")
+    .fill("5");
+  await host.page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(
+    guest.page.getByText(
+      /Droïde : un ordre toutes les 2 à 7 min · Double-face : bascule toutes les 5 min/,
+    ),
+  ).toBeVisible();
+
   // Switching to 2 teams shows both columns to everybody.
   await host.page
     .getByRole("main")
