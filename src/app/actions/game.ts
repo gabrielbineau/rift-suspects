@@ -265,14 +265,16 @@ export async function startGameClock(roomCode: string): Promise<ActionResult> {
       if (droidsError) throw droidsError;
 
       const orders = droids.flatMap((droid) =>
-        scheduleDroidOrders(secureRng, timing).map((order) => ({
-          round_id: round.id,
-          player_id: droid.player_id,
-          text: order.text,
-          sent_at: new Date(
-            startedAt.getTime() + order.atSeconds * 1000,
-          ).toISOString(),
-        })),
+        scheduleDroidOrders(secureRng, timing, settings.gameMode).map(
+          (order) => ({
+            round_id: round.id,
+            player_id: droid.player_id,
+            text: order.text,
+            sent_at: new Date(
+              startedAt.getTime() + order.atSeconds * 1000,
+            ).toISOString(),
+          }),
+        ),
       );
       if (orders.length > 0) {
         const { error: ordersError } = await admin
