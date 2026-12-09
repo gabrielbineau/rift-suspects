@@ -70,3 +70,35 @@ jobs:
 
       - if: always()
         run: npx supabase stop --no-backup
+
+  # Vercel deploys from a private copy of this repository (rift-suspects_dp).
+  # Once every check is green on master, master is copied there, which makes
+  # Vercel deploy production. See docs/DEPLOIEMENT.md.
+  deploy:
+    name: Copy master to the deployed repository
+    needs: [checks, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Never cancel a copy half-way when a newer push comes in.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push to the deployed repository
+        env:
+          TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+          REPO: ${{ vars.DEPLOY_REPO || 'gabrielbineau/rift-suspects_dp' }}
+          BRANCH: ${{ vars.DEPLOY_BRANCH || 'main' }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Missing secret DEPLOY_REPO_TOKEN (see docs/DEPLOIEMENT.md)"
+            exit 1
+          fi
+          # The deployed repository is a plain copy of master: its history is
+          # replaced, so nothing must ever be committed there by hand.
+          git push --force "https://x-access-token:${TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/${BRANCH}"

@@ -47,7 +47,7 @@ Production = un projet **Supabase** (base, auth anonyme, Realtime) + un projet *
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | clé `anon` |
    | `SUPABASE_SERVICE_ROLE_KEY` | clé `service_role` : **sans** préfixe `NEXT_PUBLIC_`, jamais exposée au navigateur |
 
-3. **Deploy**. Chaque push sur `master` redéploie ensuite la production, et chaque pull request a son aperçu.
+3. **Deploy**. Ensuite, la production est redéployée à chaque copie de `master` par la CI (voir ci-dessous).
 4. Dans Supabase, **Authentication → URL Configuration** : mettre dans **Site URL** le domaine **stable** de production, `https://<projet>.vercel.app` (Vercel → projet → **Settings → Domains**). Les URL aléatoires (`<projet>-<hash>-<compte>.vercel.app`) désignent chacune un déploiement précis : ne pas les partager ni les utiliser ici.
 
 ### Dépannage : « Impossible de se connecter. Recharge la page. »
@@ -62,6 +62,24 @@ La connexion anonyme échoue dans le navigateur. Vérifier d'abord le projet Sup
 
 Si la connexion marche mais que « Créer un salon » échoue, les migrations n'ont pas été appliquées sur la prod (étape 2.3, avec `--remote`).
 
+### Dépôt déployé : `rift-suspects_dp`
+
+À l'import, Vercel n'a pas pu se brancher directement sur `rift-suspects` et l'a copié dans un nouveau dépôt privé, `rift-suspects_dp`. C'est **ce dépôt** que Vercel déploie. On ne travaille jamais dedans : la CI y recopie `master` une fois tous les tests au vert (job `deploy` de `.github/workflows/ci.yml`), et Vercel redéploie alors la production.
+
+Mise en place, une seule fois :
+
+1. Sur GitHub, **Settings (du compte) → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token** :
+   - *Repository access* : **Only select repositories** → `rift-suspects_dp` seulement ;
+   - *Permissions* : **Contents → Read and write** ;
+   - une date d'expiration (la noter : il faudra le renouveler).
+2. Dans le dépôt `rift-suspects` : **Settings → Secrets and variables → Actions → New repository secret**, nom `DEPLOY_REPO_TOKEN`, valeur = le token.
+3. Vérifier la branche de production du projet Vercel (**Settings → Environments → Production**, ou **Settings → Git**). Par défaut la CI pousse sur `main` ; si Vercel suit une autre branche, créer une **variable** (onglet *Variables*, pas *Secrets*) `DEPLOY_BRANCH` avec son nom. `DEPLOY_REPO` permet de même de changer le dépôt cible.
+4. Relancer la CI (**Actions → CI → dernier run → Re-run all jobs**) : le job « Copy master to the deployed repository » doit passer au vert, puis un déploiement apparaît sur Vercel.
+
+> L'historique de `rift-suspects_dp` est **écrasé** à chaque copie (`git push --force`) : ne rien y commiter à la main, ça serait perdu.
+
+Si le job `deploy` échoue avec `Missing secret` ou `403`, le token est absent, expiré ou n'a pas les droits d'écriture sur `rift-suspects_dp`.
+
 ## 4. Vérification après déploiement
 
 Sur l'URL de production, avec 3 téléphones ou fenêtres privées :
@@ -74,5 +92,5 @@ Sur l'URL de production, avec 3 téléphones ou fenêtres privées :
 
 ## Mettre à jour la production
 
-- Code : push sur `master`, Vercel redéploie.
+- Code : push sur `master`. Une fois la CI au vert (environ 10 minutes), elle recopie `master` dans `rift-suspects_dp` et Vercel redéploie. Un push dont les tests échouent n'est pas déployé.
 - Schéma : nouvelle migration dans `supabase/migrations/`, testée en local (`npx supabase db reset`), puis `npx supabase db push --remote` **avant** de pousser le code qui en dépend.
