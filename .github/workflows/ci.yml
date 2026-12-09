@@ -71,7 +71,7 @@ jobs:
       - if: always()
         run: npx supabase stop --no-backup
 
-  # Vercel deploys from a private copy of this repository (rift-suspects_dp).
+  # Vercel deploys from a private copy of this repository (rift-suspect_dp).
   # Once every check is green on master, master is copied there, which makes
   # Vercel deploy production. See docs/DEPLOIEMENT.md.
   deploy:
@@ -92,7 +92,7 @@ jobs:
       - name: Push to the deployed repository
         env:
           TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
-          REPO: ${{ vars.DEPLOY_REPO || 'gabrielbineau/rift-suspects_dp' }}
+          REPO: ${{ vars.DEPLOY_REPO || 'gabrielbineau/rift-suspect_dp' }}
           BRANCH: ${{ vars.DEPLOY_BRANCH || 'main' }}
         run: |
           if [ -z "$TOKEN" ]; then
