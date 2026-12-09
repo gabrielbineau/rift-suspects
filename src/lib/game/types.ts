@@ -93,6 +93,13 @@ export interface RoomSettings {
   rounds: number;
   /** The debate happens during the vote: there is no separate debate phase. */
   votingSeconds: number;
+  /** Droïde: a new order every min to max minutes, at random (REGLES.md §4). */
+  droidOrderMinMinutes: number;
+  droidOrderMaxMinutes: number;
+  /** Double-face: switches sides every N minutes. */
+  twoFaceSwitchMinutes: number;
+  /** Bavard: a new secret word every N minutes. */
+  chatterboxWordMinutes: number;
   /** When true, the team votes on whether Roméo, Droïde and Bavard respected their rule. */
   votedRuleChecks: boolean;
   scoring: ScoringScale;

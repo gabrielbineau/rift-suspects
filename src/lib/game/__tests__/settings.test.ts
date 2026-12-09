@@ -90,6 +90,46 @@ describe("settings", () => {
     expect(parseSettings({ debateSeconds: 300 })).toEqual(DEFAULT_SETTINGS);
   });
 
+  it("role timings: Droïde every 4 to 7 min, Double-face every 7 min, Bavard every 5 min (§4)", () => {
+    expect(DEFAULT_SETTINGS.droidOrderMinMinutes).toBe(4);
+    expect(DEFAULT_SETTINGS.droidOrderMaxMinutes).toBe(7);
+    expect(DEFAULT_SETTINGS.twoFaceSwitchMinutes).toBe(7);
+    expect(DEFAULT_SETTINGS.chatterboxWordMinutes).toBe(5);
+  });
+
+  it("accepts role timings from 1 to 20 minutes", () => {
+    const settings = parseSettings({
+      droidOrderMinMinutes: 1,
+      droidOrderMaxMinutes: 20,
+      twoFaceSwitchMinutes: 20,
+      chatterboxWordMinutes: 1,
+    });
+    expect(settings.droidOrderMinMinutes).toBe(1);
+    expect(settings.droidOrderMaxMinutes).toBe(20);
+    expect(settings.twoFaceSwitchMinutes).toBe(20);
+    expect(settings.chatterboxWordMinutes).toBe(1);
+    for (const key of [
+      "droidOrderMinMinutes",
+      "droidOrderMaxMinutes",
+      "twoFaceSwitchMinutes",
+      "chatterboxWordMinutes",
+    ]) {
+      expect(() => parseSettings({ [key]: 0 })).toThrow();
+      expect(() => parseSettings({ [key]: 21 })).toThrow();
+      expect(() => parseSettings({ [key]: 2.5 })).toThrow();
+    }
+  });
+
+  it("lets the Droïde's minimum equal its maximum, but not exceed it", () => {
+    expect(
+      parseSettings({ droidOrderMinMinutes: 5, droidOrderMaxMinutes: 5 })
+        .droidOrderMaxMinutes,
+    ).toBe(5);
+    expect(() =>
+      parseSettings({ droidOrderMinMinutes: 8, droidOrderMaxMinutes: 7 }),
+    ).toThrow();
+  });
+
   it("requires the Impostor among the active roles", () => {
     expect(() =>
       parseSettings({ activeRoles: ["superhero", "romeo"] }),

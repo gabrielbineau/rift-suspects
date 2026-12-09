@@ -32,6 +32,10 @@ export const DEFAULT_SETTINGS: RoomSettings = {
   impostorsPerTeam: 1,
   rounds: 3,
   votingSeconds: 240,
+  droidOrderMinMinutes: 4,
+  droidOrderMaxMinutes: 7,
+  twoFaceSwitchMinutes: 7,
+  chatterboxWordMinutes: 5,
   votedRuleChecks: false,
   scoring: DEFAULT_SCORING,
 };
@@ -41,6 +45,10 @@ const pts = (fallback: number) =>
   z.number().int().min(-20).max(20).default(fallback);
 
 const d = DEFAULT_SCORING;
+
+/** Interval of a role's secret events, in whole minutes (1 to 20). */
+const minutes = (fallback: number) =>
+  z.number().int().min(1).max(20).default(fallback);
 
 export const scoringScaleSchema = z
   .object({
@@ -111,32 +119,41 @@ export const scoringScaleSchema = z
   })
   .prefault({});
 
-export const roomSettingsSchema = z.object({
-  format: z.enum(ROOM_FORMATS).default(DEFAULT_SETTINGS.format),
-  activeRoles: z
-    .array(z.enum(ROLE_IDS))
-    .refine((roles) => new Set(roles).size === roles.length, {
-      message: "duplicateRole",
-    })
-    .refine((roles) => roles.includes(MANDATORY_ROLE), {
-      message: "impostorRequired",
-    })
-    .default(() => [...DEFAULT_SETTINGS.activeRoles]),
-  impostorsPerTeam: z
-    .union([z.literal(1), z.literal(2)])
-    .default(DEFAULT_SETTINGS.impostorsPerTeam),
-  rounds: z.number().int().min(1).max(20).default(DEFAULT_SETTINGS.rounds),
-  // Settings saved before v1.1 may still carry `debateSeconds`: unknown keys
-  // are dropped by the schema.
-  votingSeconds: z
-    .number()
-    .int()
-    .min(30)
-    .max(1800)
-    .default(DEFAULT_SETTINGS.votingSeconds),
-  votedRuleChecks: z.boolean().default(DEFAULT_SETTINGS.votedRuleChecks),
-  scoring: scoringScaleSchema,
-});
+export const roomSettingsSchema = z
+  .object({
+    format: z.enum(ROOM_FORMATS).default(DEFAULT_SETTINGS.format),
+    activeRoles: z
+      .array(z.enum(ROLE_IDS))
+      .refine((roles) => new Set(roles).size === roles.length, {
+        message: "duplicateRole",
+      })
+      .refine((roles) => roles.includes(MANDATORY_ROLE), {
+        message: "impostorRequired",
+      })
+      .default(() => [...DEFAULT_SETTINGS.activeRoles]),
+    impostorsPerTeam: z
+      .union([z.literal(1), z.literal(2)])
+      .default(DEFAULT_SETTINGS.impostorsPerTeam),
+    rounds: z.number().int().min(1).max(20).default(DEFAULT_SETTINGS.rounds),
+    // Settings saved before v1.1 may still carry `debateSeconds`: unknown keys
+    // are dropped by the schema.
+    votingSeconds: z
+      .number()
+      .int()
+      .min(30)
+      .max(1800)
+      .default(DEFAULT_SETTINGS.votingSeconds),
+    droidOrderMinMinutes: minutes(DEFAULT_SETTINGS.droidOrderMinMinutes),
+    droidOrderMaxMinutes: minutes(DEFAULT_SETTINGS.droidOrderMaxMinutes),
+    twoFaceSwitchMinutes: minutes(DEFAULT_SETTINGS.twoFaceSwitchMinutes),
+    chatterboxWordMinutes: minutes(DEFAULT_SETTINGS.chatterboxWordMinutes),
+    votedRuleChecks: z.boolean().default(DEFAULT_SETTINGS.votedRuleChecks),
+    scoring: scoringScaleSchema,
+  })
+  .refine((s) => s.droidOrderMinMinutes <= s.droidOrderMaxMinutes, {
+    message: "droidMinAboveMax",
+    path: ["droidOrderMaxMinutes"],
+  });
 
 // Compile-time check: the schema output and RoomSettings must stay identical.
 type SchemaOutput = z.output<typeof roomSettingsSchema>;
