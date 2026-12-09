@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StatsTable } from "@/components/stats/StatsTable";
 import { Card } from "@/components/ui/Card";
 import { Timer } from "@/components/ui/Timer";
 import { BallotForm } from "@/components/voting/BallotForm";
@@ -9,7 +10,9 @@ import { parseSettings } from "@/lib/game";
 import { usePhaseTimer } from "@/lib/hooks/usePhaseTimer";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
 import { useRound } from "@/lib/hooks/useRound";
+import { useRoundResults } from "@/lib/hooks/useRoundResults";
 import { fr } from "@/lib/i18n/fr";
+import { roomFormat } from "@/lib/room";
 
 interface VotingPhaseProps {
   room: RoomRow;
@@ -17,10 +20,14 @@ interface VotingPhaseProps {
   me: PlayerRow;
 }
 
-/** VOTING: guess the role of each teammate, then the ballot is locked. */
+/**
+ * VOTING: the team debates with its stats on screen (no separate debate
+ * phase), guesses the role of each teammate, then the ballot is locked.
+ */
 export function VotingPhase({ room, players, me }: VotingPhaseProps) {
   const roundData = useRound(room.id, room.current_round);
   const left = usePhaseTimer(room.code, roundData?.round.phase_ends_at ?? null);
+  const results = useRoundResults(roundData?.round.id ?? null);
   const [lockedHere, setLockedHere] = useState(false);
   const settings = parseSettings(room.settings);
 
@@ -57,6 +64,21 @@ export function VotingPhase({ room, players, me }: VotingPhaseProps) {
           </>
         )}
       </Card>
+
+      {results && (
+        <Card className="flex flex-col gap-3">
+          <h3 className="font-semibold">{fr.stats.teamStats}</h3>
+          <StatsTable
+            roomCode={room.code}
+            format={roomFormat(room)}
+            players={players}
+            results={results}
+            canEdit={false}
+            team={me.team}
+            showLeaders
+          />
+        </Card>
+      )}
 
       <VoteProgress players={players} votedIds={votedIds} />
     </div>
