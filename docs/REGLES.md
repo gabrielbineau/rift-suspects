@@ -33,6 +33,18 @@ L'hôte choisit le format à la création du salon (modifiable tant qu'on est da
 
 Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont des inconnus. Ils n'ont aucun rôle et sont ignorés par le jeu.
 
+### Modes de jeu
+L'hôte choisit aussi, dans le lobby, le type de partie LoL jouée :
+
+| Mode | Partie LoL |
+|---|---|
+| **Draft** *(par défaut)* | Faille de l'invocateur, en partie normale ou classée. |
+| **ARAM** | Abîme hurlant : une seule voie, champions aléatoires. |
+
+- Chaque mode a **sa propre liste de rôles actifs**, que l'hôte règle à part : passer d'un mode à l'autre ne perd pas les choix faits pour l'autre mode. Par défaut, les rôles d'Among Legends sont actifs dans les deux modes. Pour l'instant, tous les rôles existent dans les deux modes.
+- Les **ordres du Droïde** dépendent du mode : certains n'ont de sens qu'en Draft (balises, voies, jungle…), d'autres qu'en ARAM, et beaucoup sont communs (voir §9).
+- Le mode s'applique à toute la partie (toutes les manches) et se change dans le lobby.
+
 ### Règles du lobby
 - Chaque joueur choisit son équipe (A ou B) en format 2 équipes. L'hôte peut déplacer les joueurs et équilibrer automatiquement.
 - On ne peut lancer la manche que si **chaque équipe compte entre 3 et 5 joueurs**.
@@ -70,7 +82,7 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 - La distribution se fait **par équipe**, de façon aléatoire et **côté serveur**. Aucun client ne doit pouvoir lire le rôle d'un autre joueur avant la révélation.
 - Chaque équipe a **au moins 1 Imposteur**. Réglage : 1 par défaut, ou 2 si l'équipe compte 5 joueurs. Le rôle Imposteur ne peut donc pas être désactivé.
 - Les autres joueurs reçoivent chacun un rôle **différent**, tiré parmi les rôles actifs. Un même rôle ne peut pas apparaître deux fois dans une équipe, sauf l'Imposteur s'il y en a 2.
-- Comme il y a plus de rôles que de joueurs, tous les rôles actifs ne sont **pas forcément en jeu**. C'est ce qui rend le vote intéressant.
+- Comme il y a plus de rôles que de joueurs, tous les rôles actifs (ceux du mode choisi) ne sont **pas forcément en jeu**. C'est ce qui rend le vote intéressant.
 - Si l'hôte désactive trop de rôles pour remplir une équipe, le lancement est bloqué avec un message clair. Il faut au moins *(taille de la plus grande équipe − nombre d'Imposteurs)* rôles non-Imposteur actifs.
 - L'âme sœur de Roméo et la cible de l'Oracle sont choisies **dans la même équipe**.
 - Le Double-face reçoit un **mode de départ aléatoire** (allié ou imposteur).
@@ -85,7 +97,7 @@ LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING → (REVEAL suivan
 
 | Phase | Ce qui se passe | Qui avance la phase |
 |---|---|---|
-| `LOBBY` | Les joueurs rejoignent le salon et se répartissent dans les équipes. L'hôte règle le format, les rôles actifs, le nombre de manches, la durée du vote et le rythme des rôles (voir ci-dessous). | L'hôte (« Lancer ») |
+| `LOBBY` | Les joueurs rejoignent le salon et se répartissent dans les équipes. L'hôte règle le format, le mode (Draft ou ARAM), les rôles actifs de chaque mode, le nombre de manches, la durée du vote et le rythme des rôles (voir ci-dessous). | L'hôte (« Lancer ») |
 | `REVEAL` | Chaque joueur **maintient appuyé** pour voir son rôle et ses infos secrètes, puis valide « J'ai vu ». | Automatique quand tous ont validé, ou l'hôte force |
 | `PLAYING` | L'hôte appuie sur « Top départ » quand le chrono de LoL affiche 0:00. Le chrono du site sert de référence pour le Double-face (changement de mode à intervalle régulier) et pour les ordres du Droïde. | L'hôte (« Partie terminée ») |
 | `STATS` | Saisie des infos de fin de partie (voir §5). | L'hôte valide une fois toutes les équipes complètes |
@@ -145,7 +157,7 @@ Exemple : départ « allié », partie de 30:12 → 4 changements → fin en mod
 ## 6. Vote
 
 - Le vote se fait **à l'intérieur de son équipe** : chaque joueur voit la liste de ses coéquipiers du salon (pas lui-même).
-- Pour **chaque** coéquipier, il choisit le rôle qu'il pense être le sien, parmi **tous les rôles actifs de la partie**, même ceux qui ne sont peut-être pas en jeu.
+- Pour **chaque** coéquipier, il choisit le rôle qu'il pense être le sien, parmi **tous les rôles actifs de la partie** (ceux du mode choisi), même ceux qui ne sont peut-être pas en jeu.
 - On peut donner le même rôle à plusieurs coéquipiers.
 - Le vote n'est validé que si **tous** les coéquipiers ont reçu un rôle. Une fois confirmé, il est verrouillé.
 - Pendant le vote, on voit seulement **qui a fini de voter**, jamais le contenu des votes.
