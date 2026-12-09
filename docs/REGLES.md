@@ -52,7 +52,7 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 | Rôle | Objectif | Ce qu'il sait / reçoit |
 |---|---|---|
 | **Imposteur** | Faire **perdre** son équipe sans se faire démasquer. | Rien de plus. |
-| **Super-héros** | **Gagner** absolument (gros malus en cas de défaite). Il est récompensé s'il termine premier de son équipe en kills, en dégâts ou en assists. | Rien de plus. |
+| **Super-héros** | **Gagner** absolument (gros malus en cas de défaite). Il doit aussi terminer premier de son équipe en kills, en dégâts **et** en assists : chaque classement où il est premier lui rapporte un bonus, et ces bonus se cumulent (voir §7). | Rien de plus. |
 | **Serpentin** | Gagner la partie tout en étant celui de son équipe qui a le **plus de morts** et qui fait le **plus de dégâts**. | Rien de plus. |
 | **Droïde** | Gagner la partie tout en **obéissant aux ordres** que le site lui envoie pendant la partie (ex. « Ping 5 fois un objectif dans les 60 s »). | Reçoit des ordres en direct. |
 | **Double-face** | Son camp **change toutes les 7 minutes** : en mode « allié », il doit faire gagner son équipe. En mode « imposteur », il doit la faire perdre. Il est jugé sur le mode qu'il a au **moment où la partie se termine**. | Le site lui affiche son mode actuel et le prévient à chaque changement. |

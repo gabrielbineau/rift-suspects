@@ -180,7 +180,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 - [x] **Son des alertes secrètes** : enquêter d'abord (l'alerte se déclenche-t-elle ? relecture à l'heure du prochain ordre, onglet en arrière-plan, pas de vibration web sur iPhone), puis nouveau son neutre `secret` joué à chaque nouvel ordre du Droïde et à chaque bascule du Double-face, si le son est activé. Option « Son des alertes secrètes » (activée par défaut) dans le panneau son. Mettre à jour REGLES.md §4 et le commentaire de `synth.ts`
 - [x] **Suppression de la phase `DEBATE`** : `STATS → VOTING` directement (`VALIDATE_STATS`). Retirer `DebatePhase`, `debateSeconds` (réglages, résumé, panneau), les textes et les étapes e2e. Migration SQL : les contraintes de `rooms.phase` / `rounds.phase` n'acceptent plus `DEBATE` (un salon éventuellement en `DEBATE` passe en `VOTING`). Chrono du vote : 4 min par défaut. Mettre à jour REGLES.md §1 et §4
 - [x] **Stats pendant le vote** : en `VOTING`, tableau des stats de l'équipe (K / D / A, dégâts, « premiers » mis en évidence via `teamLeaders()`) et résultat de la partie. Les stats sont déjà lisibles par les membres (RLS de `player_stats`)
-- [ ] **Super-héros** : corriger la description du rôle (REGLES.md §3 et `roles.ts`) : récompensé pour chaque classement où il termine premier (kills, dégâts, assists), cumulables
+- [x] **Super-héros** : corriger la description du rôle (REGLES.md §3 et `roles.ts`) : récompensé pour chaque classement où il termine premier (kills, dégâts, assists), cumulables
 
 **Terminé quand** : une manche se joue sans débat, les règles s'ouvrent et se ferment depuis n'importe quelle phase, et un Droïde entend son alerte.
 

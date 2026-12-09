@@ -29,9 +29,9 @@ export const fr = {
     superhero: {
       name: "Super-héros",
       objective:
-        "Gagner à tout prix, et finir premier de ton équipe en kills, dégâts ou assists.",
+        "Gagner à tout prix, et finir premier de ton équipe en kills, en dégâts et en assists.",
       description:
-        "La défaite te coûte cher. Tu n'as rien à cacher : être démasqué ne te fait perdre aucun point.",
+        "Chaque classement où tu finis premier rapporte un bonus, et ils se cumulent. La défaite te coûte cher. Tu n'as rien à cacher : être démasqué ne te fait perdre aucun point.",
     },
     serpentine: {
       name: "Serpentin",
