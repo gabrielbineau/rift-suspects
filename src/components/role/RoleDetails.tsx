@@ -1,4 +1,9 @@
-import { getRole, type RoleId, type SecretInfo } from "@/lib/game";
+import {
+  getRole,
+  type RoleId,
+  type RoomSettings,
+  type SecretInfo,
+} from "@/lib/game";
 import type { PlayerRow } from "@/lib/hooks/useRoom";
 import { fr } from "@/lib/i18n/fr";
 
@@ -7,10 +12,13 @@ export function RoleDetails({
   role,
   secret,
   players,
+  settings,
 }: {
   role: RoleId;
   secret: SecretInfo | null;
   players: PlayerRow[];
+  /** For the role timings set by the host. */
+  settings: RoomSettings;
 }) {
   const definition = getRole(role);
   return (
@@ -23,7 +31,12 @@ export function RoleDetails({
       </span>
       <span className="text-ink-100">{definition.objective}</span>
       <span className="text-sm text-ink-400">{definition.description}</span>
-      <SecretLine role={role} secret={secret} players={players} />
+      <SecretLine
+        role={role}
+        secret={secret}
+        players={players}
+        settings={settings}
+      />
     </div>
   );
 }
@@ -32,10 +45,12 @@ function SecretLine({
   role,
   secret,
   players,
+  settings,
 }: {
   role: RoleId;
   secret: SecretInfo | null;
   players: PlayerRow[];
+  settings: RoomSettings;
 }) {
   const nickname = (id: string) =>
     players.find((p) => p.id === id)?.nickname ?? fr.secret.unknownPlayer;
@@ -46,7 +61,13 @@ function SecretLine({
     </span>
   );
 
-  if (role === "droid") return box(fr.secret.droid);
+  if (role === "droid")
+    return box(
+      fr.secret.droid(
+        settings.droidOrderMinMinutes,
+        settings.droidOrderMaxMinutes,
+      ),
+    );
   if (!secret) return null;
   switch (secret.kind) {
     case "romeo":
@@ -64,6 +85,9 @@ function SecretLine({
     case "chatterbox":
       return box(fr.secret.word(secret.word));
     case "twoFace":
-      return box(fr.secret.twoFaceStart(fr.twoFaceModes[secret.startMode]));
+      return box(
+        fr.secret.twoFaceStart(fr.twoFaceModes[secret.startMode]),
+        fr.secret.twoFaceEvery(settings.twoFaceSwitchMinutes),
+      );
   }
 }

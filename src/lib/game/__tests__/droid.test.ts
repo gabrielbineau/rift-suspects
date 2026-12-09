@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DROID_ORDERS } from "../content/orders";
 import {
-  DROID_ORDER_MAX_GAP_SECONDS,
-  DROID_ORDER_MIN_GAP_SECONDS,
   DROID_SCHEDULE_HORIZON_SECONDS,
+  droidTimingFromSettings,
   scheduleDroidOrders,
+  type DroidTiming,
 } from "../droid";
 import type { Rng } from "../random";
+import { DEFAULT_SETTINGS, parseSettings } from "../settings";
 
 const constant =
   (value: number): Rng =>
@@ -21,69 +22,98 @@ function seeded(seed: number): Rng {
   };
 }
 
-describe("Droïde orders schedule (§4: 1 order every 4 to 7 min)", () => {
-  it("uses gaps of 4 to 7 minutes", () => {
-    expect(DROID_ORDER_MIN_GAP_SECONDS).toBe(240);
-    expect(DROID_ORDER_MAX_GAP_SECONDS).toBe(420);
+/** Default timing: a new order every 4 to 7 minutes (REGLES.md §4). */
+const DEFAULT: DroidTiming = droidTimingFromSettings(DEFAULT_SETTINGS);
+
+describe("Droïde orders schedule (§4)", () => {
+  it("reads its gaps from the settings: 4 to 7 minutes by default", () => {
+    expect(DEFAULT).toEqual({ minGapSeconds: 240, maxGapSeconds: 420 });
+    expect(
+      droidTimingFromSettings(
+        parseSettings({ droidOrderMinMinutes: 2, droidOrderMaxMinutes: 3 }),
+      ),
+    ).toEqual({ minGapSeconds: 120, maxGapSeconds: 180 });
   });
 
-  it("sends the first order 4 to 7 minutes after the start, never at 0:00", () => {
+  it("sends the first order at the top départ (0:00)", () => {
     for (const seed of [1, 2, 3, 42, 1000]) {
-      const [first] = scheduleDroidOrders(seeded(seed));
-      expect(first?.atSeconds).toBeGreaterThanOrEqual(240);
-      expect(first?.atSeconds).toBeLessThanOrEqual(420);
+      const [first] = scheduleDroidOrders(seeded(seed), DEFAULT);
+      expect(first?.atSeconds).toBe(0);
     }
   });
 
-  it("keeps every gap between 4 and 7 minutes", () => {
+  it("keeps every gap after the first order between the minimum and the maximum", () => {
     for (const seed of [7, 8, 9]) {
-      const schedule = scheduleDroidOrders(seeded(seed));
-      let previous = 0;
-      for (const order of schedule) {
-        const gap = order.atSeconds - previous;
+      const schedule = scheduleDroidOrders(seeded(seed), DEFAULT);
+      for (let i = 1; i < schedule.length; i++) {
+        const gap = schedule[i]!.atSeconds - schedule[i - 1]!.atSeconds;
         expect(gap).toBeGreaterThanOrEqual(240);
         expect(gap).toBeLessThanOrEqual(420);
-        previous = order.atSeconds;
       }
     }
   });
 
   it("gives the shortest gap when rng returns 0 and the longest near 1", () => {
-    expect(scheduleDroidOrders(constant(0))[0]?.atSeconds).toBe(240);
-    expect(scheduleDroidOrders(constant(0.999_999))[0]?.atSeconds).toBe(420);
+    expect(scheduleDroidOrders(constant(0), DEFAULT)[1]?.atSeconds).toBe(240);
+    expect(
+      scheduleDroidOrders(constant(0.999_999), DEFAULT)[1]?.atSeconds,
+    ).toBe(420);
+  });
+
+  it("uses a fixed gap when the minimum equals the maximum", () => {
+    const schedule = scheduleDroidOrders(seeded(4), {
+      minGapSeconds: 300,
+      maxGapSeconds: 300,
+    });
+    expect(schedule.slice(0, 4).map((o) => o.atSeconds)).toEqual([
+      0, 300, 600, 900,
+    ]);
   });
 
   it("covers the whole horizon (1 hour by default) and stops there", () => {
-    const fast = scheduleDroidOrders(constant(0));
-    expect(fast).toHaveLength(Math.floor(DROID_SCHEDULE_HORIZON_SECONDS / 240));
+    const fast = scheduleDroidOrders(constant(0), DEFAULT);
+    expect(fast).toHaveLength(
+      Math.floor(DROID_SCHEDULE_HORIZON_SECONDS / 240) + 1,
+    );
     expect(fast.at(-1)?.atSeconds).toBeLessThanOrEqual(
       DROID_SCHEDULE_HORIZON_SECONDS,
     );
-    const slow = scheduleDroidOrders(constant(0.999_999));
-    expect(slow).toHaveLength(Math.floor(DROID_SCHEDULE_HORIZON_SECONDS / 420));
+    const slow = scheduleDroidOrders(constant(0.999_999), DEFAULT);
+    expect(slow).toHaveLength(
+      Math.floor(DROID_SCHEDULE_HORIZON_SECONDS / 420) + 1,
+    );
   });
 
   it("accepts a custom horizon", () => {
-    expect(scheduleDroidOrders(constant(0), 239)).toEqual([]);
-    expect(scheduleDroidOrders(constant(0), 480)).toHaveLength(2);
+    expect(scheduleDroidOrders(constant(0), DEFAULT, 239)).toHaveLength(1);
+    expect(scheduleDroidOrders(constant(0), DEFAULT, 480)).toHaveLength(3);
   });
 
-  it("never sends the same order twice in a round", () => {
-    const schedule = scheduleDroidOrders(seeded(5));
+  it("never sends the same order twice, and stops when the bank runs out", () => {
+    const schedule = scheduleDroidOrders(seeded(5), DEFAULT);
     const ids = schedule.map((o) => o.orderId);
     expect(new Set(ids).size).toBe(ids.length);
+
+    // Every minute for an hour needs 61 orders: more than the bank holds.
+    const everyMinute = scheduleDroidOrders(seeded(6), {
+      minGapSeconds: 60,
+      maxGapSeconds: 60,
+    });
+    const everyMinuteIds = everyMinute.map((o) => o.orderId);
+    expect(everyMinute.length).toBe(Math.min(61, DROID_ORDERS.length));
+    expect(new Set(everyMinuteIds).size).toBe(everyMinuteIds.length);
   });
 
   it("sends orders from the content bank with their text", () => {
-    for (const order of scheduleDroidOrders(seeded(11))) {
+    for (const order of scheduleDroidOrders(seeded(11), DEFAULT)) {
       const source = DROID_ORDERS.find((o) => o.id === order.orderId);
       expect(source?.text).toBe(order.text);
     }
   });
 
   it("is deterministic for a given rng", () => {
-    expect(scheduleDroidOrders(seeded(3))).toEqual(
-      scheduleDroidOrders(seeded(3)),
+    expect(scheduleDroidOrders(seeded(3), DEFAULT)).toEqual(
+      scheduleDroidOrders(seeded(3), DEFAULT),
     );
   });
 });

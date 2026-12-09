@@ -1,11 +1,24 @@
-import { pickOrder } from "./content/orders";
+import { DROID_ORDERS, pickOrder } from "./content/orders";
 import { randomInt, type Rng } from "./random";
+import type { RoomSettings } from "./types";
 
-/** The Droïde receives 1 order every 4 to 7 minutes of game time (REGLES.md §4). */
-export const DROID_ORDER_MIN_GAP_SECONDS = 4 * 60;
-export const DROID_ORDER_MAX_GAP_SECONDS = 7 * 60;
 /** Orders are planned for the first hour of game: longer games are rare. */
 export const DROID_SCHEDULE_HORIZON_SECONDS = 60 * 60;
+
+/** Gap between two orders, set by the host (4 to 7 minutes by default). */
+export interface DroidTiming {
+  minGapSeconds: number;
+  maxGapSeconds: number;
+}
+
+export function droidTimingFromSettings(
+  settings: Pick<RoomSettings, "droidOrderMinMinutes" | "droidOrderMaxMinutes">,
+): DroidTiming {
+  return {
+    minGapSeconds: settings.droidOrderMinMinutes * 60,
+    maxGapSeconds: settings.droidOrderMaxMinutes * 60,
+  };
+}
 
 export interface ScheduledOrder {
   orderId: string;
@@ -15,23 +28,26 @@ export interface ScheduledOrder {
 }
 
 /**
- * Plans the orders of one Droïde for a round: a random gap of 4 to 7 minutes
- * before each order (the first one included), no order repeated.
+ * Plans the orders of one Droïde for a round (REGLES.md §4): the first one at
+ * the top départ (0:00), then a random gap between the minimum and the
+ * maximum before each next one. No order is repeated: planning stops early if
+ * the bank runs out.
  */
 export function scheduleDroidOrders(
   rng: Rng,
+  timing: DroidTiming,
   horizonSeconds: number = DROID_SCHEDULE_HORIZON_SECONDS,
 ): ScheduledOrder[] {
-  const span = DROID_ORDER_MAX_GAP_SECONDS - DROID_ORDER_MIN_GAP_SECONDS + 1;
+  const span = timing.maxGapSeconds - timing.minGapSeconds + 1;
   const schedule: ScheduledOrder[] = [];
   let at = 0;
-  for (;;) {
-    at += DROID_ORDER_MIN_GAP_SECONDS + randomInt(rng, span);
-    if (at > horizonSeconds) return schedule;
+  while (at <= horizonSeconds && schedule.length < DROID_ORDERS.length) {
     const order = pickOrder(
       rng,
       schedule.map((o) => o.orderId),
     );
     schedule.push({ orderId: order.id, text: order.text, atSeconds: at });
+    at += timing.minGapSeconds + randomInt(rng, span);
   }
+  return schedule;
 }

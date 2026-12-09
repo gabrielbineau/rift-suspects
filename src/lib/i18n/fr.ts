@@ -50,7 +50,7 @@ export const fr = {
     twoFace: {
       name: "Double-face",
       objective:
-        "Faire gagner ton équipe en mode allié, la faire perdre en mode imposteur. Ton camp change toutes les 7 minutes.",
+        "Faire gagner ton équipe en mode allié, la faire perdre en mode imposteur. Ton camp change à intervalle régulier.",
       description:
         "Seul compte le mode que tu as au moment où la partie se termine. Le site te prévient à chaque bascule.",
     },
@@ -236,8 +236,12 @@ export const fr = {
       `Ta vision : ${nickname} est ${role}`,
     word: (word: string) => `Ton mot secret : « ${word} »`,
     twoFaceStart: (mode: string) => `Tu commences en mode ${mode}.`,
-    droid:
-      "Tes ordres arriveront ici pendant la partie, toutes les 4 à 7 minutes.",
+    droid: (min: number, max: number) =>
+      min === max
+        ? `Ton 1er ordre arrive au top départ, puis un nouveau toutes les ${min} min.`
+        : `Ton 1er ordre arrive au top départ, puis un nouveau toutes les ${min} à ${max} min.`,
+    twoFaceEvery: (minutes: number) =>
+      `Ton camp change toutes les ${minutes} min de jeu.`,
     unknownPlayer: "un coéquipier",
   },
 
@@ -272,8 +276,7 @@ export const fr = {
     twoFaceNext: (clock: string) => `Prochaine bascule dans ${clock}`,
     twoFaceBeforeStart: "Ton mode commence à changer après le top départ.",
     droidTitle: "Tes ordres",
-    droidNone:
-      "Pas encore d'ordre. Le premier arrive entre 4 et 7 minutes de jeu.",
+    droidNone: "Pas encore d'ordre : le premier arrive au top départ.",
     droidSentAt: (clock: string) => `Reçu à ${clock}`,
     screenOn: "L'écran reste allumé pendant la partie.",
   },

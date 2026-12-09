@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { HoldToReveal } from "@/components/ui/HoldToReveal";
+import { parseSettings } from "@/lib/game";
 import { useAction } from "@/lib/hooks/useAction";
 import { useMyRole } from "@/lib/hooks/useMyRole";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
@@ -49,6 +50,7 @@ export function RevealPhase({ room, players, me }: RevealPhaseProps) {
               role={myRole.role}
               secret={myRole.secret}
               players={players}
+              settings={parseSettings(room.settings)}
             />
           </HoldToReveal>
         ) : (

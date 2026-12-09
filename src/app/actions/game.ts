@@ -3,6 +3,7 @@
 import { z } from "zod";
 import {
   assignRoles,
+  droidTimingFromSettings,
   gameDurationSeconds,
   nextPhase,
   scheduleDroidOrders,
@@ -196,6 +197,7 @@ export async function startGameClock(roomCode: string): Promise<ActionResult> {
     const { admin, room } = await requireHost(roomCode);
     requirePhase(room, "PLAYING");
     const round = await currentRound(admin, room);
+    const timing = droidTimingFromSettings(roomSettings(room));
     const startedAt = new Date();
 
     const { data: started, error: startError } = await admin
@@ -217,7 +219,7 @@ export async function startGameClock(roomCode: string): Promise<ActionResult> {
       if (droidsError) throw droidsError;
 
       const orders = droids.flatMap((droid) =>
-        scheduleDroidOrders(secureRng).map((order) => ({
+        scheduleDroidOrders(secureRng, timing).map((order) => ({
           round_id: round.id,
           player_id: droid.player_id,
           text: order.text,
