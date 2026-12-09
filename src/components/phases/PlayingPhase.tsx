@@ -17,6 +17,7 @@ import { useMyRole } from "@/lib/hooks/useMyRole";
 import { useNow } from "@/lib/hooks/useNow";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
 import { useRound } from "@/lib/hooks/useRound";
+import { useSound } from "@/lib/hooks/useSound";
 import { useWakeLock } from "@/lib/hooks/useWakeLock";
 import { fr } from "@/lib/i18n/fr";
 
@@ -37,6 +38,7 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   const { run, pending, error } = useAction();
   const isHost = room.host_id === me.user_id;
   const screenKeptOn = useWakeLock(true);
+  const play = useSound();
 
   const startedAt = round?.game_started_at ?? null;
   const elapsed = startedAt
@@ -58,8 +60,14 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   if (ready && acknowledged === null) setAcknowledged(eventKey);
   const hasAlert = acknowledged !== null && acknowledged !== eventKey;
 
+  // Vibration does not exist on iPhone: the short, neutral sound is the alert
+  // there (each player can turn it off, REGLES.md §4).
   useEffect(() => {
-    if (hasAlert) navigator.vibrate?.(VIBRATION_PATTERN);
+    if (!hasAlert) return;
+    navigator.vibrate?.(VIBRATION_PATTERN);
+    play("secret");
+    // Only on a new event, not when the sound settings change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasAlert, eventKey]);
 
   return (
