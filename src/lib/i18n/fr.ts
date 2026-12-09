@@ -335,6 +335,10 @@ export const fr = {
     label: "Sons",
     turnOn: "Activer les sons",
     turnOff: "Couper les sons",
+    volume: "Volume",
+    secretAlerts: "Son des alertes secrètes",
+    secretAlertsHint:
+      "Nouvel ordre du Droïde, bascule du Double-face. Coupe-le si ton micro risque de le capter.",
   },
 
   timer: {

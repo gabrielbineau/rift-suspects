@@ -2,12 +2,19 @@
  * Short UI sounds, synthesised with the Web Audio API (no audio file, no
  * third-party asset). Browser only.
  *
- * Secret alerts (Double-face switch, Droid order) never play a sound: a
- * microphone in the voice chat could give the role away. They only vibrate.
+ * Secret alerts (Double-face switch, Droid order) play the short, neutral
+ * `secret` cue, which each player can turn off separately (REGLES.md §4).
  */
 
 export type SoundCue =
-  "phase" | "reveal" | "points" | "tick" | "end" | "victory";
+  | "phase"
+  | "reveal"
+  | "points"
+  | "tick"
+  | "end"
+  | "victory"
+  | "secret"
+  | "preview";
 
 interface Note {
   /** Frequency in Hz. */
@@ -42,6 +49,13 @@ const CUES: Record<SoundCue, Note[]> = {
     { freq: 784, at: 0.26, length: 0.15, type: "triangle" },
     { freq: 1047, at: 0.39, length: 0.45, type: "triangle" },
   ],
+  // Two soft, identical blips: noticeable, but says nothing about the role.
+  secret: [
+    { freq: 740, at: 0, length: 0.12, type: "triangle" },
+    { freq: 740, at: 0.18, length: 0.12, type: "triangle" },
+  ],
+  // Played when turning sounds on or setting the volume.
+  preview: [{ freq: 880, at: 0, length: 0.18, type: "triangle" }],
 };
 
 let context: AudioContext | null = null;
@@ -54,25 +68,42 @@ function audioContext(): AudioContext | null {
 
 /**
  * Browsers only allow sound after a user gesture: create and resume the
- * audio context on the first tap or key press.
+ * audio context on a tap or key press. Mobile browsers suspend it again when
+ * the screen locks or the app goes to the background, so every gesture
+ * resumes it if needed, not only the first one.
  */
-export function unlockAudioOnFirstGesture(): () => void {
+export function unlockAudioOnGestures(): () => void {
   const unlock = () => {
-    void audioContext()?.resume();
-    remove();
-  };
-  const remove = () => {
-    window.removeEventListener("pointerdown", unlock);
-    window.removeEventListener("keydown", unlock);
+    const ctx = audioContext();
+    if (ctx && ctx.state !== "running") void ctx.resume();
   };
   window.addEventListener("pointerdown", unlock);
   window.addEventListener("keydown", unlock);
-  return remove;
+  return () => {
+    window.removeEventListener("pointerdown", unlock);
+    window.removeEventListener("keydown", unlock);
+  };
 }
 
-export function playCue(cue: SoundCue): void {
+/**
+ * Plays a cue at `volume` (0 to 1). If the audio context was suspended (e.g.
+ * after the screen locked), it tries to resume it first: browsers allow it
+ * once the page has had a user gesture.
+ */
+export function playCue(cue: SoundCue, volume = 1): void {
   const ctx = audioContext();
-  if (!ctx || ctx.state !== "running") return;
+  if (!ctx || volume <= 0) return;
+  if (ctx.state === "running") schedule(ctx, cue, volume);
+  else
+    void ctx.resume().then(
+      () => {
+        if (ctx.state === "running") schedule(ctx, cue, volume);
+      },
+      () => {},
+    );
+}
+
+function schedule(ctx: AudioContext, cue: SoundCue, volume: number): void {
   const start = ctx.currentTime;
   for (const note of CUES[cue]) {
     const osc = ctx.createOscillator();
@@ -80,7 +111,7 @@ export function playCue(cue: SoundCue): void {
     osc.type = note.type ?? "sine";
     osc.frequency.value = note.freq;
     const t0 = start + note.at;
-    const peak = note.volume ?? 0.12;
+    const peak = Math.max(0.0002, (note.volume ?? 0.12) * volume);
     // Quick attack, smooth decay: no click.
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.01);
