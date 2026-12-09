@@ -1,5 +1,6 @@
 import type { AwardId } from "@/lib/game/awards";
 import type {
+  GameMode,
   GameOutcome,
   Phase,
   RoleId,
@@ -167,6 +168,17 @@ export const fr = {
       "Démasque tes coéquipiers",
     ],
   },
+
+  gameModes: {
+    draft: {
+      label: "Draft",
+      hint: "Faille de l'invocateur : partie normale ou classée.",
+    },
+    aram: {
+      label: "ARAM",
+      hint: "Abîme hurlant : une seule voie, champions aléatoires.",
+    },
+  } satisfies Record<GameMode, { label: string; hint: string }>,
 
   formats: {
     single: {
@@ -460,6 +472,8 @@ export const fr = {
     impostorsHint: "Le 2ᵉ Imposteur ne s'applique qu'aux équipes de 5.",
     rounds: "Nombre de manches",
     votingSeconds: "Durée du débat et du vote (secondes)",
+    gameMode: "Mode de jeu",
+    rolesOfMode: (mode: string) => `Rôles actifs en ${mode}`,
     timings: "Rythme des rôles",
     timingsHint:
       "En minutes de jeu, à partir du top départ. Le 1er ordre du Droïde arrive dès le top départ.",
@@ -486,11 +500,12 @@ export const fr = {
     saved: "Réglages enregistrés.",
     unsaved: "Modifications non enregistrées.",
     summary: (s: {
+      mode: string;
       format: string;
       rounds: number;
       roles: number;
       voting: number;
     }) =>
-      `${s.format} · ${s.rounds} manche${s.rounds > 1 ? "s" : ""} · ${s.roles} rôles actifs · vote ${Math.round(s.voting / 60)} min`,
+      `${s.mode} · ${s.format} · ${s.rounds} manche${s.rounds > 1 ? "s" : ""} · ${s.roles} rôles actifs · vote ${Math.round(s.voting / 60)} min`,
   },
 } as const;

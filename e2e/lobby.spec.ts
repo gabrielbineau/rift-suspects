@@ -168,6 +168,8 @@ test("the host can kick, and leaving hands the host role over", async ({
   await Promise.all([host, second, third].map((t) => t.context.close()));
 });
 
+const main = (page: Page) => page.getByRole("main");
+
 test("host settings are saved and shown live to the other players", async ({
   browser,
 }) => {
@@ -209,6 +211,24 @@ test("host settings are saved and shown live to the other players", async ({
       /Droïde : un ordre toutes les 2 à 7 min · Double-face : bascule toutes les 5 min/,
     ),
   ).toBeVisible();
+
+  // Draft / ARAM: each mode keeps its own active roles.
+  await expect(guest.page.getByText(/^Draft · 1 équipe/)).toBeVisible();
+  await main(host.page).getByText("ARAM", { exact: true }).click();
+  await expect(
+    host.page.getByRole("group", { name: "Rôles actifs en ARAM" }),
+  ).toBeVisible();
+  await main(host.page)
+    .getByRole("checkbox", { name: "Escroc", exact: true })
+    .uncheck();
+  await host.page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(guest.page.getByText(/^ARAM · 1 équipe/)).toBeVisible();
+  await expect(guest.page.getByText(/Escroc/)).toHaveCount(0);
+  await main(host.page).getByText("Draft", { exact: true }).click();
+  await expect(
+    main(host.page).getByRole("checkbox", { name: "Escroc", exact: true }),
+  ).toBeChecked();
+  await main(host.page).getByText("ARAM", { exact: true }).click();
 
   // Switching to 2 teams shows both columns to everybody.
   await host.page

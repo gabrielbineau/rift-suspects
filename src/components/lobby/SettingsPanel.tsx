@@ -11,6 +11,7 @@ import {
   MANDATORY_ROLE,
   ROLE_IDS,
   ROLES,
+  rolesOfMode,
   roomSettingsSchema,
   type RoleId,
   type RoomSettings,
@@ -18,6 +19,7 @@ import {
 import { useAction } from "@/lib/hooks/useAction";
 import { fr } from "@/lib/i18n/fr";
 import { FormatPicker } from "./FormatPicker";
+import { GameModePicker } from "./GameModePicker";
 
 /** The scale as plain nested records, so the form can edit any line generically. */
 const scoreRecordSchema = z.record(
@@ -112,11 +114,15 @@ export function SettingsPanel({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
+  // The roles of the chosen mode: each mode keeps its own list.
+  const modeRoles = draft.activeRoles[draft.gameMode];
   function toggleRole(role: RoleId, on: boolean) {
-    set(
-      "activeRoles",
-      ROLE_IDS.filter((r) => (r === role ? on : draft.activeRoles.includes(r))),
-    );
+    set("activeRoles", {
+      ...draft.activeRoles,
+      [draft.gameMode]: rolesOfMode(draft.gameMode).filter((r) =>
+        r === role ? on : modeRoles.includes(r),
+      ),
+    });
   }
 
   function setPoint(group: string, line: string, value: number) {
@@ -145,12 +151,17 @@ export function SettingsPanel({
         onChange={(format) => set("format", format)}
       />
 
+      <GameModePicker
+        value={draft.gameMode}
+        onChange={(mode) => set("gameMode", mode)}
+      />
+
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm text-ink-300">
-          {fr.settings.roles}
+          {fr.settings.rolesOfMode(fr.gameModes[draft.gameMode].label)}
         </legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {ROLE_IDS.map((role) => (
+          {rolesOfMode(draft.gameMode).map((role) => (
             <label
               key={role}
               className="flex items-start gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm"
@@ -158,7 +169,7 @@ export function SettingsPanel({
               <input
                 type="checkbox"
                 className="mt-0.5 accent-rift-500"
-                checked={draft.activeRoles.includes(role)}
+                checked={modeRoles.includes(role)}
                 disabled={role === MANDATORY_ROLE}
                 onChange={(e) => toggleRole(role, e.target.checked)}
               />
