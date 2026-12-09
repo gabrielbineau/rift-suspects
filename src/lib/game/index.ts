@@ -1,6 +1,7 @@
 /** Public API of the pure game engine. */
 export * from "./assign";
 export * from "./awards";
+export * from "./chatterbox";
 export * from "./content/orders";
 export * from "./content/words";
 export * from "./double-face";

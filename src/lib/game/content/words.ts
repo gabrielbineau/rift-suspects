@@ -79,3 +79,8 @@ export const SECRET_WORDS: readonly string[] = [
 export function pickWord(rng: Rng): string {
   return pickOne(rng, SECRET_WORDS);
 }
+
+/** Words of the bank not in `used`, in bank order. */
+export function unusedWords(used: readonly string[]): string[] {
+  return SECRET_WORDS.filter((w) => !used.includes(w));
+}
