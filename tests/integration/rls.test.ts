@@ -53,6 +53,7 @@ let a: Client, b: Client, c: Client;
 const userIds: string[] = [];
 let roomId: string, roundId: string, playerA: string, playerB: string;
 let pastOrderId: string;
+let pastWordId: string;
 
 async function setRoundPhase(phase: string) {
   must(
@@ -143,6 +144,27 @@ beforeAll(async () => {
       .select("id, text"),
   );
   pastOrderId = orders.find((o) => o.text === "past")!.id;
+  // B's secret words (the table does not care about the role).
+  const words = must(
+    await admin
+      .from("chatterbox_words")
+      .insert([
+        {
+          round_id: roundId,
+          player_id: playerB,
+          word: "past",
+          sent_at: minutesFromNow(-1),
+        },
+        {
+          round_id: roundId,
+          player_id: playerB,
+          word: "future",
+          sent_at: minutesFromNow(5),
+        },
+      ])
+      .select("id, word"),
+  );
+  pastWordId = words.find((w) => w.word === "past")!.id;
   must(
     await admin
       .from("role_guesses")
@@ -217,6 +239,46 @@ describe("droid orders", () => {
   it("A reads only orders already sent", async () => {
     const rows = must(await a.from("droid_orders").select("id"));
     expect(rows.map((r) => r.id)).toEqual([pastOrderId]);
+  });
+});
+
+describe("Bavard words", () => {
+  it("A cannot read B's words", async () => {
+    expect(must(await a.from("chatterbox_words").select("id"))).toEqual([]);
+  });
+
+  it("B reads only words already sent", async () => {
+    const rows = must(await b.from("chatterbox_words").select("id"));
+    expect(rows.map((r) => r.id)).toEqual([pastWordId]);
+  });
+
+  it("B cannot tick a word directly (only through the Server Action)", async () => {
+    await b
+      .from("chatterbox_words")
+      .update({ said: true })
+      .eq("id", pastWordId);
+    const row = must(
+      await admin
+        .from("chatterbox_words")
+        .select("said")
+        .eq("id", pastWordId)
+        .single(),
+    );
+    expect(row.said).toBe(false);
+  });
+
+  it("gives B the time of their next word only", async () => {
+    const next = must(
+      await b.rpc("my_next_chatterbox_word_at", { p_round_id: roundId }),
+    );
+    const minutes = (new Date(next).getTime() - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(4);
+    expect(minutes).toBeLessThanOrEqual(5);
+    const { data, error } = await a.rpc("my_next_chatterbox_word_at", {
+      p_round_id: roundId,
+    });
+    expect(error).toBeNull();
+    expect(data).toBeNull();
   });
 });
 

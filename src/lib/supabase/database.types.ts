@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "droid_orders": {
+            "chatterbox_words": {
+                  Row: {
+                    "id": string,"player_id": string,"round_id": string,"said": boolean,"sent_at": string,"word": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"player_id": string,"round_id": string,"said"?: boolean,"sent_at": string,"word": string
+                  }
+                  Update: {
+                    "id"?: string,"player_id"?: string,"round_id"?: string,"said"?: boolean,"sent_at"?: string,"word"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chatterbox_words_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chatterbox_words_round_id_fkey"
+      columns: ["round_id"]
+isOneToOne: false
+      referencedRelation: "rounds"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"droid_orders": {
                   Row: {
                     "id": string,"player_id": string,"round_id": string,"sent_at": string,"text": string
                   }
@@ -308,6 +334,9 @@ isOneToOne: false
                            },
 "is_room_member":
 { Args: { "p_room_id": string }; Returns: boolean
+                           },
+"my_next_chatterbox_word_at":
+{ Args: { "p_round_id": string }; Returns: string
                            },
 "my_next_droid_order_at":
 { Args: { "p_round_id": string }; Returns: string

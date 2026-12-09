@@ -201,7 +201,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 
 - [x] Moteur : `chatterbox.ts` avec `scheduleChatterboxWords(rng, intervalSeconds, horizon)` (mot n° 1 à la révélation, puis un par intervalle après le top départ, jamais deux fois le même) et `chatterboxBonus(said, received, discovered, scale)`. Tests pour chaque seuil et chaque frontière (25 %, 50 %, 75 %), le cas « repéré » et le cas 0 mot reçu
 - [x] Barème : `chatterbox` devient `{ win, loss, wordsUnder25, wordsUnder50, wordsOver50, wordsOver75 }` (−2 / −1 / +1 / +2), sans `ruleRespected`. Nouvelles clés de ligne de score pour le détail. Le Bavard sort des `votedRuleChecks`
-- [ ] Migration : table `chatterbox_words` (round_id, player_id, word, sent_at, said) calquée sur `droid_orders` : RLS lecture par le propriétaire seulement et `sent_at <= now()`, droits `service_role`. Fonction `my_next_chatterbox_word_at()` sur le modèle de `my_next_droid_order_at()`. Régénérer les types
+- [x] Migration : table `chatterbox_words` (round_id, player_id, word, sent_at, said) calquée sur `droid_orders` : RLS lecture par le propriétaire seulement et `sent_at <= now()`, droits `service_role`. Fonction `my_next_chatterbox_word_at()` sur le modèle de `my_next_droid_order_at()`. Régénérer les types
 - [ ] `PLAYING` : la carte du Bavard affiche ses mots reçus, avec la même alerte (vibration + son secret) qu'un ordre du Droïde. Hook `useChatterboxWords` sur le modèle de `useDroidOrders`
 - [ ] `STATS` : le Bavard coche, dans un bloc discret de son écran, les mots qu'il a vraiment placés (Server Action dédiée qui vérifie qu'il est bien le Bavard de la manche). Non coché = non dit
 - [ ] `SCORING` : ligne « X / Y mots placés » dans le détail des points
