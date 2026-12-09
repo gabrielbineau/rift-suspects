@@ -64,7 +64,7 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 | Rôle | Objectif | Ce qu'il sait / reçoit |
 |---|---|---|
 | **Oracle** | Gagner la partie. | Connaît le **rôle exact d'un coéquipier**, tiré au hasard parmi ceux qui ne sont pas l'Imposteur. |
-| **Bavard** | Gagner la partie, en plaçant un **mot secret** dans le vocal sans se faire remarquer. | Connaît son mot secret, tiré de la banque de mots. |
+| **Bavard** | Gagner la partie, en plaçant ses **mots secrets** dans le vocal sans se faire remarquer. | Reçoit un 1er mot avec son rôle, puis un **nouveau mot** à intervalle régulier pendant la partie (voir §4). En fin de partie, il coche les mots qu'il a placés. |
 
 ### Distribution
 - La distribution se fait **par équipe**, de façon aléatoire et **côté serveur**. Aucun client ne doit pouvoir lire le rôle d'un autre joueur avant la révélation.
@@ -107,13 +107,14 @@ LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING → (REVEAL suivan
 | Intervalle entre deux mots du Bavard | **5 min** |
 
 - **Ordres du Droïde** : ils sont planifiés côté serveur au top départ. Le **premier arrive dès le top départ** (0:00), puis un nouvel ordre à chaque écart tiré au hasard entre le minimum et le maximum, sur la première heure de jeu. Un même ordre n'est jamais envoyé deux fois dans une manche : si la banque d'ordres est épuisée (écart très court), il n'y a plus de nouvel ordre. Un ordre n'est visible par le Droïde qu'à partir de son heure d'envoi, et les ordres pas encore envoyés sont annulés quand l'hôte appuie sur « Partie terminée ».
-- **Alertes secrètes** : à chaque bascule du Double-face et à chaque nouvel ordre du Droïde, le téléphone vibre (si l'appareil le permet, ce qui n'est pas le cas de l'iPhone), joue un **son court et neutre** et affiche un message **neutre** (« Nouvelle info secrète »). Le contenu ne s'affiche qu'en maintenant la carte appuyée, pour qu'un voisin ne devine pas le rôle. Le son suit le volume réglé et ne joue que si les sons du site sont activés. Chaque joueur peut couper le son des alertes secrètes à part (bouton son de l'en-tête), par exemple si son micro risque de le capter dans le vocal.
+- **Mots du Bavard** : son 1er mot est tiré avec son rôle et visible dès la révélation. Les suivants sont planifiés côté serveur au top départ : un nouveau mot à chaque intervalle (5 min de jeu par défaut), sur la première heure de jeu. Un même mot n'est jamais tiré deux fois dans une manche : si la banque est épuisée, il n'y a plus de nouveau mot. Comme pour le Droïde, un mot n'est visible qu'à partir de son heure d'envoi, et les mots pas encore envoyés sont annulés quand l'hôte appuie sur « Partie terminée ». Le Bavard garde la liste de tous ses mots sur sa carte.
+- **Alertes secrètes** : à chaque bascule du Double-face, à chaque nouvel ordre du Droïde et à chaque nouveau mot du Bavard, le téléphone vibre (si l'appareil le permet, ce qui n'est pas le cas de l'iPhone), joue un **son court et neutre** et affiche un message **neutre** (« Nouvelle info secrète »). Le contenu ne s'affiche qu'en maintenant la carte appuyée, pour qu'un voisin ne devine pas le rôle. Le son suit le volume réglé et ne joue que si les sons du site sont activés. Chaque joueur peut couper le son des alertes secrètes à part (bouton son de l'en-tête), par exemple si son micro risque de le capter dans le vocal.
 
 ---
 
 ## 5. Infos de fin de partie (phase `STATS`)
 
-Ces infos servent à calculer les points du Super-héros, du Serpentin et du Double-face.
+Ces infos servent à calculer les points du Super-héros, du Serpentin, du Double-face et du Bavard.
 
 ### Par équipe
 - **Résultat** : Victoire ou Défaite. En format 2 équipes, une option « même partie » remplit automatiquement le résultat inverse pour l'autre équipe.
@@ -184,11 +185,13 @@ Barème repris d'Among Legends. Toutes les valeurs sont configurables dans les r
 | **Droïde** | **+2** | **−2** | +1 consigne respectée (considérée comme toujours acquise) |
 | **Escroc** | **+2** | **−3** | +1 par coéquipier qui l'a désigné Imposteur |
 | **Oracle** *(maison)* | **+2** | **−2** | — |
-| **Bavard** *(maison)* | **+2** | **−2** | +1 mot secret placé (déclaratif, considéré comme acquis) |
+| **Bavard** *(maison)* | **+2** | **−2** | Selon la part de mots placés, **s'il n'a été repéré par personne** (voir ci-dessous) : **−2** moins de 25 % · **−1** de 25 % à moins de 50 % · **+1** de 50 % à 75 % · **+2** plus de 75 % |
 
-> Option du salon, désactivée par défaut : pour le Roméo, le Droïde et le Bavard, la consigne n'est plus considérée comme acquise d'office. L'équipe vote « a-t-il respecté sa consigne ? » (oui/non) à la majorité. Seuls ses coéquipiers votent, pas le joueur concerné. La consigne est acquise si les « oui » sont **au moins aussi nombreux** que les « non » (égalité = acquise). Si personne ne vote, elle est acquise.
+> **Mots du Bavard** : pendant la saisie des stats, le Bavard coche, sur son écran, les mots qu'il a vraiment placés dans le vocal (déclaratif). Un mot non coché compte comme non dit. La part de mots placés est *mots cochés / mots reçus pendant la partie*, son 1er mot compris. S'il a été **repéré**, c'est-à-dire si au moins un coéquipier lui a attribué le rôle Bavard, il n'a ni bonus ni malus de mots (un vote absent ne compte pas comme repéré) ; ses points de victoire ou de défaite et les règles universelles s'appliquent toujours. Exemple : 3 mots placés sur 4 reçus (75 %), personne ne l'a repéré → **+1**.
+
+> Option du salon, désactivée par défaut : pour le Roméo et le Droïde, la consigne n'est plus considérée comme acquise d'office. L'équipe vote « a-t-il respecté sa consigne ? » (oui/non) à la majorité. Seuls ses coéquipiers votent, pas le joueur concerné. La consigne est acquise si les « oui » sont **au moins aussi nombreux** que les « non » (égalité = acquise). Si personne ne vote, elle est acquise.
 >
-> Pour ne révéler aucun rôle pendant le vote, la question « a-t-il respecté sa consigne ? » n'apparaît que lorsqu'on attribue à un coéquipier le rôle Roméo, Droïde ou Bavard, et la réponse est alors obligatoire. Seules comptent les réponses des coéquipiers qui ont deviné le **vrai** rôle du joueur : une réponse sur un coéquipier désigné Droïde alors qu'il est Roméo est ignorée.
+> Pour ne révéler aucun rôle pendant le vote, la question « a-t-il respecté sa consigne ? » n'apparaît que lorsqu'on attribue à un coéquipier le rôle Roméo ou Droïde, et la réponse est alors obligatoire. Seules comptent les réponses des coéquipiers qui ont deviné le **vrai** rôle du joueur : une réponse sur un coéquipier désigné Droïde alors qu'il est Roméo est ignorée.
 
 <!-- dev -->
 > La logique de calcul vit dans un **module pur** (`src/lib/game/scoring.ts`). Elle doit être couverte à 100 % par les tests unitaires, avec au moins un test par ligne des tableaux ci-dessus.
@@ -242,7 +245,7 @@ Points d'Anna :
   - « Achète une Pink Ward et pose-la dans les 2 prochaines minutes. »
   - « Dis "gg" dans le chat de toutes les équipes à ton prochain kill. »
   - « Va voir une autre lane pendant 30 secondes. »
-- **Mots secrets du Bavard** : au moins 60 mots du quotidien, sans lien avec LoL, pour que ce soit drôle à placer (« aubergine », « parapluie »…).
+- **Mots secrets du Bavard** : au moins 60 mots du quotidien, sans lien avec LoL, pour que ce soit drôle à placer (« aubergine », « parapluie »…). Ils servent aussi aux nouveaux mots envoyés pendant la partie : avec un intervalle de 5 min, une heure de jeu en demande 13.
 
 <!-- dev -->
 Fichiers : `src/lib/game/content/orders.ts` et `src/lib/game/content/words.ts`.
