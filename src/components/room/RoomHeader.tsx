@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { leaveRoom } from "@/app/actions/lobby";
 import { Button } from "@/components/ui/Button";
+import { RulesButton } from "@/components/rules/RulesOverlay";
 import { LogoMark } from "@/components/ui/Logo";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
@@ -66,7 +67,8 @@ export function RoomHeader({
             </span>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <RulesButton />
           <SoundToggle />
           <Button variant="secondary" size="sm" onClick={copyLink}>
             {copied ? fr.room.linkCopied : fr.room.copyLink}

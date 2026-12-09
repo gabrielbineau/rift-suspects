@@ -1,4 +1,5 @@
 import { HomeForms } from "@/components/home/HomeForms";
+import { RulesButton } from "@/components/rules/RulesOverlay";
 import { LogoMark } from "@/components/ui/Logo";
 import { fr } from "@/lib/i18n/fr";
 
@@ -14,6 +15,7 @@ export default function Home() {
           {fr.common.appName}
         </h1>
         <p className="text-ink-300">{fr.common.tagline}</p>
+        <RulesButton />
       </header>
 
       <ol className="grid grid-cols-3 gap-2 text-center text-xs text-ink-300">

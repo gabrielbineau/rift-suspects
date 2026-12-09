@@ -327,6 +327,8 @@ export const fr = {
       "Rôles, déroulé d'une manche, vote et barème des points de Rift Suspects.",
     contents: "Sommaire",
     link: "Règles du jeu",
+    short: "Règles",
+    close: "Fermer",
   },
 
   sound: {
