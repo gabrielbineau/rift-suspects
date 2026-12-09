@@ -70,7 +70,7 @@ Mise en place, une seule fois :
 
 1. Sur GitHub, **Settings (du compte) → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token** :
    - *Repository access* : **Only select repositories** → `rift-suspect_dp` seulement ;
-   - *Permissions* : **Contents → Read and write** ;
+   - *Permissions* : **Contents → Read and write** et **Workflows → Read and write** (la copie contient `.github/workflows/ci.yml` : sans ce droit, GitHub refuse le push) ;
    - une date d'expiration (la noter : il faudra le renouveler).
 2. Dans le dépôt `rift-suspects` : **Settings → Secrets and variables → Actions → New repository secret**, nom `DEPLOY_REPO_TOKEN`, valeur = le token.
 3. Vérifier la branche de production du projet Vercel (**Settings → Environments → Production**, ou **Settings → Git**). Par défaut la CI pousse sur `main` ; si Vercel suit une autre branche, créer une **variable** (onglet *Variables*, pas *Secrets*) `DEPLOY_BRANCH` avec son nom. `DEPLOY_REPO` permet de même de changer le dépôt cible.
@@ -78,7 +78,7 @@ Mise en place, une seule fois :
 
 > L'historique de `rift-suspect_dp` est **écrasé** à chaque copie (`git push --force`) : ne rien y commiter à la main, ça serait perdu.
 
-Si le job `deploy` échoue avec `Missing secret` ou `403`, le token est absent, expiré ou n'a pas les droits d'écriture sur `rift-suspect_dp`.
+Si le job `deploy` échoue avec `Missing secret` ou `403`, le token est absent, expiré ou n'a pas les droits d'écriture sur `rift-suspect_dp`. Avec `refusing to allow a Personal Access Token to create or update workflow`, il lui manque le droit **Workflows**.
 
 ## 4. Vérification après déploiement
 
