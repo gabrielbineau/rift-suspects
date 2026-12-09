@@ -59,6 +59,39 @@ const submitStatsSchema = statsInputSchema.extend({
   playerId: z.uuid().optional(),
 });
 
+const wordSaidSchema = z.object({
+  wordId: z.uuid(),
+  said: z.boolean(),
+});
+
+/**
+ * STATS: the Bavard ticks (or unticks) a word he placed during the game
+ * (REGLES.md §7). Only his own words already received, and only in STATS.
+ */
+export async function setWordSaid(
+  roomCode: string,
+  input: unknown,
+): Promise<ActionResult> {
+  return runAction(async () => {
+    const parsed = wordSaidSchema.safeParse(input);
+    if (!parsed.success) throw new ActionError("INVALID_INPUT");
+    const { admin, room, player } = await requireMember(roomCode);
+    requirePhase(room, "STATS");
+    const round = await currentRound(admin, room);
+
+    const { data, error } = await admin
+      .from("chatterbox_words")
+      .update({ said: parsed.data.said })
+      .eq("id", parsed.data.wordId)
+      .eq("round_id", round.id)
+      .eq("player_id", player.id)
+      .lte("sent_at", new Date().toISOString())
+      .select("id");
+    if (error) throw error;
+    if (!data || data.length === 0) throw new ActionError("INVALID_INPUT");
+  });
+}
+
 /** STATS: a player enters their own stats, or the host corrects anyone's. */
 export async function submitStats(
   roomCode: string,
@@ -309,29 +342,30 @@ async function finishVoting(
   const settings = roomSettings(room);
   const next = nextPhase(roundState(room, settings), "END_VOTING");
 
-  const [players, roles, guesses, checks, teams, stats] = await Promise.all([
-    admin.from("players").select("id, team").eq("room_id", room.id),
-    admin
-      .from("round_roles")
-      .select("player_id, role, secret")
-      .eq("round_id", roundId),
-    admin
-      .from("role_guesses")
-      .select("voter_id, target_id, guessed_role")
-      .eq("round_id", roundId),
-    admin
-      .from("rule_checks")
-      .select("voter_id, target_id, respected")
-      .eq("round_id", roundId),
-    admin
-      .from("round_teams")
-      .select("team, result, duration_seconds")
-      .eq("round_id", roundId),
-    admin
-      .from("player_stats")
-      .select("player_id, kills, deaths, assists, damage")
-      .eq("round_id", roundId),
-  ]);
+  const [players, roles, guesses, checks, teams, stats] =
+    await Promise.all([
+      admin.from("players").select("id, team").eq("room_id", room.id),
+      admin
+        .from("round_roles")
+        .select("player_id, role, secret")
+        .eq("round_id", roundId),
+      admin
+        .from("role_guesses")
+        .select("voter_id, target_id, guessed_role")
+        .eq("round_id", roundId),
+      admin
+        .from("rule_checks")
+        .select("voter_id, target_id, respected")
+        .eq("round_id", roundId),
+      admin
+        .from("round_teams")
+        .select("team, result, duration_seconds")
+        .eq("round_id", roundId),
+      admin
+        .from("player_stats")
+        .select("player_id, kills, deaths, assists, damage")
+        .eq("round_id", roundId),
+      ]);
   for (const r of [players, roles, guesses, checks, teams, stats])
     if (r.error) throw r.error;
 

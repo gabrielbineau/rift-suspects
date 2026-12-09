@@ -5,6 +5,7 @@ import { submitStats, validateStats } from "@/app/actions/round-end";
 import { StatsForm } from "@/components/stats/StatsForm";
 import { StatsTable } from "@/components/stats/StatsTable";
 import { TeamResultForm } from "@/components/stats/TeamResultForm";
+import { WordChecklist } from "@/components/stats/WordChecklist";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
@@ -15,6 +16,7 @@ import {
   type RoomFormat,
 } from "@/lib/game";
 import { useAction } from "@/lib/hooks/useAction";
+import { useMyRole } from "@/lib/hooks/useMyRole";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
 import { useRound } from "@/lib/hooks/useRound";
 import {
@@ -37,6 +39,7 @@ const outcomeOf = (row: TeamResultRow): GameOutcome | null =>
 export function StatsPhase({ room, players, me }: StatsPhaseProps) {
   const roundData = useRound(room.id, room.current_round);
   const results = useRoundResults(roundData?.round.id ?? null);
+  const myRole = useMyRole(roundData?.round.id ?? null, me.id);
   const isHost = room.host_id === me.user_id;
   const format = roomFormat(room);
 
@@ -73,6 +76,14 @@ export function StatsPhase({ room, players, me }: StatsPhaseProps) {
           </p>
         )}
       </Card>
+
+      {myRole?.role === "chatterbox" && roundData && (
+        <WordChecklist
+          roomCode={room.code}
+          roundId={roundData.round.id}
+          gameStartedAt={roundData.round.game_started_at}
+        />
+      )}
 
       {isHost && (
         <HostResults room={room} format={format} teams={results.teams} />

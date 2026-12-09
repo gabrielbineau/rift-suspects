@@ -323,6 +323,11 @@ export const fr = {
     leadersLegend: "En jaune : le premier de l'équipe (égalités comprises).",
     leader: "(premier de l'équipe)",
     teamStats: "Stats de ton équipe",
+    secretInfo: "Tes infos secrètes",
+    wordsHint:
+      "Coche les mots que tu as vraiment placés dans le vocal. Un mot non coché compte comme non dit.",
+    wordsCount: (said: number, total: number) =>
+      `${said} / ${total} mot${total > 1 ? "s" : ""} placé${said > 1 ? "s" : ""}`,
     correct: "Corriger",
     entered: (done: number, total: number) =>
       `${done}/${total} joueurs ont saisi leurs stats`,
@@ -473,7 +478,7 @@ export const fr = {
       `Droïde : un ordre toutes les ${t.droidMin === t.droidMax ? t.droidMin : `${t.droidMin} à ${t.droidMax}`} min · Double-face : bascule toutes les ${t.twoFace} min · Bavard : un mot toutes les ${t.chatterbox} min`,
     votedRuleChecks: "Consignes votées",
     votedRuleChecksHint:
-      "L'équipe vote si Roméo, le Droïde et le Bavard ont respecté leur consigne.",
+      "L'équipe vote si Roméo et le Droïde ont respecté leur consigne (le Bavard coche lui-même ses mots).",
     advanced: "Réglages avancés : barème des points",
     universal: "Tous les rôles",
     resetScoring: "Barème par défaut",
