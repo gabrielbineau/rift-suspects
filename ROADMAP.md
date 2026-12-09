@@ -156,7 +156,74 @@ Tout dans `src/lib/game/`, **sans aucune dépendance** à React, Next ou Supabas
 - [x] Tests Playwright : un salon à 1 équipe (3 contextes de navigateur) et un salon à 2 équipes (6 contextes) jouent chacun une manche complète : `e2e/complete-round.spec.ts` (le rôle révélé au score est celui vu sur la carte), aides partagées dans `e2e/helpers.ts`
 - [x] CI GitHub Actions : lint + typecheck + tests unitaires + e2e : `.github/workflows/ci.yml`, deux jobs (vérifications ; Supabase local dans Docker puis tests RLS et e2e sur le build de production, un test à la fois). Passe sur GitHub
 - [x] Déploiement : projet Supabase de production avec migrations appliquées, et projet Vercel avec les variables d'environnement : guide `docs/DEPLOIEMENT.md`. Migration `0004` : droits explicites pour `service_role` (les projets hébergés n'en donnent plus par défaut). Tests RLS passés sur la prod
-- [ ] Partie test réelle avec des amis 🎮 et collecte des retours
+- [x] Partie test réelle avec des amis 🎮 et collecte des retours
+
+---
+
+# v1.1 — Retours de la première partie test
+
+Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md) au fil des phases) :
+- **Alertes secrètes** (Droïde, Double-face, Bavard) : un son court et neutre est joué si le son du site est activé, avec une option séparée pour le couper.
+- **Super-héros** : seul le texte de §3 change (« ou » → cumulable). Le barème reste +1 par classement où il est premier.
+- **Droïde** : 1ʳᵉ mission au top départ (0:00), puis une nouvelle à la fréquence réglée.
+- **Bavard** : 1er mot visible dès la révélation, puis un nouveau mot toutes les N min après le top départ (5 par défaut). Seuls les mots reçus avant « Partie terminée » comptent. Avec p = mots cochés / mots reçus : p < 25 % → −2 · 25 % ≤ p < 50 % → −1 · 50 % ≤ p ≤ 75 % → +1 · p > 75 % → +2 (réglable). « Repéré » = au moins un coéquipier lui a attribué le rôle Bavard : il n'a alors ni bonus ni malus de mots. Victoire/défaite et règles universelles inchangées. Un mot non coché compte comme non dit. Le Bavard sort du vote « consigne respectée ? » et la ligne « +1 mot placé » disparaît.
+- **Plus de débat** : le chrono du vote passe à 4 min par défaut, 30 min au maximum.
+- **Fréquences réglables par l'hôte** : Droïde = intervalle min–max (4–7 min par défaut), Double-face = intervalle fixe (7 min), Bavard = intervalle fixe (5 min). Bornes : 1 à 20 min.
+- **Draft / ARAM** : les 9 rôles existent dans les deux modes, avec une liste de rôles actifs propre à chaque mode. Seules les missions du Droïde diffèrent. La structure permet d'ajouter plus tard des rôles propres à un mode.
+
+---
+
+## Phase 9 — Corrections et confort (1–2 jours)
+
+- [ ] **Règles en overlay** : bouton « Règles » dans l'en-tête (accueil et salon) qui ouvre une fenêtre par-dessus l'écran courant, avec un bouton « Fermer » (et Échap). En fermant, on retrouve exactement le même écran, sans rechargement ni perte de saisie. Le contenu reste généré depuis `docs/REGLES.md` côté serveur. La page `/regles` est conservée pour les liens directs
+- [ ] **Volume** : le bouton son devient un petit panneau : couper/activer + curseur de volume (mémorisé sur l'appareil, gain global dans `synth.ts`). En activant le son ou en lâchant le curseur, un court son d'essai est joué
+- [ ] **Son des alertes secrètes** : enquêter d'abord (l'alerte se déclenche-t-elle ? relecture à l'heure du prochain ordre, onglet en arrière-plan, pas de vibration web sur iPhone), puis nouveau son neutre `secret` joué à chaque nouvel ordre du Droïde et à chaque bascule du Double-face, si le son est activé. Option « Son des alertes secrètes » (activée par défaut) dans le panneau son. Mettre à jour REGLES.md §4 et le commentaire de `synth.ts`
+- [ ] **Suppression de la phase `DEBATE`** : `STATS → VOTING` directement (`VALIDATE_STATS`). Retirer `DebatePhase`, `debateSeconds` (réglages, résumé, panneau), les textes et les étapes e2e. Migration SQL : les contraintes de `rooms.phase` / `rounds.phase` n'acceptent plus `DEBATE` (un salon éventuellement en `DEBATE` passe en `VOTING`). Chrono du vote : 4 min par défaut. Mettre à jour REGLES.md §1 et §4
+- [ ] **Stats pendant le vote** : en `VOTING`, tableau des stats de l'équipe (K / D / A, dégâts, « premiers » mis en évidence via `teamLeaders()`) et résultat de la partie. Les stats sont déjà lisibles par les membres (RLS de `player_stats`)
+- [ ] **Super-héros** : corriger la description du rôle (REGLES.md §3 et `roles.ts`) : récompensé pour chaque classement où il termine premier (kills, dégâts, assists), cumulables
+
+**Terminé quand** : une manche se joue sans débat, les règles s'ouvrent et se ferment depuis n'importe quelle phase, et un Droïde entend son alerte.
+
+---
+
+## Phase 10 — Fréquences réglables (1 jour)
+
+- [ ] `settings.ts` / `types.ts` : nouveaux réglages `droidOrderMinMinutes`, `droidOrderMaxMinutes` (min ≤ max), `twoFaceSwitchMinutes`, `chatterboxWordMinutes`, validés par Zod avec leurs valeurs par défaut. Tests
+- [ ] `double-face.ts` : `modeAt`, `finalMode` et `secondsUntilNextSwitch` prennent l'intervalle en paramètre (plus de constante figée). `scoring.ts` et l'affichage en jeu lisent l'intervalle des réglages. Tests (ex. intervalle de 5 min, partie de 30:12)
+- [ ] `droid.ts` : `scheduleDroidOrders(rng, { minGap, maxGap, horizon })` avec la **1ʳᵉ mission à 0 s** (au top départ), puis un écart aléatoire entre min et max. Tests
+- [ ] Panneau de l'hôte : section « Rythme des rôles » (3 réglages) et résumé visible des joueurs
+- [ ] À « Partie terminée », supprimer les ordres (et mots) planifiés mais pas encore envoyés, pour qu'ils n'apparaissent pas plus tard
+- [ ] REGLES.md §3 et §4 : les fréquences deviennent des réglages, avec leurs valeurs par défaut
+
+---
+
+## Phase 11 — Bavard multi-mots (1–2 jours)
+
+- [ ] Moteur : `chatterbox.ts` avec `scheduleChatterboxWords(rng, intervalSeconds, horizon)` (mot n° 1 à la révélation, puis un par intervalle après le top départ, jamais deux fois le même) et `chatterboxBonus(said, received, discovered, scale)`. Tests pour chaque seuil et chaque frontière (25 %, 50 %, 75 %), le cas « repéré » et le cas 0 mot reçu
+- [ ] Barème : `chatterbox` devient `{ win, loss, wordsUnder25, wordsUnder50, wordsOver50, wordsOver75 }` (−2 / −1 / +1 / +2), sans `ruleRespected`. Nouvelles clés de ligne de score pour le détail. Le Bavard sort des `votedRuleChecks`
+- [ ] Migration : table `chatterbox_words` (round_id, player_id, word, sent_at, said) calquée sur `droid_orders` : RLS lecture par le propriétaire seulement et `sent_at <= now()`, droits `service_role`. Fonction `my_next_chatterbox_word_at()` sur le modèle de `my_next_droid_order_at()`. Régénérer les types
+- [ ] `PLAYING` : la carte du Bavard affiche ses mots reçus, avec la même alerte (vibration + son secret) qu'un ordre du Droïde. Hook `useChatterboxWords` sur le modèle de `useDroidOrders`
+- [ ] `STATS` : le Bavard coche, dans un bloc discret de son écran, les mots qu'il a vraiment placés (Server Action dédiée qui vérifie qu'il est bien le Bavard de la manche). Non coché = non dit
+- [ ] `SCORING` : ligne « X / Y mots placés » dans le détail des points
+- [ ] REGLES.md §3, §7 (tableau du Bavard et nouvelle règle) et §9
+
+---
+
+## Phase 12 — Modes Draft et ARAM (2 jours)
+
+- [ ] `types.ts` : `GameMode = "draft" | "aram"`. Réglage `gameMode` (draft par défaut) choisi par l'hôte dans le lobby
+- [ ] `roles.ts` : chaque rôle déclare les modes où il existe (`modes: GameMode[]`, aujourd'hui les deux). Rôles actifs stockés **par mode** (`activeRoles: { draft: RoleId[]; aram: RoleId[] }`) avec leurs valeurs par défaut. Distribution, vote et validation du lobby lisent la liste du mode choisi. Les anciens réglages (tableau simple) sont convertis par le schéma Zod
+- [ ] `content/orders.ts` : chaque mission déclare ses modes (`modes: GameMode[]`). Revoir les 45 missions actuelles (balises, lanes, retour à la base… ne vont pas en ARAM) et écrire **au moins 30 missions ARAM** originales. `pickOrder` filtre par mode. Tests : assez de missions par mode pour une heure de jeu sans doublon aux réglages par défaut, et la planification s'arrête proprement quand il n'y a plus de missions inédites (intervalle très court)
+- [ ] Lobby : sélecteur Draft / ARAM visible de tous, et liste des rôles actifs du mode choisi
+- [ ] REGLES.md : nouvelle partie sur les modes (§2), §3 et §9
+
+---
+
+## Phase 13 — Tests de bout en bout et mise en production (½–1 jour)
+
+- [ ] Mettre à jour `e2e/helpers.ts`, `complete-round.spec.ts` et `full-game.spec.ts` (plus de débat). Nouveaux tests : overlay des règles ouvert puis fermé en pleine phase, manche en ARAM, Bavard qui coche ses mots avec le score attendu
+- [ ] Appliquer les nouvelles migrations sur la prod (`db push`, droits `service_role` sur la nouvelle table), relancer les tests RLS sur la prod, déployer
+- [ ] Deuxième partie test avec des amis 🎮 (dont une partie en ARAM)
 
 ---
 
