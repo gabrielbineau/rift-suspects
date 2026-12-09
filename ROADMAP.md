@@ -222,7 +222,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 ## Phase 13 — Tests de bout en bout et mise en production (½–1 jour)
 
 - [x] Mettre à jour `e2e/helpers.ts`, `complete-round.spec.ts` et `full-game.spec.ts` (plus de débat). Nouveaux tests : overlay des règles ouvert puis fermé en pleine phase, manche en ARAM, Bavard qui coche ses mots avec le score attendu
-- [ ] Appliquer les nouvelles migrations sur la prod (`db push`, droits `service_role` sur la nouvelle table), relancer les tests RLS sur la prod, déployer
+- [x] Appliquer les nouvelles migrations sur la prod (`db push`, droits `service_role` sur la nouvelle table), relancer les tests RLS sur la prod, déployer
 - [ ] Deuxième partie test avec des amis 🎮 (dont une partie en ARAM)
 
 ---
