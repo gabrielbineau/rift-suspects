@@ -192,7 +192,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 - [x] `double-face.ts` : `modeAt`, `finalMode` et `secondsUntilNextSwitch` prennent l'intervalle en paramètre (plus de constante figée). `scoring.ts` et l'affichage en jeu lisent l'intervalle des réglages. Tests (ex. intervalle de 5 min, partie de 30:12)
 - [x] `droid.ts` : `scheduleDroidOrders(rng, { minGap, maxGap, horizon })` avec la **1ʳᵉ mission à 0 s** (au top départ), puis un écart aléatoire entre min et max. Tests
 - [x] Panneau de l'hôte : section « Rythme des rôles » (3 réglages) et résumé visible des joueurs
-- [ ] À « Partie terminée », supprimer les ordres (et mots) planifiés mais pas encore envoyés, pour qu'ils n'apparaissent pas plus tard
+- [x] À « Partie terminée », supprimer les ordres (et mots) planifiés mais pas encore envoyés, pour qu'ils n'apparaissent pas plus tard
 - [ ] REGLES.md §3 et §4 : les fréquences deviennent des réglages, avec leurs valeurs par défaut
 
 ---

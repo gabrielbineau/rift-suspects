@@ -123,8 +123,28 @@ export async function advancePhase(
     if (!parsedEvent.success) throw new ActionError("INVALID_INPUT");
     const { admin, room } = await requireHost(roomCode);
     await transition(admin, room, parsedEvent.data);
-    if (parsedEvent.data === "END_GAME") await prefillDurations(admin, room);
+    if (parsedEvent.data === "END_GAME") {
+      await dropUnsentSecrets(admin, room);
+      await prefillDurations(admin, room);
+    }
   });
+}
+
+/**
+ * The game is over: secret events planned for later (Droïde orders) must
+ * never show up, so the ones not sent yet are deleted.
+ */
+async function dropUnsentSecrets(
+  admin: AdminClient,
+  room: RoomAccess["room"],
+): Promise<void> {
+  const round = await currentRound(admin, room);
+  const { error } = await admin
+    .from("droid_orders")
+    .delete()
+    .eq("round_id", round.id)
+    .gt("sent_at", new Date().toISOString());
+  if (error) throw error;
 }
 
 /**
