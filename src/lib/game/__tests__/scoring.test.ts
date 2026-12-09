@@ -315,6 +315,22 @@ describe("Double-face (§7)", () => {
     expect(has(loss, "goodTiming")).toBe(false);
   });
 
+  it("uses the host's switch interval for the final mode", () => {
+    // 22:00 → 4 switches every 5 min (ally stays ally), but 3 every 7 min.
+    const fiveMinutes = parseSettings({ twoFaceSwitchMinutes: 5 });
+    const win = scoreOf(twoFace("ally"), {
+      outcome: "win",
+      durationSeconds: 22 * 60,
+      settings: fiveMinutes,
+    });
+    expect(pts(win, "goodTiming")).toBe(2);
+    const withDefault = scoreOf(twoFace("ally"), {
+      outcome: "win",
+      durationSeconds: 22 * 60,
+    });
+    expect(has(withDefault, "goodTiming")).toBe(false);
+  });
+
   it("needs its starting mode", () => {
     expect(() => scoreOf(teamWith("twoFace"))).toThrow(TypeError);
   });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { finalMode } from "./double-face";
+import { finalMode, twoFaceSwitchSeconds } from "./double-face";
 import { MissingTeamResultError } from "./errors";
 import { leadersByTeam, type StatKey, type TeamLeaders } from "./stats";
 import {
@@ -140,7 +140,11 @@ function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
         throw new TypeError(
           `Double-face ${self.playerId} has no starting mode`,
         );
-      const mode = finalMode(self.secret.startMode, result.durationSeconds);
+      const mode = finalMode(
+        self.secret.startMode,
+        result.durationSeconds,
+        twoFaceSwitchSeconds(settings),
+      );
       const goodTiming = (mode === "ally") === won;
       return [line("goodTiming", goodTiming ? 1 : 0, s.twoFace.goodTiming)];
     }

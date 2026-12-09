@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { HoldToReveal } from "@/components/ui/HoldToReveal";
-import { switchCount } from "@/lib/game";
+import { parseSettings, switchCount, twoFaceSwitchSeconds } from "@/lib/game";
 import { formatClock } from "@/lib/format";
 import { useAction } from "@/lib/hooks/useAction";
 import { useDroidOrders } from "@/lib/hooks/useDroidOrders";
@@ -45,6 +45,8 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
     ? (now - new Date(startedAt).getTime()) / 1000
     : null;
 
+  const settings = parseSettings(room.settings);
+  const switchSeconds = twoFaceSwitchSeconds(settings);
   const isDroid = myRole?.role === "droid";
   const twoFaceStart =
     myRole?.secret?.kind === "twoFace" ? myRole.secret.startMode : null;
@@ -53,7 +55,9 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   // A Double-face switch or a new Droid order is a new secret event. The
   // alert stays generic (no role shown) until the player holds the card.
   const switches =
-    twoFaceStart !== null && elapsed !== null ? switchCount(elapsed) : 0;
+    twoFaceStart !== null && elapsed !== null
+      ? switchCount(elapsed, switchSeconds)
+      : 0;
   const eventKey = `${switches}:${droid.orders.length}`;
   const ready = myRole !== null && (!isDroid || droid.loaded);
   const [acknowledged, setAcknowledged] = useState<string | null>(null);
@@ -119,9 +123,14 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
             role={myRole.role}
             secret={myRole.secret}
             players={players}
+            settings={settings}
           />
           {twoFaceStart !== null && (
-            <TwoFaceStatus startMode={twoFaceStart} elapsedSeconds={elapsed} />
+            <TwoFaceStatus
+              startMode={twoFaceStart}
+              elapsedSeconds={elapsed}
+              switchSeconds={switchSeconds}
+            />
           )}
           {isDroid && (
             <DroidOrderList orders={droid.orders} gameStartedAt={startedAt} />
