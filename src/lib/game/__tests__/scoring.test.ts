@@ -4,6 +4,7 @@ import { parseScoreBreakdown, scoreRound } from "../scoring";
 import { DEFAULT_SETTINGS, parseSettings } from "../settings";
 import type {
   GameOutcome,
+  ChatterboxWords,
   PlayerStats,
   RoleAssignment,
   RoleGuess,
@@ -73,6 +74,7 @@ function scoreOf(
     stats?: PlayerStats[];
     settings?: RoomSettings;
     ruleChecks?: RuleCheck[];
+    chatterboxWords?: ChatterboxWords[];
   } = {},
 ): RoundScore {
   const scores = scoreRound(
@@ -88,6 +90,7 @@ function scoreOf(
     opts.stats ?? meLeadsNothing,
     opts.settings ?? DEFAULT_SETTINGS,
     opts.ruleChecks,
+    opts.chatterboxWords,
   );
   return scores.find((s) => s.playerId === "me") as RoundScore;
 }
@@ -339,7 +342,6 @@ describe("Double-face (§7)", () => {
 describe.each([
   ["romeo", 2, -2],
   ["droid", 2, -2],
-  ["chatterbox", 2, -2],
 ] as const)("%s (§7)", (role, win, loss) => {
   it(`+${win} on a win`, () => {
     expect(pts(scoreOf(teamWith(role), { outcome: "win" }), "win")).toBe(win);
@@ -392,6 +394,92 @@ describe.each([
     });
     // Nobody who guessed right answered: the rule is granted.
     expect(pts(score, "ruleRespected")).toBe(1);
+  });
+});
+
+describe("Bavard (§7)", () => {
+  const bavard = () =>
+    teamWith("chatterbox", { kind: "chatterbox", word: "aubergine" });
+  const words = (said: number, received: number): ChatterboxWords[] => [
+    { playerId: "me", said, received },
+  ];
+
+  it("+2 on a win, −2 on a loss", () => {
+    expect(pts(scoreOf(bavard(), { outcome: "win" }), "win")).toBe(2);
+    expect(pts(scoreOf(bavard(), { outcome: "loss" }), "loss")).toBe(-2);
+  });
+
+  it.each([
+    [0, 4, "wordsUnder25", -2],
+    [1, 4, "wordsUnder50", -1],
+    [2, 4, "wordsOver50", 1],
+    [3, 4, "wordsOver50", 1],
+    [4, 5, "wordsOver75", 2],
+  ] as const)(
+    "not spotted, %i/%i words placed → %s (%i)",
+    (said, received, key, points) => {
+      const score = scoreOf(bavard(), {
+        chatterboxWords: words(said, received),
+      });
+      expect(pts(score, key)).toBe(points);
+      expect(score.breakdown.find((l) => l.key === key)?.words).toEqual({
+        said,
+        received,
+      });
+    },
+  );
+
+  it("spotted by at least one teammate: no bonus nor malus for the words", () => {
+    const score = scoreOf(bavard(), {
+      guesses: [g("t1", "me", "chatterbox")],
+      chatterboxWords: words(0, 4),
+    });
+    for (const key of [
+      "wordsUnder25",
+      "wordsUnder50",
+      "wordsOver50",
+      "wordsOver75",
+    ] as const)
+      expect(has(score, key)).toBe(false);
+    // Win/loss and the universal rules still apply.
+    expect(pts(score, "win")).toBe(2);
+    expect(pts(score, "discovered")).toBe(-1);
+  });
+
+  it("a teammate who guessed another role does not count as spotting", () => {
+    const score = scoreOf(bavard(), {
+      guesses: [g("t1", "me", "droid")],
+      chatterboxWords: words(4, 4),
+    });
+    expect(pts(score, "wordsOver75")).toBe(2);
+  });
+
+  it("no word line when no word was received", () => {
+    const score = scoreOf(bavard(), { chatterboxWords: words(0, 0) });
+    expect(score.breakdown.some((l) => l.key.startsWith("words"))).toBe(false);
+    expect(
+      scoreOf(bavard()).breakdown.some((l) => l.key.startsWith("words")),
+    ).toBe(false);
+  });
+
+  it("has no voted rule any more", () => {
+    const settings = { ...DEFAULT_SETTINGS, votedRuleChecks: true };
+    const score = scoreOf(bavard(), {
+      settings,
+      chatterboxWords: words(2, 4),
+    });
+    expect(has(score, "ruleRespected")).toBe(false);
+  });
+
+  it("uses the host's scale for the words", () => {
+    const settings = parseSettings({
+      scoring: { chatterbox: { wordsOver75: 5 } },
+    });
+    const score = scoreOf(bavard(), {
+      settings,
+      chatterboxWords: words(5, 5),
+    });
+    expect(pts(score, "wordsOver75")).toBe(5);
   });
 });
 

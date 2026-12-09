@@ -55,11 +55,7 @@ describe("roles (§3)", () => {
     }
   });
 
-  it("puts the rules of Roméo, Droïde and Bavard to a vote when the option is on", () => {
-    expect([...RULE_CHECKED_ROLES].sort()).toEqual([
-      "chatterbox",
-      "droid",
-      "romeo",
-    ]);
+  it("puts the rules of Roméo and Droïde to a vote when the option is on (the Bavard ticks his words instead)", () => {
+    expect([...RULE_CHECKED_ROLES].sort()).toEqual(["droid", "romeo"]);
   });
 });

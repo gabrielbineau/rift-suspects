@@ -23,7 +23,14 @@ export const DEFAULT_SCORING: ScoringScale = {
   droid: { win: 2, loss: -2, ruleRespected: 1 },
   swindler: { win: 2, loss: -3, designatedImpostor: 1 },
   oracle: { win: 2, loss: -2 },
-  chatterbox: { win: 2, loss: -2, ruleRespected: 1 },
+  chatterbox: {
+    win: 2,
+    loss: -2,
+    wordsUnder25: -2,
+    wordsUnder50: -1,
+    wordsOver50: 1,
+    wordsOver75: 2,
+  },
 };
 
 export const DEFAULT_SETTINGS: RoomSettings = {
@@ -113,7 +120,10 @@ export const scoringScaleSchema = z
       .object({
         win: pts(d.chatterbox.win),
         loss: pts(d.chatterbox.loss),
-        ruleRespected: pts(d.chatterbox.ruleRespected),
+        wordsUnder25: pts(d.chatterbox.wordsUnder25),
+        wordsUnder50: pts(d.chatterbox.wordsUnder50),
+        wordsOver50: pts(d.chatterbox.wordsOver50),
+        wordsOver75: pts(d.chatterbox.wordsOver75),
       })
       .prefault({}),
   })

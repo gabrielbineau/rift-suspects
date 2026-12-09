@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { wordsBracket } from "./chatterbox";
 import { finalMode, twoFaceSwitchSeconds } from "./double-face";
 import { MissingTeamResultError } from "./errors";
 import { leadersByTeam, type StatKey, type TeamLeaders } from "./stats";
 import {
   SCORE_LINE_KEYS,
+  type ChatterboxWords,
   type PlayerStats,
   type RoleAssignment,
   type RoleGuess,
@@ -32,6 +34,7 @@ export function scoreRound(
   stats: readonly PlayerStats[],
   settings: RoomSettings,
   ruleChecks: readonly RuleCheck[] = [],
+  chatterboxWords: readonly ChatterboxWords[] = [],
 ): RoundScore[] {
   const tallies = tallyVotes(roles, guesses);
   const leaders = leadersByTeam(roles, stats);
@@ -49,6 +52,7 @@ export function scoreRound(
         tally,
         result,
         leaders: leaders[self.team],
+        words: chatterboxWords.find((w) => w.playerId === self.playerId),
         ruleRespected:
           !settings.votedRuleChecks ||
           isRuleRespected(self.playerId, roles, checks),
@@ -99,10 +103,11 @@ interface RoleContext {
   leaders: TeamLeaders;
   ruleRespected: boolean;
   settings: RoomSettings;
+  words: ChatterboxWords | undefined;
 }
 
 function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
-  const { self, tally, result, leaders, ruleRespected, settings } = ctx;
+  const { self, tally, result, leaders, ruleRespected, settings, words } = ctx;
   const won = result.outcome === "win";
   const outcome = (scale: { win: number; loss: number }) =>
     won ? line("win", 1, scale.win) : line("loss", 1, scale.loss);
@@ -152,8 +157,24 @@ function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
       return [outcome(s.romeo), rule(s.romeo.ruleRespected)];
     case "droid":
       return [outcome(s.droid), rule(s.droid.ruleRespected)];
-    case "chatterbox":
-      return [outcome(s.chatterbox), rule(s.chatterbox.ruleRespected)];
+    case "chatterbox": {
+      // Spotted by at least one teammate: no bonus nor malus for the words.
+      const spotted = tally.discoveredBy.length > 0;
+      const bracket =
+        words && !spotted ? wordsBracket(words.said, words.received) : null;
+      const wordsLine = bracket
+        ? line(bracket, 1, s.chatterbox[bracket])
+        : null;
+      return [
+        outcome(s.chatterbox),
+        wordsLine && words
+          ? {
+              ...wordsLine,
+              words: { said: words.said, received: words.received },
+            }
+          : null,
+      ];
+    }
     case "swindler":
       return [
         outcome(s.swindler),
@@ -173,6 +194,7 @@ const scoreLineSchema = z.object({
   count: z.number(),
   pointsEach: z.number(),
   points: z.number(),
+  words: z.object({ said: z.number(), received: z.number() }).optional(),
 }) satisfies z.ZodType<ScoreLine>;
 
 /** Reads a stored score breakdown (jsonb). Empty when malformed. */

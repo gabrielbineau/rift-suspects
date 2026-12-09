@@ -58,7 +58,10 @@ describe("settings", () => {
     expect(DEFAULT_SCORING.chatterbox).toEqual({
       win: 2,
       loss: -2,
-      ruleRespected: 1,
+      wordsUnder25: -2,
+      wordsUnder50: -1,
+      wordsOver50: 1,
+      wordsOver75: 2,
     });
   });
 

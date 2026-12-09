@@ -55,12 +55,11 @@ export const DEFAULT_ACTIVE_ROLES: readonly RoleId[] = ROLE_IDS.filter(
 /** The Impostor is always in play: it cannot be turned off. */
 export const MANDATORY_ROLE: RoleId = "impostor";
 
-/** Roles whose rule ("consigne") can be put to a team vote. */
-export const RULE_CHECKED_ROLES: readonly RoleId[] = [
-  "romeo",
-  "droid",
-  "chatterbox",
-];
+/**
+ * Roles whose rule ("consigne") can be put to a team vote. The Bavard is not
+ * one of them: he ticks the words he placed himself (REGLES.md §7).
+ */
+export const RULE_CHECKED_ROLES: readonly RoleId[] = ["romeo", "droid"];
 
 export function getRole(id: RoleId): RoleDefinition {
   return ROLES[id];

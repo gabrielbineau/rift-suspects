@@ -82,7 +82,15 @@ export interface ScoringScale {
   droid: { win: number; loss: number; ruleRespected: number };
   swindler: { win: number; loss: number; designatedImpostor: number };
   oracle: { win: number; loss: number };
-  chatterbox: { win: number; loss: number; ruleRespected: number };
+  /** Words placed, out of the words received (only when nobody spotted him). */
+  chatterbox: {
+    win: number;
+    loss: number;
+    wordsUnder25: number;
+    wordsUnder50: number;
+    wordsOver50: number;
+    wordsOver75: number;
+  };
 }
 
 export interface RoomSettings {
@@ -156,6 +164,10 @@ export const SCORE_LINE_KEYS = [
   "topDeaths",
   "goodTiming",
   "ruleRespected",
+  "wordsUnder25",
+  "wordsUnder50",
+  "wordsOver50",
+  "wordsOver75",
 ] as const;
 export type ScoreLineKey = (typeof SCORE_LINE_KEYS)[number];
 
@@ -165,6 +177,15 @@ export interface ScoreLine {
   count: number;
   pointsEach: number;
   points: number;
+  /** Bavard's lines: words placed out of the words received. */
+  words?: { said: number; received: number };
+}
+
+/** The Bavard's words of a round: received, and ticked as placed (REGLES.md §7). */
+export interface ChatterboxWords {
+  playerId: string;
+  received: number;
+  said: number;
 }
 
 export interface RoundScore {

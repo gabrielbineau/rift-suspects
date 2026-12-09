@@ -293,11 +293,12 @@ describe("isRuleRespected (option « consignes votées », §7)", () => {
 });
 
 describe("validateRuleChecks (option « consignes votées », §7)", () => {
-  // Anna guessed Bilal as Roméo, Chloé as Bavard and Dylan as Imposteur.
+  // Anna guessed Bilal as Roméo, Chloé as Droïde and Dylan as Bavard (the
+  // Bavard ticks his own words: no question about him).
   const guesses = [
     guess("anna", "bilal", "romeo"),
-    guess("anna", "chloe", "chatterbox"),
-    guess("anna", "dylan", "impostor"),
+    guess("anna", "chloe", "droid"),
+    guess("anna", "dylan", "chatterbox"),
   ];
   const yes = (targetId: string, respected = true) => ({
     targetId,
@@ -306,7 +307,7 @@ describe("validateRuleChecks (option « consignes votées », §7)", () => {
   const run = (checks: { targetId: string; respected: boolean }[], enabled = true) =>
     validateRuleChecks({ voterId: "anna", guesses, checks, enabled });
 
-  it("asks exactly one yes/no for each teammate guessed as Roméo, Droïde or Bavard", () => {
+  it("asks exactly one yes/no for each teammate guessed as Roméo or Droïde", () => {
     expect(run([yes("bilal"), yes("chloe", false)])).toEqual([
       { voterId: "anna", targetId: "bilal", respected: true },
       { voterId: "anna", targetId: "chloe", respected: false },
@@ -317,7 +318,7 @@ describe("validateRuleChecks (option « consignes votées », §7)", () => {
     expect(issueOf(() => run([yes("bilal")]))).toBe("missingRuleCheck");
   });
 
-  it("refuses an answer about a teammate guessed with another role", () => {
+  it("refuses an answer about a teammate guessed with another role, the Bavard included", () => {
     expect(issueOf(() => run([yes("bilal"), yes("chloe"), yes("dylan")]))).toBe(
       "unexpectedRuleCheck",
     );

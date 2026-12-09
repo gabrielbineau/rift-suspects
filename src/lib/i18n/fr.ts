@@ -97,6 +97,10 @@ export const fr = {
     topDeaths: "Plus de morts de l'équipe",
     goodTiming: "Bon timing",
     ruleRespected: "Consigne respectée",
+    wordsUnder25: "Mots placés : moins de 25 %",
+    wordsUnder50: "Mots placés : de 25 à 50 %",
+    wordsOver50: "Mots placés : de 50 à 75 %",
+    wordsOver75: "Mots placés : plus de 75 %",
   } satisfies Record<ScoreLineKey, string>,
 
   /** Messages for the error codes returned by Server Actions. */
