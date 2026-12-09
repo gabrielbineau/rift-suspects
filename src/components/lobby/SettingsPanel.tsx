@@ -212,19 +212,11 @@ export function SettingsPanel({
           onChange={(v) => set("rounds", v)}
         />
         <NumberField
-          id="debate"
-          label={fr.settings.debateSeconds}
-          value={draft.debateSeconds}
-          min={30}
-          max={1800}
-          onChange={(v) => set("debateSeconds", v)}
-        />
-        <NumberField
           id="voting"
           label={fr.settings.votingSeconds}
           value={draft.votingSeconds}
           min={30}
-          max={900}
+          max={1800}
           onChange={(v) => set("votingSeconds", v)}
         />
         <label className="flex items-start gap-2 text-sm">

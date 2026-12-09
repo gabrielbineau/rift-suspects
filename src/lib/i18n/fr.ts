@@ -24,7 +24,7 @@ export const fr = {
       name: "Imposteur",
       objective: "Faire perdre ton équipe sans te faire démasquer.",
       description:
-        "Sabote en douceur : un mauvais engage, un objectif oublié… mais garde l'air innocent au moment du débat.",
+        "Sabote en douceur : un mauvais engage, un objectif oublié… mais garde l'air innocent au moment du vote.",
     },
     superhero: {
       name: "Super-héros",
@@ -191,7 +191,6 @@ export const fr = {
       REVEAL: "Révélation des rôles",
       PLAYING: "Partie en cours",
       STATS: "Saisie des stats",
-      DEBATE: "Débat",
       VOTING: "Vote",
       SCORING: "Résultats",
       FINISHED: "Partie terminée",
@@ -310,10 +309,13 @@ export const fr = {
     recap: "Récapitulatif",
     player: "Joueur",
     notEntered: "non saisi",
+    leadersLegend: "En jaune : le premier de l'équipe (égalités comprises).",
+    leader: "(premier de l'équipe)",
+    teamStats: "Stats de ton équipe",
     correct: "Corriger",
     entered: (done: number, total: number) =>
       `${done}/${total} joueurs ont saisi leurs stats`,
-    validate: "Valider et passer au débat",
+    validate: "Valider et passer au vote",
     validateMissing: (count: number) =>
       `${count} joueur${count > 1 ? "s n'ont" : " n'a"} pas saisi ses stats : elles compteront comme 0. Valider quand même ?`,
     waitingHost: "L'hôte vérifie les saisies et valide.",
@@ -346,16 +348,9 @@ export const fr = {
     over: "Temps écoulé",
   },
 
-  debate: {
-    title: "Débat",
-    hint: "Discutez en vocal : qui était qui ? Le vote commence à la fin du chrono.",
-    skip: "Passer au vote",
-    skipConfirm: "Arrêter le débat et passer au vote ?",
-  },
-
   voting: {
     title: "Vote",
-    hint: "Devine le rôle de chacun de tes coéquipiers. Un même rôle peut être donné plusieurs fois.",
+    hint: "Débattez en vocal, puis devine le rôle de chacun de tes coéquipiers. Un même rôle peut être donné plusieurs fois.",
     pick: "Choisis un rôle",
     roleFor: (nickname: string) => `Rôle de ${nickname}`,
     ruleQuestion: "A-t-il respecté sa consigne ?",
@@ -448,8 +443,7 @@ export const fr = {
     impostors: "Imposteurs par équipe",
     impostorsHint: "Le 2ᵉ Imposteur ne s'applique qu'aux équipes de 5.",
     rounds: "Nombre de manches",
-    debateSeconds: "Durée du débat (secondes)",
-    votingSeconds: "Durée du vote (secondes)",
+    votingSeconds: "Durée du débat et du vote (secondes)",
     votedRuleChecks: "Consignes votées",
     votedRuleChecksHint:
       "L'équipe vote si Roméo, le Droïde et le Bavard ont respecté leur consigne.",
@@ -463,8 +457,8 @@ export const fr = {
       format: string;
       rounds: number;
       roles: number;
-      debate: number;
+      voting: number;
     }) =>
-      `${s.format} · ${s.rounds} manche${s.rounds > 1 ? "s" : ""} · ${s.roles} rôles actifs · débat ${Math.round(s.debate / 60)} min`,
+      `${s.format} · ${s.rounds} manche${s.rounds > 1 ? "s" : ""} · ${s.roles} rôles actifs · vote ${Math.round(s.voting / 60)} min`,
   },
 } as const;

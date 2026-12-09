@@ -1,7 +1,7 @@
 /**
  * Complete round end-to-end tests (roadmap phase 8): a 1-team room (3
  * browser contexts) and a 2-team room (6 contexts) each play one full round,
- * LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING.
+ * LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING.
  * The role revealed at SCORING must be the one each player saw on their card.
  * Needs the local Supabase stack.
  */

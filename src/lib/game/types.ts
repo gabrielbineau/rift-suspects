@@ -27,7 +27,6 @@ export const PHASES = [
   "REVEAL",
   "PLAYING",
   "STATS",
-  "DEBATE",
   "VOTING",
   "SCORING",
   "FINISHED",
@@ -92,7 +91,7 @@ export interface RoomSettings {
   /** 2 only applies to teams of 5 players; smaller teams always get 1. */
   impostorsPerTeam: 1 | 2;
   rounds: number;
-  debateSeconds: number;
+  /** The debate happens during the vote: there is no separate debate phase. */
   votingSeconds: number;
   /** When true, the team votes on whether Roméo, Droïde and Bavard respected their rule. */
   votedRuleChecks: boolean;

@@ -59,12 +59,7 @@ export function phaseEndsAt(
   phase: Phase,
   settings: RoomSettings,
 ): string | null {
-  const seconds =
-    phase === "DEBATE"
-      ? settings.debateSeconds
-      : phase === "VOTING"
-        ? settings.votingSeconds
-        : null;
+  const seconds = phase === "VOTING" ? settings.votingSeconds : null;
   return seconds === null
     ? null
     : new Date(Date.now() + seconds * 1000).toISOString();

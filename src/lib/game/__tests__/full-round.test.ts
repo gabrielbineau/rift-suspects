@@ -63,7 +63,7 @@ describe("full round, 2 teams", () => {
       assists: (i * 3) % 7,
       damage: 10000 + i * 1500,
     }));
-    state = nextPhase(nextPhase(state, "VALIDATE_STATS"), "END_DEBATE");
+    state = nextPhase(state, "VALIDATE_STATS");
     expect(state.phase).toBe("VOTING");
 
     // VOTING: everyone guesses "Impostor" for every teammate, except p1 who does not vote.

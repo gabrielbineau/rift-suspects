@@ -1,5 +1,5 @@
 /**
- * Full game end-to-end tests (roadmap phase 5): STATS → DEBATE → VOTING →
+ * Full game end-to-end tests (roadmap phase 5): STATS → VOTING →
  * SCORING and the next round, with synchronised clients. Needs the local
  * Supabase stack.
  */
@@ -18,7 +18,7 @@ test("a 1-team round goes from STATS to SCORING, then to the next round", async 
   // A guest cannot enter the team result nor validate.
   await expect(pages[1]!.getByTestId("team-result-A")).toHaveCount(0);
   await expect(
-    pages[1]!.getByRole("button", { name: "Valider et passer au débat" }),
+    pages[1]!.getByRole("button", { name: "Valider et passer au vote" }),
   ).toHaveCount(0);
 
   await finishRound(host, pages, "single");
@@ -107,14 +107,13 @@ test("a 3-round session in the 2-team format is played end to end", async ({
   await Promise.all(pages.map((p) => p.context().close()));
 });
 
-test("the DEBATE and VOTING timers end by themselves; a missing ballot is neutral", async ({
+test("the VOTING timer ends by itself; a missing ballot is neutral", async ({
   browser,
 }) => {
   test.setTimeout(240_000);
   const { host, pages } = await setUpRoom(browser, 3, "1 équipe");
   const main = host.getByRole("main");
-  await main.getByLabel("Durée du débat (secondes)").fill("30");
-  await main.getByLabel("Durée du vote (secondes)").fill("30");
+  await main.getByLabel("Durée du débat et du vote (secondes)").fill("30");
   await host.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(host.getByText("Réglages enregistrés.")).toBeVisible();
   await host.getByRole("button", { name: "Lancer la manche" }).click();
@@ -128,17 +127,10 @@ test("the DEBATE and VOTING timers end by themselves; a missing ballot is neutra
   await host.getByRole("button", { name: "Enregistrer le résultat" }).click();
   await expect(host.getByTestId("team-result-line-A")).toContainText("Défaite");
   await host
-    .getByRole("button", { name: "Valider et passer au débat" })
+    .getByRole("button", { name: "Valider et passer au vote" })
     .click();
-
-  // Nobody skips the debate: its server-side timer ends it.
   await everyone(pages, (page) =>
-    expect(page.getByRole("heading", { name: "Débat" })).toBeVisible(),
-  );
-  await everyone(pages, (page) =>
-    expect(page.getByRole("heading", { name: "Vote" })).toBeVisible({
-      timeout: 45_000,
-    }),
+    expect(page.getByRole("heading", { name: "Vote" })).toBeVisible(),
   );
 
   // Two players vote, the third never does.

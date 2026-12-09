@@ -1,5 +1,5 @@
 /**
- * Shared timers (DEBATE, VOTING) end at `phase_ends_at`, stored by the server
+ * Shared timers (VOTING) end at `phase_ends_at`, stored by the server
  * (REGLES.md §4). Times are epoch milliseconds.
  */
 

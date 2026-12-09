@@ -28,13 +28,12 @@ describe("state machine (§4)", () => {
     });
   });
 
-  it("runs LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING", () => {
+  it("runs LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING (no debate phase)", () => {
     const events: GameEvent[] = [
       "START_GAME",
       "END_REVEAL",
       "END_GAME",
       "VALIDATE_STATS",
-      "END_DEBATE",
       "END_VOTING",
     ];
     let state = initialRoundState(3);
@@ -48,7 +47,6 @@ describe("state machine (§4)", () => {
       "REVEAL",
       "PLAYING",
       "STATS",
-      "DEBATE",
       "VOTING",
       "SCORING",
     ]);
@@ -93,7 +91,6 @@ describe("state machine (§4)", () => {
       REVEAL: ["END_REVEAL"],
       PLAYING: ["END_GAME"],
       STATS: ["VALIDATE_STATS"],
-      DEBATE: ["END_DEBATE"],
       VOTING: ["END_VOTING"],
       SCORING: ["NEXT_ROUND", "FINISH"],
       FINISHED: ["REPLAY"],

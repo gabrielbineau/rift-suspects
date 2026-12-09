@@ -19,7 +19,6 @@ describe("types", () => {
       "REVEAL",
       "PLAYING",
       "STATS",
-      "DEBATE",
       "VOTING",
       "SCORING",
       "FINISHED",

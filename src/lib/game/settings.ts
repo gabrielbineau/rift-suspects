@@ -31,8 +31,7 @@ export const DEFAULT_SETTINGS: RoomSettings = {
   activeRoles: [...DEFAULT_ACTIVE_ROLES],
   impostorsPerTeam: 1,
   rounds: 3,
-  debateSeconds: 300,
-  votingSeconds: 180,
+  votingSeconds: 240,
   votedRuleChecks: false,
   scoring: DEFAULT_SCORING,
 };
@@ -127,17 +126,13 @@ export const roomSettingsSchema = z.object({
     .union([z.literal(1), z.literal(2)])
     .default(DEFAULT_SETTINGS.impostorsPerTeam),
   rounds: z.number().int().min(1).max(20).default(DEFAULT_SETTINGS.rounds),
-  debateSeconds: z
-    .number()
-    .int()
-    .min(30)
-    .max(1800)
-    .default(DEFAULT_SETTINGS.debateSeconds),
+  // Settings saved before v1.1 may still carry `debateSeconds`: unknown keys
+  // are dropped by the schema.
   votingSeconds: z
     .number()
     .int()
     .min(30)
-    .max(900)
+    .max(1800)
     .default(DEFAULT_SETTINGS.votingSeconds),
   votedRuleChecks: z.boolean().default(DEFAULT_SETTINGS.votedRuleChecks),
   scoring: scoringScaleSchema,

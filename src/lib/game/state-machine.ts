@@ -10,8 +10,6 @@ export const GAME_EVENTS = [
   "END_GAME",
   /** Host validates results and stats. */
   "VALIDATE_STATS",
-  /** Debate timer is over, or the host skips it. */
-  "END_DEBATE",
   /** Everyone has voted, or the voting timer is over. */
   "END_VOTING",
   /** Host clicks "Manche suivante". */
@@ -28,8 +26,7 @@ const TRANSITIONS: Partial<Record<Phase, Partial<Record<GameEvent, Phase>>>> = {
   LOBBY: { START_GAME: "REVEAL" },
   REVEAL: { END_REVEAL: "PLAYING" },
   PLAYING: { END_GAME: "STATS" },
-  STATS: { VALIDATE_STATS: "DEBATE" },
-  DEBATE: { END_DEBATE: "VOTING" },
+  STATS: { VALIDATE_STATS: "VOTING" },
   VOTING: { END_VOTING: "SCORING" },
   SCORING: { NEXT_ROUND: "REVEAL", FINISH: "FINISHED" },
   FINISHED: { REPLAY: "LOBBY" },

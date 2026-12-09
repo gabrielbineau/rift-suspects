@@ -9,7 +9,7 @@ import { useNow } from "./useNow";
 const RETRY_MS = 3000;
 
 /**
- * Seconds left in a shared timed phase (DEBATE, VOTING). The end time comes
+ * Seconds left in a shared timed phase (VOTING). The end time comes
  * from `phase_ends_at`, stored by the server: the client only displays it.
  * When it reaches 0, this client tells the server, which checks the time
  * itself and moves the room on (several clients doing it is harmless).

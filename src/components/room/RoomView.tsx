@@ -3,7 +3,6 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { DebatePhase } from "@/components/phases/DebatePhase";
 import { FinishedPhase } from "@/components/phases/FinishedPhase";
 import { LobbyPhase } from "@/components/phases/LobbyPhase";
 import { PlayingPhase } from "@/components/phases/PlayingPhase";
@@ -137,8 +136,6 @@ function CurrentPhase({
       return <PlayingPhase room={room} players={players} me={me} />;
     case "STATS":
       return <StatsPhase room={room} players={players} me={me} />;
-    case "DEBATE":
-      return <DebatePhase room={room} players={players} me={me} />;
     case "VOTING":
       return <VotingPhase room={room} players={players} me={me} />;
     case "SCORING":

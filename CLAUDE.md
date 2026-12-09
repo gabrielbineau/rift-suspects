@@ -38,7 +38,7 @@ src/
     regles/page.tsx       # page « Règles » : affiche docs/REGLES.md (sans les passages <!-- dev -->)
     actions/              # Server Actions (seul endroit qui écrit l'état du jeu)
   components/
-    phases/               # LobbyPhase, RevealPhase, PlayingPhase, StatsPhase, DebatePhase, VotingPhase, ScoringPhase, FinishedPhase
+    phases/               # LobbyPhase, RevealPhase, PlayingPhase, StatsPhase, VotingPhase, ScoringPhase, FinishedPhase
     ui/                   # composants génériques (Button, Card, Timer…)
   lib/
     game/                 # ⭐ MOTEUR PUR : types, rôles, équipes, distribution, double-face, stats, machine à états, votes, score, contenus

@@ -109,7 +109,6 @@ export async function startRound(roomCode: string): Promise<ActionResult> {
 const advanceEventSchema = z.enum([
   "END_REVEAL",
   "END_GAME",
-  "END_DEBATE",
   "FINISH",
 ] as const satisfies readonly GameEvent[]);
 

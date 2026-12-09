@@ -10,7 +10,7 @@ export type FormatLabel = "1 équipe" | "2 équipes";
 export async function openPage(browser: Browser): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
-  // Every confirmation (validate with missing stats, skip debate, lock vote…) is accepted.
+  // Every confirmation (validate with missing stats, lock vote…) is accepted.
   page.on("dialog", (dialog) => void dialog.accept());
   return page;
 }
@@ -118,7 +118,7 @@ export async function enterMyStats(page: Page, kills: number) {
   await expect(page.getByText("Stats enregistrées ✔")).toBeVisible();
 }
 
-/** STATS → DEBATE → VOTING → SCORING. The last player enters no stats. */
+/** STATS → VOTING → SCORING. The last player enters no stats. */
 export async function finishRound(
   host: Page,
   pages: Page[],
@@ -148,21 +148,22 @@ export async function finishRound(
   }
 
   await host
-    .getByRole("button", { name: "Valider et passer au débat" })
+    .getByRole("button", { name: "Valider et passer au vote" })
     .click();
+  // No debate phase: the debate happens during the vote.
   await everyone(pages, async (page) => {
-    await expect(page.getByRole("heading", { name: "Débat" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vote" })).toBeVisible();
     await expect(page.getByTestId("phase-timer")).toHaveText(/^\d+:\d\d$/);
   });
-  // Missing stats were counted as 0.
-  await expect(host.getByTestId("stats-table")).not.toContainText("non saisi");
-
-  await host.getByRole("button", { name: "Passer au vote" }).click();
-  await everyone(pages, (page) =>
-    expect(page.getByRole("heading", { name: "Vote" })).toBeVisible(),
-  );
 
   const teamSize = format === "duo" ? pages.length / 2 : pages.length;
+  // Each voter sees the stats of their own team only; missing stats are 0.
+  await everyone(pages, (page) =>
+    expect(
+      page.getByTestId("stats-table").getByTestId("stats-row"),
+    ).toHaveCount(teamSize),
+  );
+  await expect(host.getByTestId("stats-table")).not.toContainText("non saisi");
   for (const [i, page] of pages.entries()) {
     const rows = page.getByTestId("ballot-row");
     await expect(rows).toHaveCount(teamSize - 1);

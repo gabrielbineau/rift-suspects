@@ -12,7 +12,7 @@ export function SettingsSummary({ settings }: { settings: RoomSettings }) {
           format: fr.formats[settings.format].label,
           rounds: settings.rounds,
           roles: settings.activeRoles.length,
-          debate: settings.debateSeconds,
+          voting: settings.votingSeconds,
         })}
       </p>
       <p className="text-ink-400">

@@ -6,11 +6,10 @@ describe("settings", () => {
     expect(parseSettings({})).toEqual(DEFAULT_SETTINGS);
   });
 
-  it("defaults: 1 team format, 1 impostor, 5 min debate, 3 min vote, rule checks off", () => {
+  it("defaults: 1 team format, 1 impostor, 4 min vote, rule checks off", () => {
     expect(DEFAULT_SETTINGS.format).toBe("single");
     expect(DEFAULT_SETTINGS.impostorsPerTeam).toBe(1);
-    expect(DEFAULT_SETTINGS.debateSeconds).toBe(300);
-    expect(DEFAULT_SETTINGS.votingSeconds).toBe(180);
+    expect(DEFAULT_SETTINGS.votingSeconds).toBe(240);
     expect(DEFAULT_SETTINGS.votedRuleChecks).toBe(false);
   });
 
@@ -76,10 +75,19 @@ describe("settings", () => {
   it("rejects an invalid format, impostor count or duration", () => {
     expect(() => parseSettings({ format: "trio" })).toThrow();
     expect(() => parseSettings({ impostorsPerTeam: 3 })).toThrow();
-    expect(() => parseSettings({ debateSeconds: -1 })).toThrow();
+    expect(() => parseSettings({ votingSeconds: -1 })).toThrow();
+    expect(() => parseSettings({ votingSeconds: 1801 })).toThrow();
     expect(() =>
       parseSettings({ scoring: { universal: { correctGuess: 1.5 } } }),
     ).toThrow();
+  });
+
+  it("accepts a vote of up to 30 min, the debate now happening during the vote", () => {
+    expect(parseSettings({ votingSeconds: 1800 }).votingSeconds).toBe(1800);
+  });
+
+  it("drops the old debate duration of settings saved before v1.1", () => {
+    expect(parseSettings({ debateSeconds: 300 })).toEqual(DEFAULT_SETTINGS);
   });
 
   it("requires the Impostor among the active roles", () => {

@@ -38,7 +38,6 @@ import {
   roomSettings,
   roundState,
   transition,
-  transitionOnce,
   updateRoundPhase,
 } from "@/lib/server/room-state";
 
@@ -126,7 +125,7 @@ export async function saveTeamResult(
 }
 
 /**
- * Host only, STATS → DEBATE. Needs every team's result; players who entered
+ * Host only, STATS → VOTING. Needs every team's result; players who entered
  * no stats get 0 everywhere (REGLES.md §5).
  */
 export async function validateStats(roomCode: string): Promise<ActionResult> {
@@ -434,15 +433,14 @@ async function finishVoting(
 // ---------------------------------------------------------------------------
 
 /**
- * Any member: the DEBATE or VOTING timer is over. The server checks the end
+ * Any member: the VOTING timer is over. The server checks the end
  * time stored in `phase_ends_at` and moves on; calls from several clients at
  * once are harmless.
  */
 export async function endTimedPhase(roomCode: string): Promise<ActionResult> {
   return runAction(async () => {
     const { admin, room } = await requireMember(roomCode);
-    if (room.phase !== "DEBATE" && room.phase !== "VOTING")
-      throw new ActionError("INVALID_TRANSITION");
+    if (room.phase !== "VOTING") throw new ActionError("INVALID_TRANSITION");
     const round = await currentRound(admin, room);
     const endsAt = round.phase_ends_at
       ? new Date(round.phase_ends_at).getTime()
@@ -450,8 +448,6 @@ export async function endTimedPhase(roomCode: string): Promise<ActionResult> {
     if (!isPhaseOver(endsAt, Date.now(), TIMER_TOLERANCE_MS))
       throw new ActionError("TOO_EARLY");
 
-    if (room.phase === "DEBATE")
-      await transitionOnce(admin, room, "END_DEBATE");
-    else await finishVoting(admin, room, round.id);
+    await finishVoting(admin, room, round.id);
   });
 }

@@ -16,7 +16,7 @@
 2. Au début de chaque manche, chaque joueur reçoit un **rôle secret**.
 3. Tout le monde lance la partie de LoL.
 4. Après la partie, on saisit le **résultat** et les **stats** de chaque joueur.
-5. **Débat** chronométré en vocal, puis **vote** : chaque joueur essaie de deviner le **rôle de chacun de ses coéquipiers**.
+5. **Débat et vote** chronométrés : on débat en vocal, les stats de la partie sous les yeux, et chaque joueur essaie de deviner le **rôle de chacun de ses coéquipiers**.
 6. Les rôles sont révélés et les **points** sont attribués. On enchaîne sur la manche suivante.
 
 ---
@@ -41,7 +41,7 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 - L'hôte peut expulser un joueur **uniquement dans le lobby**, jamais pendant une manche. Quitter le salon n'est possible que dans le lobby aussi.
 - Si l'hôte quitte le salon (bouton « Quitter », dans le lobby), le joueur arrivé le plus tôt devient hôte. Le salon est supprimé quand le dernier joueur part.
 - Un hôte qui se déconnecte (onglet fermé) **reste hôte** : son rôle ne passe pas automatiquement à quelqu'un d'autre. Si le groupe est bloqué, n'importe quel joueur peut créer un nouveau salon et les autres le rejoignent avec le nouveau code.
-- Les rôles, le vote et les stats sont gérés **équipe par équipe** (voir §3, §5 et §6). Le débat et le classement sont communs à tout le salon.
+- Les rôles, le vote et les stats sont gérés **équipe par équipe** (voir §3, §5 et §6). Le chrono du vote et le classement sont communs à tout le salon.
 
 ---
 
@@ -80,7 +80,7 @@ Exemple : à 3 amis en format 1 équipe, les 7 autres joueurs de la partie sont 
 ## 4. Déroulé d'une manche (machine à états)
 
 ```
-LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING → (REVEAL suivante ou FIN)
+LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING → (REVEAL suivante ou FIN)
 ```
 
 | Phase | Ce qui se passe | Qui avance la phase |
@@ -89,8 +89,7 @@ LOBBY → REVEAL → PLAYING → STATS → DEBATE → VOTING → SCORING → (RE
 | `REVEAL` | Chaque joueur **maintient appuyé** pour voir son rôle et ses infos secrètes, puis valide « J'ai vu ». | Automatique quand tous ont validé, ou l'hôte force |
 | `PLAYING` | L'hôte appuie sur « Top départ » quand le chrono de LoL affiche 0:00. Le chrono du site sert de référence pour le Double-face (changement de mode toutes les 7 min) et pour les ordres du Droïde (1 ordre toutes les 4 à 7 min, au hasard). | L'hôte (« Partie terminée ») |
 | `STATS` | Saisie des infos de fin de partie (voir §5). | L'hôte valide une fois toutes les équipes complètes |
-| `DEBATE` | Chrono de débat commun à tout le salon (5 min par défaut, réglable). | Fin du chrono, ou l'hôte passe |
-| `VOTING` | Chaque joueur attribue un rôle à **chacun de ses coéquipiers** (voir §6). | Automatique quand tous ont voté, ou fin du chrono (3 min par défaut) |
+| `VOTING` | On débat en vocal pendant le vote (il n'y a pas de phase de débat à part), avec les stats de son équipe à l'écran. Chaque joueur attribue un rôle à **chacun de ses coéquipiers** (voir §6). | Automatique quand tous ont voté, ou fin du chrono commun à tout le salon (4 min par défaut, réglable jusqu'à 30 min) |
 | `SCORING` | Révélation animée des rôles, des votes et des points de la manche, puis du classement général. | L'hôte (« Manche suivante » ou « Terminer ») |
 | `FINISHED` | Fin de la partie : écran final, podium et distinctions (voir §8). | L'hôte (« Rejouer avec les mêmes joueurs », retour au `LOBBY`) |
 
@@ -142,7 +141,7 @@ Exemple : départ « allié », partie de 30:12 → 4 changements → fin en mod
 - Le vote n'est validé que si **tous** les coéquipiers ont reçu un rôle. Une fois confirmé, il est verrouillé.
 - Pendant le vote, on voit seulement **qui a fini de voter**, jamais le contenu des votes.
 - À la révélation (`SCORING`), on affiche pour chaque joueur les rôles que les autres lui ont attribués.
-- Le chrono du vote et celui du débat reposent sur l'heure de fin enregistrée par le serveur. À la fin du chrono, la phase avance d'elle-même (n'importe quel client connecté le signale, le serveur vérifie l'heure).
+- Le chrono du vote repose sur l'heure de fin enregistrée par le serveur. À la fin du chrono, la phase avance d'elle-même (n'importe quel client connecté le signale, le serveur vérifie l'heure).
 - **Vote absent** : si le chrono se termine avant qu'un joueur ait validé son vote, son vote est **neutre**. Il ne gagne ni ne perd de points de vote, et il compte comme n'ayant **pas découvert** le rôle de ses coéquipiers et ne les ayant **pas désignés Imposteur**.
 
 **Définitions** utilisées dans le barème :
