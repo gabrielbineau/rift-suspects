@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { balanceRoomTeams } from "@/app/actions/lobby";
 import { startRound } from "@/app/actions/game";
 import { LobbyStatusBar } from "@/components/lobby/LobbyStatusBar";
@@ -42,6 +43,9 @@ export function roomSettings(room: RoomRow): RoomSettings {
 /** LOBBY phase: teams, readiness, settings and the host's "start" button. */
 export function LobbyPhase({ room, players, me, online }: LobbyPhaseProps) {
   const { run, pending, error } = useAction();
+  // Unsaved settings would not be used by the round (e.g. ARAM picked but not
+  // saved: the round would be dealt, and the Droid ordered, in Draft).
+  const [unsaved, setUnsaved] = useState(false);
   const settings = roomSettings(room);
   const isHost = room.host_id === me.user_id;
   const enginePlayers: Player[] = players.flatMap((p) =>
@@ -81,11 +85,15 @@ export function LobbyPhase({ room, players, me, online }: LobbyPhaseProps) {
 
       <ErrorMessage code={error} />
 
+      {isHost && unsaved && (
+        <p className="text-sm text-amber-300">{fr.lobby.unsavedSettings}</p>
+      )}
+
       {isHost ? (
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button
             onClick={() => run(() => startRound(room.code))}
-            disabled={!status.ready || pending}
+            disabled={!status.ready || unsaved || pending}
             className="flex-1"
           >
             {fr.lobby.start}
@@ -105,7 +113,11 @@ export function LobbyPhase({ room, players, me, online }: LobbyPhaseProps) {
       )}
 
       {isHost ? (
-        <SettingsPanel roomCode={room.code} settings={settings} />
+        <SettingsPanel
+          roomCode={room.code}
+          settings={settings}
+          onDirtyChange={setUnsaved}
+        />
       ) : (
         <SettingsSummary settings={settings} />
       )}

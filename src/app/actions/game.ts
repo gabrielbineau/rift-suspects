@@ -4,14 +4,17 @@ import { z } from "zod";
 import {
   assignRoles,
   droidTimingFromSettings,
+  GAME_MODES,
   scheduleChatterboxWords,
   gameDurationSeconds,
   nextPhase,
+  roomSettingsSchema,
   scheduleDroidOrders,
   TEAM_IDS,
   teamsInPlay,
   type GameEvent,
   type Player,
+  withGameMode,
 } from "@/lib/game";
 import {
   ActionError,
@@ -36,15 +39,26 @@ import {
 import { secureRng } from "@/lib/server/rng";
 
 const teamSchema = z.enum(TEAM_IDS);
+const gameModeSchema = z.enum(GAME_MODES).optional();
 
 /**
  * Host only. Starts the next round (from LOBBY or SCORING): assigns secret
  * roles per team with the engine, server-side, and moves to REVEAL.
+ * `mode` is the game mode the host picked for this round (REGLES.md §2): when
+ * it differs from the room's, it is stored before the roles are dealt.
  */
-export async function startRound(roomCode: string): Promise<ActionResult> {
+export async function startRound(
+  roomCode: string,
+  mode?: unknown,
+): Promise<ActionResult> {
   return runAction(async () => {
+    const parsedMode = gameModeSchema.safeParse(mode);
+    if (!parsedMode.success) throw new ActionError("INVALID_INPUT");
     const { admin, room } = await requireHost(roomCode);
-    const settings = roomSettings(room);
+    const stored = roomSettings(room);
+    const settings = parsedMode.data
+      ? withGameMode(stored, parsedMode.data)
+      : stored;
     const current = roundState(room, settings);
     const next = nextPhase(
       current,
@@ -64,6 +78,20 @@ export async function startRound(roomCode: string): Promise<ActionResult> {
 
     // Throws a typed GameError if teams or active roles are invalid.
     const assignments = assignRoles(players, settings, secureRng);
+
+    // The mode is part of the room settings: every later action of the round
+    // (the Droid's orders at the top départ) reads it from there.
+    if (settings.gameMode !== stored.gameMode) {
+      const { data: updated, error: modeError } = await admin
+        .from("rooms")
+        .update({ settings: roomSettingsSchema.parse(settings) })
+        .eq("id", room.id)
+        .eq("phase", room.phase)
+        .eq("current_round", room.current_round)
+        .select("id");
+      if (modeError) throw modeError;
+      if (updated.length === 0) throw new ActionError("CONFLICT");
+    }
 
     const { data: round, error: roundError } = await admin
       .from("rounds")

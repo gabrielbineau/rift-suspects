@@ -2,11 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { advancePhase, startRound } from "@/app/actions/game";
+import { GameModePicker } from "@/components/lobby/GameModePicker";
 import { PlayerReveal } from "@/components/scoring/PlayerReveal";
 import { Ranking } from "@/components/scoring/Ranking";
 import { Button } from "@/components/ui/Button";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
-import { parseSettings } from "@/lib/game";
+import {
+  lobbyStatus,
+  parseSettings,
+  TEAM_IDS,
+  withGameMode,
+  type GameMode,
+  type Player,
+  type TeamId,
+} from "@/lib/game";
 import { useAction } from "@/lib/hooks/useAction";
 import type { PlayerRow, RoomRow } from "@/lib/hooks/useRoom";
 import { useRound } from "@/lib/hooks/useRound";
@@ -72,6 +81,7 @@ export function ScoringPhase({ room, players, me }: ScoringPhaseProps) {
           <Ranking players={players} scores={data.scores} />
           <HostControls
             room={room}
+            players={players}
             isHost={isHost}
             canContinue={room.current_round < totalRounds}
           />
@@ -115,16 +125,28 @@ export function ScoringPhase({ room, players, me }: ScoringPhaseProps) {
   );
 }
 
+const isTeam = (value: string): value is TeamId =>
+  (TEAM_IDS as readonly string[]).includes(value);
+
 function HostControls({
   room,
+  players,
   isHost,
   canContinue,
 }: {
   room: RoomRow;
+  players: PlayerRow[];
   isHost: boolean;
   canContinue: boolean;
 }) {
   const { run, pending, error } = useAction();
+  const settings = parseSettings(room.settings);
+  // The host picks the mode of the next round (REGLES.md §2): the current one by default.
+  const [mode, setMode] = useState<GameMode>(settings.gameMode);
+  const enginePlayers: Player[] = players.flatMap((p) =>
+    isTeam(p.team) ? [{ id: p.id, nickname: p.nickname, team: p.team }] : [],
+  );
+  const roles = lobbyStatus(enginePlayers, withGameMode(settings, mode)).roles;
   if (!isHost)
     return <p className="text-center text-ink-400">{fr.scoring.waitingHost}</p>;
   return (
@@ -134,12 +156,25 @@ function HostControls({
           {fr.scoring.lastRound}
         </p>
       )}
+      {canContinue && (
+        <GameModePicker
+          name="next-round-game-mode"
+          legend={fr.scoring.nextRoundMode}
+          value={mode}
+          onChange={setMode}
+        />
+      )}
+      {canContinue && !roles.valid && (
+        <p className="text-sm text-rose-300">
+          {fr.lobby.rolesStatus(roles.needed, roles.available)}
+        </p>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row">
         {canContinue && (
           <Button
             className="flex-1 py-3"
-            disabled={pending}
-            onClick={() => void run(() => startRound(room.code))}
+            disabled={pending || !roles.valid}
+            onClick={() => void run(() => startRound(room.code, mode))}
           >
             {fr.scoring.nextRound}
           </Button>

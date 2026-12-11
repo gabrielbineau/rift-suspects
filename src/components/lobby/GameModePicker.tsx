@@ -7,14 +7,19 @@ import { fr } from "@/lib/i18n/fr";
 export function GameModePicker({
   value,
   onChange,
+  name = "settings-game-mode",
+  legend = fr.settings.gameMode,
 }: {
   value: GameMode;
   onChange: (mode: GameMode) => void;
+  /** Radio group name: unique on the page. */
+  name?: string;
+  legend?: string;
 }) {
   return (
     <fieldset className="grid grid-cols-2 gap-2">
       <legend className="mb-2 text-sm text-ink-300">
-        {fr.settings.gameMode}
+        {legend}
       </legend>
       {GAME_MODES.map((mode) => (
         <label
@@ -27,7 +32,7 @@ export function GameModePicker({
         >
           <input
             type="radio"
-            name="settings-game-mode"
+            name={name}
             value={mode}
             checked={value === mode}
             onChange={() => onChange(mode)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { updateSettings } from "@/app/actions/lobby";
 import { Button } from "@/components/ui/Button";
@@ -88,9 +88,12 @@ function NumberField({
 export function SettingsPanel({
   roomCode,
   settings,
+  onDirtyChange,
 }: {
   roomCode: string;
   settings: RoomSettings;
+  /** Told when the host has changes not saved yet: the round must not start then. */
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const { run, pending, error } = useAction();
   const [saved, setSaved] = useState(() => toDraft(settings));
@@ -99,6 +102,7 @@ export function SettingsPanel({
   const droidRangeInvalid =
     draft.droidOrderMinMinutes > draft.droidOrderMaxMinutes;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   // When the stored settings change (Realtime), they become the saved
   // reference, and replace the draft unless it has local changes.
