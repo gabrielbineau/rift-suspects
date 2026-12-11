@@ -471,6 +471,12 @@ export const DROID_ORDERS: readonly DroidOrder[] = [
     modes: ARAM,
     text: "Pendant tout le prochain combat, reste entre l'ennemi et le coéquipier le plus fragile.",
   },
+  {
+    id: "a31",
+    difficulty: "easy",
+    modes: ARAM,
+    text: "Danse pendant 5 secondes après ton prochain kill.",
+  },
 ];
 
 /** Picks an order not sent yet in this round (falls back to the whole bank once exhausted). */

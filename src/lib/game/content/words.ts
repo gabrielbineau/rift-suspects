@@ -74,6 +74,13 @@ export const SECRET_WORDS: readonly string[] = [
   "kiwi",
   "lasagne",
   "marmotte",
+  "chier dessus en 4eme",
+  "coréenne",
+  "Minecraft",
+  "LA BETE",
+  "gamberge",
+  "c'est CRAZY",
+  "Faker",
 ];
 
 export function pickWord(rng: Rng): string {
