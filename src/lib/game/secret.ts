@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ROLE_IDS, type SecretInfo } from "./types";
+import { BIPOLAR_MOODS, ROLE_IDS, type SecretInfo } from "./types";
 
 export const secretInfoSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("romeo"), soulmateId: z.string().min(1) }),
@@ -12,6 +12,11 @@ export const secretInfoSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("twoFace"),
     startMode: z.enum(["ally", "impostor"]),
+  }),
+  z.object({
+    kind: z.literal("bipolar"),
+    startMood: z.enum(BIPOLAR_MOODS),
+    switchAtSeconds: z.array(z.number().int().min(0)),
   }),
 ]) satisfies z.ZodType<SecretInfo>;
 

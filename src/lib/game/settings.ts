@@ -29,6 +29,7 @@ export const DEFAULT_SCORING: ScoringScale = {
   neophyte: { win: 2, loss: -2 },
   mime: { win: 2, loss: -2 },
   thief: { win: 2, loss: -2, topKills: 1, fewestDamage: 1 },
+  bipolar: { win: 2, loss: -2 },
   chatterbox: {
     win: 2,
     loss: -2,
@@ -52,6 +53,8 @@ export const DEFAULT_SETTINGS: RoomSettings = {
   droidOrderMinMinutes: 4,
   droidOrderMaxMinutes: 7,
   twoFaceSwitchMinutes: 7,
+  bipolarMinMinutes: 5,
+  bipolarMaxMinutes: 7,
   chatterboxWordMinutes: 5,
   votedRuleChecks: false,
   scoring: DEFAULT_SCORING,
@@ -156,6 +159,9 @@ export const scoringScaleSchema = z
         fewestDamage: pts(d.thief.fewestDamage),
       })
       .prefault({}),
+    bipolar: z
+      .object({ win: pts(d.bipolar.win), loss: pts(d.bipolar.loss) })
+      .prefault({}),
     chatterbox: z
       .object({
         win: pts(d.chatterbox.win),
@@ -198,6 +204,8 @@ export const roomSettingsSchema = z
     droidOrderMinMinutes: minutes(DEFAULT_SETTINGS.droidOrderMinMinutes),
     droidOrderMaxMinutes: minutes(DEFAULT_SETTINGS.droidOrderMaxMinutes),
     twoFaceSwitchMinutes: minutes(DEFAULT_SETTINGS.twoFaceSwitchMinutes),
+    bipolarMinMinutes: minutes(DEFAULT_SETTINGS.bipolarMinMinutes),
+    bipolarMaxMinutes: minutes(DEFAULT_SETTINGS.bipolarMaxMinutes),
     chatterboxWordMinutes: minutes(DEFAULT_SETTINGS.chatterboxWordMinutes),
     votedRuleChecks: z.boolean().default(DEFAULT_SETTINGS.votedRuleChecks),
     scoring: scoringScaleSchema,
@@ -205,6 +213,10 @@ export const roomSettingsSchema = z
   .refine((s) => s.droidOrderMinMinutes <= s.droidOrderMaxMinutes, {
     message: "droidMinAboveMax",
     path: ["droidOrderMaxMinutes"],
+  })
+  .refine((s) => s.bipolarMinMinutes <= s.bipolarMaxMinutes, {
+    message: "bipolarMinAboveMax",
+    path: ["bipolarMaxMinutes"],
   });
 
 // Compile-time check: the schema output and RoomSettings must stay identical.

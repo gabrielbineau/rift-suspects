@@ -101,6 +101,8 @@ export function SettingsPanel({
   const parsed = roomSettingsSchema.safeParse(draft);
   const droidRangeInvalid =
     draft.droidOrderMinMinutes > draft.droidOrderMaxMinutes;
+  const bipolarRangeInvalid =
+    draft.bipolarMinMinutes > draft.bipolarMaxMinutes;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
@@ -288,6 +290,27 @@ export function SettingsPanel({
           max={20}
           onChange={(v) => set("twoFaceSwitchMinutes", v)}
         />
+        <NumberField
+          id="bipolar-min"
+          label={fr.settings.bipolarMinMinutes}
+          value={draft.bipolarMinMinutes}
+          min={1}
+          max={20}
+          onChange={(v) => set("bipolarMinMinutes", v)}
+        />
+        <NumberField
+          id="bipolar-max"
+          label={fr.settings.bipolarMaxMinutes}
+          value={draft.bipolarMaxMinutes}
+          min={1}
+          max={20}
+          onChange={(v) => set("bipolarMaxMinutes", v)}
+        />
+        {bipolarRangeInvalid && (
+          <p role="alert" className="text-sm text-rose-300">
+            {fr.settings.bipolarMinAboveMax}
+          </p>
+        )}
         <NumberField
           id="chatterbox"
           label={fr.settings.chatterboxWordMinutes}

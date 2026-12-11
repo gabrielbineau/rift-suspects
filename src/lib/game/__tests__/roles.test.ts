@@ -32,13 +32,14 @@ describe("roles (§3)", () => {
     expect([...DEFAULT_ACTIVE_ROLES.aram].sort()).toEqual(amongLegends);
   });
 
-  it("disables the 5 house roles (Oracle, Bavard, Néophyte, Mime, Voleur) by default", () => {
+  it("disables the 6 house roles (Oracle, Bavard, Néophyte, Mime, Voleur, Bipolaire) by default", () => {
     for (const id of [
       "oracle",
       "chatterbox",
       "neophyte",
       "mime",
       "thief",
+      "bipolar",
     ] as const) {
       expect(ROLES[id].origin).toBe("house");
       expect(ROLES[id].enabledByDefault).toBe(false);
@@ -50,6 +51,7 @@ describe("roles (§3)", () => {
     expect(ROLES.oracle.secretInfo).toBe("oracleVision");
     expect(ROLES.chatterbox.secretInfo).toBe("secretWord");
     expect(ROLES.twoFace.secretInfo).toBe("twoFaceMode");
+    expect(ROLES.bipolar.secretInfo).toBe("bipolarMood");
     expect(ROLES.droid.secretInfo).toBe("droidOrders");
     for (const id of [
       "impostor",

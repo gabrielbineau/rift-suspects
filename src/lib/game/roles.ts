@@ -8,6 +8,7 @@ export type SecretInfoKind =
   | "oracleVision"
   | "secretWord"
   | "twoFaceMode"
+  | "bipolarMood"
   | "droidOrders";
 
 export interface RoleDefinition {
@@ -40,6 +41,7 @@ const META: Record<RoleId, RoleMeta> = {
   neophyte: { origin: "house", secretInfo: "none", modes: ["aram"] },
   mime: { origin: "house", secretInfo: "none" },
   thief: { origin: "house", secretInfo: "none" },
+  bipolar: { origin: "house", secretInfo: "bipolarMood" },
 };
 
 export const ROLES: Readonly<Record<RoleId, RoleDefinition>> =

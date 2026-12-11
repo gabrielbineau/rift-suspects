@@ -1,5 +1,6 @@
 import type { AwardId } from "@/lib/game/awards";
 import type {
+  BipolarMood,
   GameMode,
   GameOutcome,
   Phase,
@@ -92,6 +93,12 @@ export const fr = {
         "Gagner la partie en ayant le plus de kills et le moins de dégâts de ton équipe.",
       description:
         "Laisse les autres faire le travail et vole les kills au dernier moment.",
+    },
+    bipolar: {
+      name: "Bipolaire",
+      objective: "Gagner la partie.",
+      description:
+        "Ton comportement alterne entre extrêmement toxique et super good vibes. Tu reçois une alerte régulièrement pour changer de comportement : change dès que tu la reçois.",
     },
     chatterbox: {
       name: "Bavard",
@@ -266,6 +273,11 @@ export const fr = {
     impostor: "imposteur",
   } satisfies Record<TwoFaceMode, string>,
 
+  bipolarMoods: {
+    toxic: "extrêmement toxique",
+    goodVibes: "super good vibes",
+  } satisfies Record<BipolarMood, string>,
+
   /** Secret info shown on the player's own role card only. */
   secret: {
     soulmate: (nickname: string) => `Ton âme sœur : ${nickname}`,
@@ -282,6 +294,11 @@ export const fr = {
         : `Ton 1er ordre arrive au top départ, puis un nouveau toutes les ${min} à ${max} min.`,
     twoFaceEvery: (minutes: number) =>
       `Ton camp change toutes les ${minutes} min de jeu.`,
+    bipolarStart: (mood: string) => `Tu commences en mode ${mood}.`,
+    bipolarEvery: (min: number, max: number) =>
+      min === max
+        ? `Tu changes de comportement toutes les ${min} min de jeu après le top départ, à chaque alerte.`
+        : `Tu changes de comportement toutes les ${min} à ${max} min de jeu après le top départ, à chaque alerte (au hasard).`,
     unknownPlayer: "un coéquipier",
   },
 
@@ -315,6 +332,11 @@ export const fr = {
     twoFaceNow: (mode: string) => `Tu es en mode ${mode}`,
     twoFaceNext: (clock: string) => `Prochaine bascule dans ${clock}`,
     twoFaceBeforeStart: "Ton mode commence à changer après le top départ.",
+    bipolarNow: (mood: string) => `Sois ${mood}`,
+    bipolarSwitches: (count: number) =>
+      count === 0
+        ? "Pas encore de changement : garde ce comportement jusqu'à la prochaine alerte."
+        : `${count} changement${count > 1 ? "s" : ""} depuis le top départ. Garde ce comportement jusqu'à la prochaine alerte.`,
     droidTitle: "Tes ordres",
     wordsTitle: "Tes mots secrets",
     wordAtReveal: "Reçu avec ton rôle",
@@ -505,14 +527,22 @@ export const fr = {
     droidMinAboveMax:
       "Pour le Droïde, le minimum ne peut pas dépasser le maximum.",
     twoFaceSwitchMinutes: "Double-face : intervalle entre deux bascules (min)",
+    bipolarMinMinutes:
+      "Bipolaire : écart minimum entre deux changements (min)",
+    bipolarMaxMinutes:
+      "Bipolaire : écart maximum entre deux changements (min)",
+    bipolarMinAboveMax:
+      "Pour le Bipolaire, le minimum ne peut pas dépasser le maximum.",
     chatterboxWordMinutes: "Bavard : intervalle entre deux mots (min)",
     timingsSummary: (t: {
       droidMin: number;
       droidMax: number;
       twoFace: number;
+      bipolarMin: number;
+      bipolarMax: number;
       chatterbox: number;
     }) =>
-      `Droïde : un ordre toutes les ${t.droidMin === t.droidMax ? t.droidMin : `${t.droidMin} à ${t.droidMax}`} min · Double-face : bascule toutes les ${t.twoFace} min · Bavard : un mot toutes les ${t.chatterbox} min`,
+      `Droïde : un ordre toutes les ${t.droidMin === t.droidMax ? t.droidMin : `${t.droidMin} à ${t.droidMax}`} min · Double-face : bascule toutes les ${t.twoFace} min · Bipolaire : change toutes les ${t.bipolarMin === t.bipolarMax ? t.bipolarMin : `${t.bipolarMin} à ${t.bipolarMax}`} min · Bavard : un mot toutes les ${t.chatterbox} min`,
     votedRuleChecks: "Consignes votées",
     votedRuleChecksHint:
       "L'équipe vote si Roméo et le Droïde ont respecté leur consigne (le Bavard coche lui-même ses mots).",

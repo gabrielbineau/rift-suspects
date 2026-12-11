@@ -1,3 +1,4 @@
+import { bipolarTimingFromSettings, scheduleMoodSwings } from "./bipolar";
 import { pickWord } from "./content/words";
 import { NotEnoughRolesError } from "./errors";
 import { pickOne, shuffle, type Rng } from "./random";
@@ -83,7 +84,12 @@ export function assignRoles(
       secret: null,
     }));
     for (const assignment of teamAssignments) {
-      assignment.secret = secretFor(assignment, teamAssignments, rng);
+      assignment.secret = secretFor(
+        assignment,
+        teamAssignments,
+        settings,
+        rng,
+      );
       byPlayer.set(assignment.playerId, assignment);
     }
   }
@@ -94,6 +100,7 @@ export function assignRoles(
 function secretFor(
   self: RoleAssignment,
   team: readonly RoleAssignment[],
+  settings: RoomSettings,
   rng: Rng,
 ): SecretInfo | null {
   const teammates = team.filter((a) => a.playerId !== self.playerId);
@@ -115,6 +122,15 @@ function secretFor(
       return { kind: "chatterbox", word: pickWord(rng) };
     case "twoFace":
       return { kind: "twoFace", startMode: rng() < 0.5 ? "ally" : "impostor" };
+    case "bipolar":
+      return {
+        kind: "bipolar",
+        startMood: rng() < 0.5 ? "toxic" : "goodVibes",
+        switchAtSeconds: scheduleMoodSwings(
+          rng,
+          bipolarTimingFromSettings(settings),
+        ),
+      };
     default:
       return null;
   }

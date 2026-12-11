@@ -92,5 +92,13 @@ function SecretLine({
         fr.secret.twoFaceStart(fr.twoFaceModes[secret.startMode]),
         fr.secret.twoFaceEvery(settings.twoFaceSwitchMinutes),
       );
+    case "bipolar":
+      return box(
+        fr.secret.bipolarStart(fr.bipolarMoods[secret.startMood]),
+        fr.secret.bipolarEvery(
+          settings.bipolarMinMinutes,
+          settings.bipolarMaxMinutes,
+        ),
+      );
   }
 }

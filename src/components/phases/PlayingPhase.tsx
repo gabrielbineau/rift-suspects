@@ -5,12 +5,18 @@ import { advancePhase, startGameClock } from "@/app/actions/game";
 import { ChatterboxWordList } from "@/components/role/ChatterboxWordList";
 import { DroidOrderList } from "@/components/role/DroidOrderList";
 import { RoleDetails } from "@/components/role/RoleDetails";
+import { BipolarStatus } from "@/components/role/BipolarStatus";
 import { TwoFaceStatus } from "@/components/role/TwoFaceStatus";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { HoldToReveal } from "@/components/ui/HoldToReveal";
-import { parseSettings, switchCount, twoFaceSwitchSeconds } from "@/lib/game";
+import {
+  moodSwitchCount,
+  parseSettings,
+  switchCount,
+  twoFaceSwitchSeconds,
+} from "@/lib/game";
 import { formatClock } from "@/lib/format";
 import { useAction } from "@/lib/hooks/useAction";
 import { useChatterboxWords } from "@/lib/hooks/useChatterboxWords";
@@ -52,17 +58,22 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
   const isDroid = myRole?.role === "droid";
   const twoFaceStart =
     myRole?.secret?.kind === "twoFace" ? myRole.secret.startMode : null;
+  const bipolar = myRole?.secret?.kind === "bipolar" ? myRole.secret : null;
   const droid = useDroidOrders(round?.id ?? null, isDroid, startedAt);
   const isBavard = myRole?.role === "chatterbox";
   const bavard = useChatterboxWords(round?.id ?? null, isBavard, startedAt);
 
-  // A Double-face switch or a new Droid order is a new secret event. The
+  // A Double-face or Bipolaire switch, a new Droid order or a new Bavard word
+  // is a new secret event. The
   // alert stays generic (no role shown) until the player holds the card.
   const switches =
     twoFaceStart !== null && elapsed !== null
       ? switchCount(elapsed, switchSeconds)
       : 0;
-  const eventKey = `${switches}:${droid.orders.length}:${bavard.words.length}`;
+  const moodSwitches = bipolar
+    ? moodSwitchCount(bipolar.switchAtSeconds, elapsed)
+    : 0;
+  const eventKey = `${switches}:${moodSwitches}:${droid.orders.length}:${bavard.words.length}`;
   const ready =
     myRole !== null &&
     (!isDroid || droid.loaded) &&
@@ -139,6 +150,13 @@ export function PlayingPhase({ room, players, me }: PlayingPhaseProps) {
               startMode={twoFaceStart}
               elapsedSeconds={elapsed}
               switchSeconds={switchSeconds}
+            />
+          )}
+          {bipolar && (
+            <BipolarStatus
+              startMood={bipolar.startMood}
+              switchAtSeconds={bipolar.switchAtSeconds}
+              elapsedSeconds={elapsed}
             />
           )}
           {isDroid && (

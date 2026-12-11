@@ -21,6 +21,8 @@ export function SettingsSummary({ settings }: { settings: RoomSettings }) {
           droidMin: settings.droidOrderMinMinutes,
           droidMax: settings.droidOrderMaxMinutes,
           twoFace: settings.twoFaceSwitchMinutes,
+          bipolarMin: settings.bipolarMinMinutes,
+          bipolarMax: settings.bipolarMaxMinutes,
           chatterbox: settings.chatterboxWordMinutes,
         })}
       </p>

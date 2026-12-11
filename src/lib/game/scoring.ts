@@ -216,6 +216,8 @@ function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
       return [outcome(s.neophyte)];
     case "mime":
       return [outcome(s.mime)];
+    case "bipolar":
+      return [outcome(s.bipolar)];
   }
 }
 

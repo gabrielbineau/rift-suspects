@@ -81,6 +81,7 @@ L'hôte choisit aussi, dans le lobby, le type de partie LoL jouée :
 | **Néophyte** *(ARAM seulement)* | Gagner la partie, en choisissant **systématiquement le pire augment** proposé. | Rien de plus. |
 | **Mime** | Gagner la partie, en achetant **uniquement des objets déjà construits** par un allié ou un ennemi. | Rien de plus. |
 | **Voleur** | Gagner la partie tout en étant celui de son équipe qui a le **plus de kills** et qui fait le **moins de dégâts**. | Rien de plus. |
+| **Bipolaire** | Gagner la partie, en **alternant** entre un comportement **extrêmement toxique** et **super good vibes** : il change de comportement dès qu'il reçoit une alerte. | Son comportement de départ, tiré au hasard, puis une **alerte** à chaque changement, à intervalle aléatoire (voir §4). Le site lui affiche son comportement actuel. |
 
 ### Distribution
 - La distribution se fait **par équipe**, de façon aléatoire et **côté serveur**. Aucun client ne doit pouvoir lire le rôle d'un autre joueur avant la révélation.
@@ -113,18 +114,20 @@ LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING → (REVEAL suivan
 
 ### Précisions sur `REVEAL` et `PLAYING`
 - **Révélation** : la carte du rôle ne s'affiche que tant qu'on la **maintient appuyée**. Le bouton « J'ai vu » ne s'active qu'après l'avoir regardée au moins une fois. Tout le monde voit combien de joueurs ont validé, jamais leur rôle.
-- **Top départ** : l'hôte ne peut appuyer qu'une seule fois par manche. Avant le top départ, aucun chrono ne tourne et le Double-face reste dans son mode de départ.
+- **Top départ** : l'hôte ne peut appuyer qu'une seule fois par manche. Avant le top départ, aucun chrono ne tourne : le Double-face et le Bipolaire restent dans leur mode de départ.
 - **Rythme des rôles** : l'hôte le règle dans le lobby, en minutes de jeu comptées depuis le top départ (de 1 à 20 min).
 
 | Réglage | Par défaut |
 |---|---|
 | Écart entre deux ordres du Droïde | au hasard entre **4 et 7 min** (minimum et maximum réglables, le minimum ne peut pas dépasser le maximum ; s'ils sont égaux, l'écart est fixe) |
 | Intervalle entre deux bascules du Double-face | **7 min** |
+| Écart entre deux changements du Bipolaire | au hasard entre **5 et 7 min** (minimum et maximum réglables, comme pour le Droïde) |
 | Intervalle entre deux mots du Bavard | **5 min** |
 
 - **Ordres du Droïde** : ils sont planifiés côté serveur au top départ. Le **premier arrive dès le top départ** (0:00), puis un nouvel ordre à chaque écart tiré au hasard entre le minimum et le maximum, sur la première heure de jeu. Un même ordre n'est jamais envoyé deux fois dans une manche : si la banque d'ordres est épuisée (écart très court), il n'y a plus de nouvel ordre. Un ordre n'est visible par le Droïde qu'à partir de son heure d'envoi, et les ordres pas encore envoyés sont annulés quand l'hôte appuie sur « Partie terminée ».
+- **Changements du Bipolaire** : ils sont planifiés côté serveur quand les rôles sont distribués, avec son comportement de départ. Le **premier arrive après un écart** tiré au hasard entre le minimum et le maximum, compté depuis le top départ (pas au top départ lui-même), puis un nouveau à chaque écart tiré au hasard, sur la première heure de jeu. Le site ne lui montre pas quand arrive le prochain : seule l'alerte le prévient.
 - **Mots du Bavard** : son 1er mot est tiré avec son rôle et visible dès la révélation. Les suivants sont planifiés côté serveur au top départ : un nouveau mot à chaque intervalle (5 min de jeu par défaut), sur la première heure de jeu. Un même mot n'est jamais tiré deux fois dans une manche : si la banque est épuisée, il n'y a plus de nouveau mot. Comme pour le Droïde, un mot n'est visible qu'à partir de son heure d'envoi, et les mots pas encore envoyés sont annulés quand l'hôte appuie sur « Partie terminée ». Le Bavard garde la liste de tous ses mots sur sa carte.
-- **Alertes secrètes** : à chaque bascule du Double-face, à chaque nouvel ordre du Droïde et à chaque nouveau mot du Bavard, le téléphone vibre (si l'appareil le permet, ce qui n'est pas le cas de l'iPhone), joue un **son court et neutre** et affiche un message **neutre** (« Nouvelle info secrète »). Le contenu ne s'affiche qu'en maintenant la carte appuyée, pour qu'un voisin ne devine pas le rôle. Le son suit le volume réglé et ne joue que si les sons du site sont activés. Chaque joueur peut couper le son des alertes secrètes à part (bouton son de l'en-tête), par exemple si son micro risque de le capter dans le vocal.
+- **Alertes secrètes** : à chaque bascule du Double-face, à chaque changement du Bipolaire, à chaque nouvel ordre du Droïde et à chaque nouveau mot du Bavard, le téléphone vibre (si l'appareil le permet, ce qui n'est pas le cas de l'iPhone), joue un **son court et neutre** et affiche un message **neutre** (« Nouvelle info secrète »). Le contenu ne s'affiche qu'en maintenant la carte appuyée, pour qu'un voisin ne devine pas le rôle. Le son suit le volume réglé et ne joue que si les sons du site sont activés. Chaque joueur peut couper le son des alertes secrètes à part (bouton son de l'en-tête), par exemple si son micro risque de le capter dans le vocal.
 
 ---
 
@@ -205,6 +208,7 @@ Barème repris d'Among Legends. Toutes les valeurs sont configurables dans les r
 | **Néophyte** *(maison, ARAM)* | **+2** | **−2** | — |
 | **Mime** *(maison)* | **+2** | **−2** | — |
 | **Voleur** *(maison)* | **+2** | **−2** | +1 plus de kills · +1 moins de dégâts |
+| **Bipolaire** *(maison)* | **+2** | **−2** | — |
 | **Bavard** *(maison)* | **+2** | **−2** | Selon la part de mots placés, **s'il n'a été repéré par personne** (voir ci-dessous) : **−2** moins de 25 % · **−1** de 25 % à moins de 50 % · **+1** de 50 % à 75 % · **+2** plus de 75 % |
 
 > **Mots du Bavard** : pendant la saisie des stats, le Bavard coche, sur son écran, les mots qu'il a vraiment placés dans le vocal (déclaratif). Un mot non coché compte comme non dit. La part de mots placés est *mots cochés / mots reçus pendant la partie*, son 1er mot compris. S'il a été **repéré**, c'est-à-dire si au moins un coéquipier lui a attribué le rôle Bavard, il n'a ni bonus ni malus de mots (un vote absent ne compte pas comme repéré) ; ses points de victoire ou de défaite et les règles universelles s'appliquent toujours. Exemple : 3 mots placés sur 4 reçus (75 %), personne ne l'a repéré → **+1**.

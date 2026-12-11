@@ -16,6 +16,7 @@ export const ROLE_IDS = [
   "neophyte",
   "mime",
   "thief",
+  "bipolar",
 ] as const;
 export type RoleId = (typeof ROLE_IDS)[number];
 
@@ -49,12 +50,21 @@ export interface Player {
 
 export type TwoFaceMode = "ally" | "impostor";
 
+export const BIPOLAR_MOODS = ["toxic", "goodVibes"] as const;
+export type BipolarMood = (typeof BIPOLAR_MOODS)[number];
+
 /** Secret information only ever sent to the player who owns the role. */
 export type SecretInfo =
   | { kind: "romeo"; soulmateId: string }
   | { kind: "oracle"; targetId: string; targetRole: RoleId }
   | { kind: "chatterbox"; word: string }
-  | { kind: "twoFace"; startMode: TwoFaceMode };
+  | { kind: "twoFace"; startMode: TwoFaceMode }
+  /** Switches in seconds after the top départ, planned when roles are dealt. */
+  | {
+      kind: "bipolar";
+      startMood: BipolarMood;
+      switchAtSeconds: number[];
+    };
 
 export interface RoleAssignment {
   playerId: string;
@@ -92,6 +102,7 @@ export interface ScoringScale {
   neophyte: { win: number; loss: number };
   mime: { win: number; loss: number };
   thief: { win: number; loss: number; topKills: number; fewestDamage: number };
+  bipolar: { win: number; loss: number };
   /** Words placed, out of the words received (only when nobody spotted him). */
   chatterbox: {
     win: number;
@@ -119,6 +130,9 @@ export interface RoomSettings {
   droidOrderMaxMinutes: number;
   /** Double-face: switches sides every N minutes. */
   twoFaceSwitchMinutes: number;
+  /** Bipolaire: switches mood every min to max minutes, at random. */
+  bipolarMinMinutes: number;
+  bipolarMaxMinutes: number;
   /** Bavard: a new secret word every N minutes. */
   chatterboxWordMinutes: number;
   /** When true, the team votes on whether Roméo, Droïde and Bavard respected their rule. */
