@@ -17,6 +17,21 @@ export function teamLeaders(stats: readonly PlayerStats[]): TeamLeaders {
   return leaders;
 }
 
+/**
+ * Player ids that are last of ONE team for each stat, e.g. the fewest damage
+ * of the Voleur (REGLES.md §5). Ties are all last.
+ */
+export function teamTrailers(stats: readonly PlayerStats[]): TeamLeaders {
+  const trailers = {} as TeamLeaders;
+  for (const key of STAT_KEYS) {
+    const lowest = Math.min(...stats.map((s) => s[key]));
+    trailers[key] = stats
+      .filter((s) => s[key] === lowest)
+      .map((s) => s.playerId);
+  }
+  return trailers;
+}
+
 /** Leaders of each team. Stats of anyone who is not in `members` are ignored. */
 export function leadersByTeam(
   members: readonly { playerId: string; team: TeamId }[],
@@ -26,6 +41,17 @@ export function leadersByTeam(
   const statsOf = (team: TeamId) =>
     stats.filter((s) => teamOf.get(s.playerId) === team);
   return { A: teamLeaders(statsOf("A")), B: teamLeaders(statsOf("B")) };
+}
+
+/** Last of each team for each stat. Stats of anyone who is not in `members` are ignored. */
+export function trailersByTeam(
+  members: readonly { playerId: string; team: TeamId }[],
+  stats: readonly PlayerStats[],
+): Record<TeamId, TeamLeaders> {
+  const teamOf = new Map(members.map((m) => [m.playerId, m.team]));
+  const statsOf = (team: TeamId) =>
+    stats.filter((s) => teamOf.get(s.playerId) === team);
+  return { A: teamTrailers(statsOf("A")), B: teamTrailers(statsOf("B")) };
 }
 
 export const MAX_KDA = 999;

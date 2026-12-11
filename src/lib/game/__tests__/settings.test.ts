@@ -55,6 +55,14 @@ describe("settings", () => {
       designatedImpostor: 1,
     });
     expect(DEFAULT_SCORING.oracle).toEqual({ win: 2, loss: -2 });
+    expect(DEFAULT_SCORING.neophyte).toEqual({ win: 2, loss: -2 });
+    expect(DEFAULT_SCORING.mime).toEqual({ win: 2, loss: -2 });
+    expect(DEFAULT_SCORING.thief).toEqual({
+      win: 2,
+      loss: -2,
+      topKills: 1,
+      fewestDamage: 1,
+    });
     expect(DEFAULT_SCORING.chatterbox).toEqual({
       win: 2,
       loss: -2,

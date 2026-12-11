@@ -26,6 +26,9 @@ export const DEFAULT_SCORING: ScoringScale = {
   droid: { win: 2, loss: -2, ruleRespected: 1 },
   swindler: { win: 2, loss: -3, designatedImpostor: 1 },
   oracle: { win: 2, loss: -2 },
+  neophyte: { win: 2, loss: -2 },
+  mime: { win: 2, loss: -2 },
+  thief: { win: 2, loss: -2, topKills: 1, fewestDamage: 1 },
   chatterbox: {
     win: 2,
     loss: -2,
@@ -139,6 +142,20 @@ export const scoringScaleSchema = z
     oracle: z
       .object({ win: pts(d.oracle.win), loss: pts(d.oracle.loss) })
       .prefault({}),
+    neophyte: z
+      .object({ win: pts(d.neophyte.win), loss: pts(d.neophyte.loss) })
+      .prefault({}),
+    mime: z
+      .object({ win: pts(d.mime.win), loss: pts(d.mime.loss) })
+      .prefault({}),
+    thief: z
+      .object({
+        win: pts(d.thief.win),
+        loss: pts(d.thief.loss),
+        topKills: pts(d.thief.topKills),
+        fewestDamage: pts(d.thief.fewestDamage),
+      })
+      .prefault({}),
     chatterbox: z
       .object({
         win: pts(d.chatterbox.win),
@@ -201,6 +218,18 @@ export function activeRolesOf(
   settings: Pick<RoomSettings, "gameMode" | "activeRoles">,
 ): RoleId[] {
   return settings.activeRoles[settings.gameMode];
+}
+
+/**
+ * The settings of the next round, in the mode the host picked for it
+ * (REGLES.md §2): the mode can change between two rounds, the role lists and
+ * every other setting stay.
+ */
+export function withGameMode(
+  settings: RoomSettings,
+  mode: GameMode,
+): RoomSettings {
+  return { ...settings, gameMode: mode };
 }
 
 /** Validates untrusted settings (e.g. a jsonb column or a form) and fills in defaults. */

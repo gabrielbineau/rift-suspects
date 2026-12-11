@@ -13,6 +13,9 @@ export const ROLE_IDS = [
   "swindler",
   "oracle",
   "chatterbox",
+  "neophyte",
+  "mime",
+  "thief",
 ] as const;
 export type RoleId = (typeof ROLE_IDS)[number];
 
@@ -86,6 +89,9 @@ export interface ScoringScale {
   droid: { win: number; loss: number; ruleRespected: number };
   swindler: { win: number; loss: number; designatedImpostor: number };
   oracle: { win: number; loss: number };
+  neophyte: { win: number; loss: number };
+  mime: { win: number; loss: number };
+  thief: { win: number; loss: number; topKills: number; fewestDamage: number };
   /** Words placed, out of the words received (only when nobody spotted him). */
   chatterbox: {
     win: number;
@@ -169,6 +175,7 @@ export const SCORE_LINE_KEYS = [
   "topAssists",
   "topKills",
   "topDeaths",
+  "fewestDamage",
   "goodTiming",
   "ruleRespected",
   "wordsUnder25",

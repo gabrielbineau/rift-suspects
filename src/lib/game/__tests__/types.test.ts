@@ -3,9 +3,9 @@ import { PHASES, ROLE_IDS, ROOM_FORMATS, TEAM_IDS } from "../types";
 import { GameError, InvalidTransitionError } from "../errors";
 
 describe("types", () => {
-  it("lists the 9 roles (7 from Among Legends + 2 house roles)", () => {
-    expect(ROLE_IDS).toHaveLength(9);
-    expect(new Set(ROLE_IDS).size).toBe(9);
+  it("lists the 12 roles (7 from Among Legends + 5 house roles)", () => {
+    expect(ROLE_IDS).toHaveLength(12);
+    expect(new Set(ROLE_IDS).size).toBe(12);
   });
 
   it("has two teams and two room formats", () => {

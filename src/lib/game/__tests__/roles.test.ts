@@ -32,11 +32,17 @@ describe("roles (§3)", () => {
     expect([...DEFAULT_ACTIVE_ROLES.aram].sort()).toEqual(amongLegends);
   });
 
-  it("disables the 2 house roles (Oracle, Bavard) by default", () => {
-    expect(ROLES.oracle.origin).toBe("house");
-    expect(ROLES.oracle.enabledByDefault).toBe(false);
-    expect(ROLES.chatterbox.origin).toBe("house");
-    expect(ROLES.chatterbox.enabledByDefault).toBe(false);
+  it("disables the 5 house roles (Oracle, Bavard, Néophyte, Mime, Voleur) by default", () => {
+    for (const id of [
+      "oracle",
+      "chatterbox",
+      "neophyte",
+      "mime",
+      "thief",
+    ] as const) {
+      expect(ROLES[id].origin).toBe("house");
+      expect(ROLES[id].enabledByDefault).toBe(false);
+    }
   });
 
   it("declares the secret info each role receives", () => {
@@ -50,6 +56,9 @@ describe("roles (§3)", () => {
       "superhero",
       "serpentine",
       "swindler",
+      "neophyte",
+      "mime",
+      "thief",
     ] as const) {
       expect(ROLES[id].secretInfo).toBe("none");
     }

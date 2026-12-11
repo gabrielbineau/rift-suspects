@@ -4,6 +4,8 @@ import {
   leadersByTeam,
   statsInputSchema,
   teamLeaders,
+  teamTrailers,
+  trailersByTeam,
 } from "../stats";
 import type { PlayerStats } from "../types";
 
@@ -88,6 +90,55 @@ describe("leadersByTeam (§5)", () => {
     );
     expect(leaders.A.kills).toEqual(["a1"]);
     expect(leaders.B.kills).toEqual([]);
+  });
+});
+
+describe("teamTrailers (§5: the Voleur's fewest damage)", () => {
+  it("finds the last of the team for each stat", () => {
+    const trailers = teamTrailers([
+      s("anna", 10, 2, 3, 20000),
+      s("bilal", 2, 9, 15, 12000),
+      s("chloe", 5, 4, 7, 31000),
+    ]);
+    expect(trailers.damage).toEqual(["bilal"]);
+    expect(trailers.kills).toEqual(["bilal"]);
+    expect(trailers.deaths).toEqual(["anna"]);
+  });
+
+  it("counts every tied player as last, even at 0", () => {
+    const trailers = teamTrailers([
+      s("anna", 3, 0, 0, 0),
+      s("bilal", 1, 0, 0, 0),
+      s("chloe", 2, 0, 0, 5000),
+    ]);
+    expect(trailers.damage).toEqual(["anna", "bilal"]);
+  });
+
+  it("has nobody last when no stats were entered", () => {
+    expect(teamTrailers([]).damage).toEqual([]);
+  });
+});
+
+describe("trailersByTeam (§5)", () => {
+  it("ranks each team of the room separately, room players only", () => {
+    const trailers = trailersByTeam(
+      [
+        { playerId: "a1", team: "A" },
+        { playerId: "a2", team: "A" },
+        { playerId: "b1", team: "B" },
+        { playerId: "b2", team: "B" },
+      ],
+      [
+        s("a1", 0, 0, 0, 100),
+        s("a2", 0, 0, 0, 200),
+        s("b1", 0, 0, 0, 900),
+        s("b2", 0, 0, 0, 300),
+        s("stranger", 0, 0, 0, 1),
+      ],
+    );
+    // b2 dealt more than a1, but is still last of team B.
+    expect(trailers.A.damage).toEqual(["a1"]);
+    expect(trailers.B.damage).toEqual(["b2"]);
   });
 });
 

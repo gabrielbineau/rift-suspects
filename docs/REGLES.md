@@ -41,9 +41,10 @@ L'hôte choisit aussi, dans le lobby, le type de partie LoL jouée :
 | **Draft** *(par défaut)* | Faille de l'invocateur, en partie normale ou classée. |
 | **ARAM** | Abîme hurlant : une seule voie, champions aléatoires. |
 
-- Chaque mode a **sa propre liste de rôles actifs**, que l'hôte règle à part : passer d'un mode à l'autre ne perd pas les choix faits pour l'autre mode. Par défaut, les rôles d'Among Legends sont actifs dans les deux modes. Pour l'instant, tous les rôles existent dans les deux modes.
+- Chaque mode a **sa propre liste de rôles actifs**, que l'hôte règle à part : passer d'un mode à l'autre ne perd pas les choix faits pour l'autre mode. Par défaut, les rôles d'Among Legends sont actifs dans les deux modes. Tous les rôles existent dans les deux modes, sauf le **Néophyte**, qui n'existe qu'en ARAM (il repose sur les augments).
 - Les **ordres du Droïde** dépendent du mode : certains n'ont de sens qu'en Draft (balises, voies, jungle…), d'autres qu'en ARAM, et beaucoup sont communs (voir §9).
-- Le mode s'applique à toute la partie (toutes les manches) et se change dans le lobby.
+- Le mode se choisit dans le lobby pour la 1re manche, puis **à chaque nouvelle manche** : sur l'écran des résultats, l'hôte choisit Draft ou ARAM avant d'appuyer sur « Manche suivante » (le mode de la manche précédente est proposé par défaut). Le lancement est bloqué si les rôles actifs du mode choisi ne suffisent pas à remplir les équipes.
+- Dans le lobby, la manche ne peut pas être lancée tant que l'hôte a des réglages modifiés mais pas enregistrés.
 
 ### Règles du lobby
 - Chaque joueur choisit son équipe (A ou B) en format 2 équipes. L'hôte peut déplacer les joueurs et équilibrer automatiquement.
@@ -77,6 +78,9 @@ L'hôte choisit aussi, dans le lobby, le type de partie LoL jouée :
 |---|---|---|
 | **Oracle** | Gagner la partie. | Connaît le **rôle exact d'un coéquipier**, tiré au hasard parmi ceux qui ne sont pas l'Imposteur. |
 | **Bavard** | Gagner la partie, en plaçant ses **mots secrets** dans le vocal sans se faire remarquer. | Reçoit un 1er mot avec son rôle, puis un **nouveau mot** à intervalle régulier pendant la partie (voir §4). En fin de partie, il coche les mots qu'il a placés. |
+| **Néophyte** *(ARAM seulement)* | Gagner la partie, en choisissant **systématiquement le pire augment** proposé. | Rien de plus. |
+| **Mime** | Gagner la partie, en achetant **uniquement des objets déjà construits** par un allié ou un ennemi. | Rien de plus. |
+| **Voleur** | Gagner la partie tout en étant celui de son équipe qui a le **plus de kills** et qui fait le **moins de dégâts**. | Rien de plus. |
 
 ### Distribution
 - La distribution se fait **par équipe**, de façon aléatoire et **côté serveur**. Aucun client ne doit pouvoir lire le rôle d'un autre joueur avant la révélation.
@@ -126,7 +130,7 @@ LOBBY → REVEAL → PLAYING → STATS → VOTING → SCORING → (REVEAL suivan
 
 ## 5. Infos de fin de partie (phase `STATS`)
 
-Ces infos servent à calculer les points du Super-héros, du Serpentin, du Double-face et du Bavard.
+Ces infos servent à calculer les points du Super-héros, du Serpentin, du Voleur, du Double-face et du Bavard.
 
 ### Par équipe
 - **Résultat** : Victoire ou Défaite. En format 2 équipes, une option « même partie » remplit automatiquement le résultat inverse pour l'autre équipe.
@@ -147,6 +151,7 @@ L'hôte voit toutes les saisies, peut les corriger et valide.
 ### Calcul des « premiers »
 - Les classements (**plus de kills**, **plus d'assists**, **plus de morts**, **plus de dégâts**) se font **à l'intérieur de chaque équipe du salon**, entre joueurs du salon uniquement. Les inconnus sont ignorés.
 - En cas d'**égalité**, tous les joueurs à égalité sont considérés comme premiers, y compris quand tout le monde est à 0.
+- Le Voleur est aussi classé sur le **moins de dégâts**, avec les mêmes règles : à l'intérieur de son équipe, et en cas d'égalité tous les joueurs à égalité sont considérés comme les derniers. Un joueur qui n'a rien saisi compte 0 dégât (voir *Validation*).
 
 ### Mode final du Double-face
 `mode_final = mode_départ` inversé `floor(durée / intervalle)` fois, l'intervalle étant celui réglé par l'hôte (7 min par défaut).
@@ -197,6 +202,9 @@ Barème repris d'Among Legends. Toutes les valeurs sont configurables dans les r
 | **Droïde** | **+2** | **−2** | +1 consigne respectée (considérée comme toujours acquise) |
 | **Escroc** | **+2** | **−3** | +1 par coéquipier qui l'a désigné Imposteur |
 | **Oracle** *(maison)* | **+2** | **−2** | — |
+| **Néophyte** *(maison, ARAM)* | **+2** | **−2** | — |
+| **Mime** *(maison)* | **+2** | **−2** | — |
+| **Voleur** *(maison)* | **+2** | **−2** | +1 plus de kills · +1 moins de dégâts |
 | **Bavard** *(maison)* | **+2** | **−2** | Selon la part de mots placés, **s'il n'a été repéré par personne** (voir ci-dessous) : **−2** moins de 25 % · **−1** de 25 % à moins de 50 % · **+1** de 50 % à 75 % · **+2** plus de 75 % |
 
 > **Mots du Bavard** : pendant la saisie des stats, le Bavard coche, sur son écran, les mots qu'il a vraiment placés dans le vocal (déclaratif). Un mot non coché compte comme non dit. La part de mots placés est *mots cochés / mots reçus pendant la partie*, son 1er mot compris. S'il a été **repéré**, c'est-à-dire si au moins un coéquipier lui a attribué le rôle Bavard, il n'a ni bonus ni malus de mots (un vote absent ne compte pas comme repéré) ; ses points de victoire ou de défaite et les règles universelles s'appliquent toujours. Exemple : 3 mots placés sur 4 reçus (75 %), personne ne l'a repéré → **+1**.

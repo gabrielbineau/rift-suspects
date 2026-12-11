@@ -2,7 +2,12 @@ import { z } from "zod";
 import { wordsBracket } from "./chatterbox";
 import { finalMode, twoFaceSwitchSeconds } from "./double-face";
 import { MissingTeamResultError } from "./errors";
-import { leadersByTeam, type StatKey, type TeamLeaders } from "./stats";
+import {
+  leadersByTeam,
+  trailersByTeam,
+  type StatKey,
+  type TeamLeaders,
+} from "./stats";
 import {
   SCORE_LINE_KEYS,
   type ChatterboxWords,
@@ -38,6 +43,7 @@ export function scoreRound(
 ): RoundScore[] {
   const tallies = tallyVotes(roles, guesses);
   const leaders = leadersByTeam(roles, stats);
+  const trailers = trailersByTeam(roles, stats);
   const checks = countedRuleChecks(roles, guesses, ruleChecks);
 
   return roles.map((self) => {
@@ -52,6 +58,7 @@ export function scoreRound(
         tally,
         result,
         leaders: leaders[self.team],
+        trailers: trailers[self.team],
         words: chatterboxWords.find((w) => w.playerId === self.playerId),
         ruleRespected:
           !settings.votedRuleChecks ||
@@ -101,13 +108,24 @@ interface RoleContext {
   tally: VoteTally;
   result: TeamResult;
   leaders: TeamLeaders;
+  /** Last of the team for each stat (the Voleur's fewest damage). */
+  trailers: TeamLeaders;
   ruleRespected: boolean;
   settings: RoomSettings;
   words: ChatterboxWords | undefined;
 }
 
 function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
-  const { self, tally, result, leaders, ruleRespected, settings, words } = ctx;
+  const {
+    self,
+    tally,
+    result,
+    leaders,
+    trailers,
+    ruleRespected,
+    settings,
+    words,
+  } = ctx;
   const won = result.outcome === "win";
   const outcome = (scale: { win: number; loss: number }) =>
     won ? line("win", 1, scale.win) : line("loss", 1, scale.loss);
@@ -115,6 +133,8 @@ function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
     line(key, leaders[stat].includes(self.playerId) ? 1 : 0, points);
   const rule = (points: number) =>
     line("ruleRespected", ruleRespected ? 1 : 0, points);
+  const bottom = (key: ScoreLineKey, stat: StatKey, points: number) =>
+    line(key, trailers[stat].includes(self.playerId) ? 1 : 0, points);
   const s = settings.scoring;
 
   switch (self.role) {
@@ -139,6 +159,12 @@ function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
         outcome(s.serpentine),
         top("topDamage", "damage", s.serpentine.topDamage),
         top("topDeaths", "deaths", s.serpentine.topDeaths),
+      ];
+    case "thief":
+      return [
+        outcome(s.thief),
+        top("topKills", "kills", s.thief.topKills),
+        bottom("fewestDamage", "damage", s.thief.fewestDamage),
       ];
     case "twoFace": {
       if (self.secret?.kind !== "twoFace")
@@ -186,6 +212,10 @@ function roleLines(ctx: RoleContext): (ScoreLine | null)[] {
       ];
     case "oracle":
       return [outcome(s.oracle)];
+    case "neophyte":
+      return [outcome(s.neophyte)];
+    case "mime":
+      return [outcome(s.mime)];
   }
 }
 

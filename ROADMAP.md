@@ -227,6 +227,17 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 
 ---
 
+## Phase 14 — Retours de partie : nouveaux rôles et mode par manche
+
+- [x] Rôle maison **Néophyte**, ARAM seulement (`modes: ["aram"]` dans `roles.ts`) : +2 / −2. Migration `0007`. Tests
+- [x] Rôles maison **Mime** (+2 / −2) et **Voleur** (+2 / −2, +1 plus de kills, +1 moins de dégâts), dans les deux modes. Classement « moins de » par équipe (`teamTrailers`) dans `stats.ts`. Migration `0008`. Tests
+- [x] Mode Draft / ARAM choisi à nouveau avant chaque manche, sur l'écran des résultats (`startRound(code, mode)`, `withGameMode`). Test e2e
+- [x] Lobby : lancement bloqué tant que l'hôte a des réglages non enregistrés (cause d'ordres Draft reçus en ARAM)
+- [x] REGLES.md §2, §3, §5 et §7
+- [x] Appliquer les migrations `0007` et `0008` sur la prod, puis déployer
+
+---
+
 ## Idées pour une v2 (ne pas commencer avant la v1)
 
 - Récupération automatique du résultat, de la durée et des stats via l'**API Riot** (nécessite une clé de production approuvée par Riot)

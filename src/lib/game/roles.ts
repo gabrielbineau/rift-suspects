@@ -19,11 +19,12 @@ export interface RoleDefinition {
   origin: "amongLegends" | "house";
   enabledByDefault: boolean;
   secretInfo: SecretInfoKind;
-  /** Modes the role exists in (every role exists in both for now). */
+  /** Modes the role exists in: both by default, the Néophyte in ARAM only. */
   modes: readonly GameMode[];
 }
 
-type RoleMeta = Pick<RoleDefinition, "origin" | "secretInfo">;
+type RoleMeta = Pick<RoleDefinition, "origin" | "secretInfo"> &
+  Partial<Pick<RoleDefinition, "modes">>;
 
 const META: Record<RoleId, RoleMeta> = {
   impostor: { origin: "amongLegends", secretInfo: "none" },
@@ -35,6 +36,10 @@ const META: Record<RoleId, RoleMeta> = {
   swindler: { origin: "amongLegends", secretInfo: "none" },
   oracle: { origin: "house", secretInfo: "oracleVision" },
   chatterbox: { origin: "house", secretInfo: "secretWord" },
+  // ARAM only: the role is about the augments, which Draft does not have.
+  neophyte: { origin: "house", secretInfo: "none", modes: ["aram"] },
+  mime: { origin: "house", secretInfo: "none" },
+  thief: { origin: "house", secretInfo: "none" },
 };
 
 export const ROLES: Readonly<Record<RoleId, RoleDefinition>> =
@@ -46,7 +51,7 @@ export const ROLES: Readonly<Record<RoleId, RoleDefinition>> =
         ...fr.roles[id],
         ...META[id],
         enabledByDefault: META[id].origin === "amongLegends",
-        modes: GAME_MODES as readonly GameMode[],
+        modes: META[id].modes ?? (GAME_MODES as readonly GameMode[]),
       },
     ]),
   ) as Record<RoleId, RoleDefinition>;

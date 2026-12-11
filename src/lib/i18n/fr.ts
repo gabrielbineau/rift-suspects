@@ -74,6 +74,25 @@ export const fr = {
       description:
         "Tu connais le rôle exact d'un coéquipier (jamais l'Imposteur).",
     },
+    neophyte: {
+      name: "Néophyte",
+      objective: "Gagner la partie en choisissant les pires augments.",
+      description: "Choisis systématiquement le pire augment possible.",
+    },
+    mime: {
+      name: "Mime",
+      objective:
+        "Gagner la partie en achetant uniquement des objets déjà construits par un allié ou un ennemi.",
+      description:
+        "Avant chaque achat, regarde les inventaires : tu ne peux copier que ce que quelqu'un a déjà terminé.",
+    },
+    thief: {
+      name: "Voleur",
+      objective:
+        "Gagner la partie en ayant le plus de kills et le moins de dégâts de ton équipe.",
+      description:
+        "Laisse les autres faire le travail et vole les kills au dernier moment.",
+    },
     chatterbox: {
       name: "Bavard",
       objective:
@@ -96,6 +115,7 @@ export const fr = {
     topAssists: "Plus d'assists de l'équipe",
     topKills: "Plus de kills de l'équipe",
     topDeaths: "Plus de morts de l'équipe",
+    fewestDamage: "Moins de dégâts de l'équipe",
     goodTiming: "Bon timing",
     ruleRespected: "Consigne respectée",
     wordsUnder25: "Mots placés : moins de 25 %",
@@ -235,6 +255,8 @@ export const fr = {
     rolesStatus: (needed: number, available: number) =>
       `Rôles actifs (hors Imposteur) : ${available}, il en faut au moins ${needed} ✖`,
     start: "Lancer la manche",
+    unsavedSettings:
+      "Réglages modifiés mais pas enregistrés : enregistre-les avant de lancer la manche.",
     waitingForHost: "En attente du lancement par l'hôte…",
     shareHint: "Partage le code ou le lien à tes amis pour qu'ils rejoignent.",
   },
@@ -409,6 +431,7 @@ export const fr = {
     ranking: "Classement général",
     total: (points: number) => `${points} pt${Math.abs(points) > 1 ? "s" : ""}`,
     nextRound: "Manche suivante",
+    nextRoundMode: "Mode de la manche suivante",
     finish: "Terminer la partie",
     finishConfirm: "Terminer la partie maintenant ?",
     lastRound: "C'était la dernière manche.",

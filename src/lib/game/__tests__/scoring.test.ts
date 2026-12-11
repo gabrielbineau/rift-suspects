@@ -520,6 +520,124 @@ describe("Oracle (§7)", () => {
   });
 });
 
+describe("Néophyte (§7)", () => {
+  it("+2 on a win, −2 on a loss, no bonus", () => {
+    const win = scoreOf(teamWith("neophyte"), { outcome: "win" });
+    expect(pts(win, "win")).toBe(2);
+    expect(win.breakdown.map((l) => l.key)).toEqual(["undiscovered", "win"]);
+    const loss = scoreOf(teamWith("neophyte"), { outcome: "loss" });
+    expect(pts(loss, "loss")).toBe(-2);
+    expect(loss.breakdown.map((l) => l.key)).toEqual(["undiscovered", "loss"]);
+  });
+
+  it("follows the universal rules: −1 per teammate who found him", () => {
+    const score = scoreOf(teamWith("neophyte"), {
+      guesses: [g("t1", "me", "neophyte"), g("t2", "me", "superhero")],
+    });
+    expect(pts(score, "discovered")).toBe(-1);
+    expect(pts(score, "undiscovered")).toBe(2);
+  });
+
+  it("uses the scale of the room settings", () => {
+    const settings = parseSettings({
+      scoring: { neophyte: { win: 5, loss: -7 } },
+    });
+    expect(pts(scoreOf(teamWith("neophyte"), { settings }), "win")).toBe(5);
+    expect(
+      pts(
+        scoreOf(teamWith("neophyte"), { settings, outcome: "loss" }),
+        "loss",
+      ),
+    ).toBe(-7);
+  });
+});
+
+describe("Mime (§7)", () => {
+  it("+2 on a win, −2 on a loss, no bonus", () => {
+    const win = scoreOf(teamWith("mime"), { outcome: "win" });
+    expect(pts(win, "win")).toBe(2);
+    expect(win.breakdown.map((l) => l.key)).toEqual(["undiscovered", "win"]);
+    const loss = scoreOf(teamWith("mime"), { outcome: "loss" });
+    expect(pts(loss, "loss")).toBe(-2);
+    expect(loss.breakdown.map((l) => l.key)).toEqual(["undiscovered", "loss"]);
+  });
+
+  it("gets no stat bonus, even when leading every stat", () => {
+    const score = scoreOf(teamWith("mime"), {
+      stats: [st("me", 20, 20, 20, 90000), st("t1", 1, 1, 1, 1)],
+    });
+    expect(score.breakdown.map((l) => l.key)).toEqual(["undiscovered", "win"]);
+  });
+});
+
+describe("Voleur (§7)", () => {
+  /** "me" has the most kills and the fewest damage of the team. */
+  const thiefStats = [
+    st("me", 9, 1, 0, 3000),
+    st("t1", 2, 3, 4, 15000),
+    st("t2", 4, 2, 6, 22000),
+    st("t3", 1, 5, 2, 9000),
+  ];
+
+  it("+2 on a win", () => {
+    expect(pts(scoreOf(teamWith("thief"), { outcome: "win" }), "win")).toBe(2);
+  });
+
+  it("−2 on a loss", () => {
+    expect(
+      pts(scoreOf(teamWith("thief"), { outcome: "loss" }), "loss"),
+    ).toBe(-2);
+  });
+
+  it("+1 most kills and +1 fewest damage of the team, cumulated", () => {
+    const score = scoreOf(teamWith("thief"), { stats: thiefStats });
+    expect(pts(score, "topKills")).toBe(1);
+    expect(pts(score, "fewestDamage")).toBe(1);
+    expect(score.points).toBe(3 + 2 + 1 + 1); // undiscovered ×3, win, bonuses
+  });
+
+  it("+1 most kills only, when a teammate dealt less damage", () => {
+    const score = scoreOf(teamWith("thief"), {
+      stats: [st("me", 9, 0, 0, 3000), st("t1", 1, 0, 0, 500)],
+    });
+    expect(pts(score, "topKills")).toBe(1);
+    expect(has(score, "fewestDamage")).toBe(false);
+  });
+
+  it("+1 fewest damage only, when a teammate has more kills", () => {
+    const score = scoreOf(teamWith("thief"), {
+      stats: [st("me", 2, 0, 0, 3000), st("t1", 8, 0, 0, 20000)],
+    });
+    expect(has(score, "topKills")).toBe(false);
+    expect(pts(score, "fewestDamage")).toBe(1);
+  });
+
+  it("ties count: tied for the fewest damage still gets the bonus", () => {
+    const score = scoreOf(teamWith("thief"), {
+      stats: [st("me", 0, 0, 0, 4000), st("t1", 3, 0, 0, 4000)],
+    });
+    expect(pts(score, "fewestDamage")).toBe(1);
+  });
+
+  it("gets no Serpentin bonus (most damage, most deaths)", () => {
+    const score = scoreOf(teamWith("thief"), {
+      stats: [st("me", 0, 15, 0, 90000), st("t1", 1, 1, 1, 10)],
+    });
+    expect(has(score, "topDamage")).toBe(false);
+    expect(has(score, "topDeaths")).toBe(false);
+    expect(has(score, "fewestDamage")).toBe(false);
+  });
+
+  it("uses the scale of the room settings", () => {
+    const settings = parseSettings({
+      scoring: { thief: { topKills: 3, fewestDamage: 4 } },
+    });
+    const score = scoreOf(teamWith("thief"), { stats: thiefStats, settings });
+    expect(pts(score, "topKills")).toBe(3);
+    expect(pts(score, "fewestDamage")).toBe(4);
+  });
+});
+
 // ---------- example and settings ----------
 
 describe("example of §7", () => {
