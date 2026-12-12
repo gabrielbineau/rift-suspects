@@ -173,34 +173,40 @@ export function SettingsPanel({
           {rolesOfMode(draft.gameMode).map((role) => {
             const required = ROLES[role].requires;
             const blocked = !hasRequiredRole(role, modeRoles);
+            const requiresId = `role-requires-${role}`;
+            // The requirement is a description, not part of the checkbox name.
             return (
-              <label
+              <div
                 key={role}
-                className={`flex items-start gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm ${blocked ? "opacity-50" : ""}`}
+                className={`flex flex-col rounded-lg bg-white/5 px-3 py-2 text-sm ${blocked ? "opacity-50" : ""}`}
               >
-                <input
-                  type="checkbox"
-                  className="mt-0.5 accent-rift-500"
-                  checked={modeRoles.includes(role)}
-                  disabled={blocked}
-                  onChange={(e) => toggleRole(role, e.target.checked)}
-                />
-                <span>
-                  <span className="font-medium">{ROLES[role].name}</span>
-                  {required !== null && (
-                    <span className="text-xs text-ink-400">
-                      {" "}
-                      ({fr.settings.requires(ROLES[required].name)})
-                    </span>
-                  )}
-                  {ROLES[role].origin === "house" && (
-                    <span className="text-xs text-amber-300">
-                      {" "}
-                      {fr.settings.houseRole}
-                    </span>
-                  )}
-                </span>
-              </label>
+                <label className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 accent-rift-500"
+                    checked={modeRoles.includes(role)}
+                    disabled={blocked}
+                    aria-describedby={
+                      required !== null ? requiresId : undefined
+                    }
+                    onChange={(e) => toggleRole(role, e.target.checked)}
+                  />
+                  <span>
+                    <span className="font-medium">{ROLES[role].name}</span>
+                    {ROLES[role].origin === "house" && (
+                      <span className="text-xs text-amber-300">
+                        {" "}
+                        {fr.settings.houseRole}
+                      </span>
+                    )}
+                  </span>
+                </label>
+                {required !== null && (
+                  <span id={requiresId} className="pl-6 text-xs text-ink-400">
+                    {fr.settings.requires(ROLES[required].name)}
+                  </span>
+                )}
+              </div>
             );
           })}
         </div>
