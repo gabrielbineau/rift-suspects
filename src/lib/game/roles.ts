@@ -22,10 +22,12 @@ export interface RoleDefinition {
   secretInfo: SecretInfoKind;
   /** Modes the role exists in: both by default, the Néophyte in ARAM only. */
   modes: readonly GameMode[];
+  /** Role that must be active for this one to be: the Escroc needs the Impostor. */
+  requires: RoleId | null;
 }
 
 type RoleMeta = Pick<RoleDefinition, "origin" | "secretInfo"> &
-  Partial<Pick<RoleDefinition, "modes">>;
+  Partial<Pick<RoleDefinition, "modes" | "requires">>;
 
 const META: Record<RoleId, RoleMeta> = {
   impostor: { origin: "amongLegends", secretInfo: "none" },
@@ -34,7 +36,12 @@ const META: Record<RoleId, RoleMeta> = {
   droid: { origin: "amongLegends", secretInfo: "droidOrders" },
   twoFace: { origin: "amongLegends", secretInfo: "twoFaceMode" },
   romeo: { origin: "amongLegends", secretInfo: "soulmate" },
-  swindler: { origin: "amongLegends", secretInfo: "none" },
+  // Scored on Impostor votes: pointless in a round without Impostor.
+  swindler: {
+    origin: "amongLegends",
+    secretInfo: "none",
+    requires: "impostor",
+  },
   oracle: { origin: "house", secretInfo: "oracleVision" },
   chatterbox: { origin: "house", secretInfo: "secretWord" },
   // ARAM only: the role is about the augments, which Draft does not have.
@@ -54,6 +61,7 @@ export const ROLES: Readonly<Record<RoleId, RoleDefinition>> =
         ...META[id],
         enabledByDefault: META[id].origin === "amongLegends",
         modes: META[id].modes ?? (GAME_MODES as readonly GameMode[]),
+        requires: META[id].requires ?? null,
       },
     ]),
   ) as Record<RoleId, RoleDefinition>;
@@ -71,8 +79,20 @@ export const DEFAULT_ACTIVE_ROLES: Readonly<
   aram: rolesOfMode("aram").filter((id) => ROLES[id].enabledByDefault),
 };
 
-/** The Impostor is always in play: it cannot be turned off. */
-export const MANDATORY_ROLE: RoleId = "impostor";
+/**
+ * The Impostor: optional, but when active every team gets 1 (or 2) of them,
+ * dealt apart from the other roles (REGLES.md §3).
+ */
+export const IMPOSTOR_ROLE: RoleId = "impostor";
+
+/** Whether a role can be active with these active roles: its required role is there. */
+export function hasRequiredRole(
+  role: RoleId,
+  activeRoles: readonly RoleId[],
+): boolean {
+  const required = ROLES[role].requires;
+  return required === null || activeRoles.includes(required);
+}
 
 /**
  * Roles whose rule ("consigne") can be put to a team vote. The Bavard is not

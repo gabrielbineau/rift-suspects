@@ -237,6 +237,7 @@ Décisions prises suite aux retours (à reporter dans [REGLES.md](docs/REGLES.md
 - [x] Appliquer les migrations `0007` et `0008` sur la prod, puis déployer
 - [x] Rôle maison **Bipolaire** (+2 / −2), dans les deux modes : comportement de départ et changements (écart aléatoire réglable, 5 à 7 min) tirés à la distribution dans son info secrète (`bipolar.ts`), affichage en jeu et alerte secrète. Migration `0009`. Tests
 - [x] Appliquer la migration `0009` sur la prod, puis déployer
+- [x] Imposteur désactivable (l'Escroc n'est cochable qu'avec l'Imposteur, `requires` dans `roles.ts`) et option **rôles en double** (`duplicateRoles` : tirage avec remise hors Imposteur, nombre d'Imposteurs fixe). REGLES.md §3. Tests
 
 ---
 

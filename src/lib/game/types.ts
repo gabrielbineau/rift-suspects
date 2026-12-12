@@ -122,6 +122,8 @@ export interface RoomSettings {
   activeRoles: Record<GameMode, RoleId[]>;
   /** 2 only applies to teams of 5 players; smaller teams always get 1. */
   impostorsPerTeam: 1 | 2;
+  /** Several players of a team may get the same non-impostor role (REGLES.md §3). */
+  duplicateRoles: boolean;
   rounds: number;
   /** The debate happens during the vote: there is no separate debate phase. */
   votingSeconds: number;

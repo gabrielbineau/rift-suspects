@@ -141,10 +141,25 @@ describe("settings", () => {
     ).toThrow();
   });
 
-  it("requires the Impostor among the active roles", () => {
+  it("lets the host turn the Impostor off", () => {
+    expect(
+      parseSettings({ activeRoles: ["superhero", "romeo"] }).activeRoles.draft,
+    ).toEqual(["superhero", "romeo"]);
+  });
+
+  it("rejects the Escroc without the Impostor", () => {
     expect(() =>
-      parseSettings({ activeRoles: ["superhero", "romeo"] }),
-    ).toThrow();
+      parseSettings({ activeRoles: ["superhero", "swindler"] }),
+    ).toThrow(/roleRequirementMissing/);
+    expect(
+      parseSettings({ activeRoles: ["impostor", "swindler"] }).activeRoles.aram,
+    ).toEqual(["impostor", "swindler"]);
+  });
+
+  it("turns duplicate roles off by default", () => {
+    expect(DEFAULT_SETTINGS.duplicateRoles).toBe(false);
+    expect(parseSettings({}).duplicateRoles).toBe(false);
+    expect(parseSettings({ duplicateRoles: true }).duplicateRoles).toBe(true);
   });
 
   it("rejects unknown or duplicate roles", () => {

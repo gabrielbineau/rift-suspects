@@ -8,7 +8,8 @@ import { Card } from "@/components/ui/Card";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import {
   DEFAULT_SCORING,
-  MANDATORY_ROLE,
+  hasRequiredRole,
+  IMPOSTOR_ROLE,
   ROLE_IDS,
   ROLES,
   rolesOfMode,
@@ -101,8 +102,7 @@ export function SettingsPanel({
   const parsed = roomSettingsSchema.safeParse(draft);
   const droidRangeInvalid =
     draft.droidOrderMinMinutes > draft.droidOrderMaxMinutes;
-  const bipolarRangeInvalid =
-    draft.bipolarMinMinutes > draft.bipolarMaxMinutes;
+  const bipolarRangeInvalid = draft.bipolarMinMinutes > draft.bipolarMaxMinutes;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
@@ -122,12 +122,15 @@ export function SettingsPanel({
 
   // The roles of the chosen mode: each mode keeps its own list.
   const modeRoles = draft.activeRoles[draft.gameMode];
+  const impostorActive = modeRoles.includes(IMPOSTOR_ROLE);
   function toggleRole(role: RoleId, on: boolean) {
+    const toggled = rolesOfMode(draft.gameMode).filter((r) =>
+      r === role ? on : modeRoles.includes(r),
+    );
     set("activeRoles", {
       ...draft.activeRoles,
-      [draft.gameMode]: rolesOfMode(draft.gameMode).filter((r) =>
-        r === role ? on : modeRoles.includes(r),
-      ),
+      // Turning a role off also turns off the roles that need it (the Escroc).
+      [draft.gameMode]: toggled.filter((r) => hasRequiredRole(r, toggled)),
     });
   }
 
@@ -167,35 +170,39 @@ export function SettingsPanel({
           {fr.settings.rolesOfMode(fr.gameModes[draft.gameMode].label)}
         </legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {rolesOfMode(draft.gameMode).map((role) => (
-            <label
-              key={role}
-              className="flex items-start gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm"
-            >
-              <input
-                type="checkbox"
-                className="mt-0.5 accent-rift-500"
-                checked={modeRoles.includes(role)}
-                disabled={role === MANDATORY_ROLE}
-                onChange={(e) => toggleRole(role, e.target.checked)}
-              />
-              <span>
-                <span className="font-medium">{ROLES[role].name}</span>
-                {role === MANDATORY_ROLE && (
-                  <span className="text-xs text-ink-400">
-                    {" "}
-                    ({fr.settings.mandatory})
-                  </span>
-                )}
-                {ROLES[role].origin === "house" && (
-                  <span className="text-xs text-amber-300">
-                    {" "}
-                    {fr.settings.houseRole}
-                  </span>
-                )}
-              </span>
-            </label>
-          ))}
+          {rolesOfMode(draft.gameMode).map((role) => {
+            const required = ROLES[role].requires;
+            const blocked = !hasRequiredRole(role, modeRoles);
+            return (
+              <label
+                key={role}
+                className={`flex items-start gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm ${blocked ? "opacity-50" : ""}`}
+              >
+                <input
+                  type="checkbox"
+                  className="mt-0.5 accent-rift-500"
+                  checked={modeRoles.includes(role)}
+                  disabled={blocked}
+                  onChange={(e) => toggleRole(role, e.target.checked)}
+                />
+                <span>
+                  <span className="font-medium">{ROLES[role].name}</span>
+                  {required !== null && (
+                    <span className="text-xs text-ink-400">
+                      {" "}
+                      ({fr.settings.requires(ROLES[required].name)})
+                    </span>
+                  )}
+                  {ROLES[role].origin === "house" && (
+                    <span className="text-xs text-amber-300">
+                      {" "}
+                      {fr.settings.houseRole}
+                    </span>
+                  )}
+                </span>
+              </label>
+            );
+          })}
         </div>
       </fieldset>
 
@@ -207,11 +214,14 @@ export function SettingsPanel({
           <span className="text-ink-300">
             {fr.settings.impostors}
             <span className="block text-xs text-ink-400">
-              {fr.settings.impostorsHint}
+              {impostorActive
+                ? fr.settings.impostorsHint
+                : fr.settings.impostorsOff}
             </span>
           </span>
           <select
             id="impostors"
+            disabled={!impostorActive}
             value={draft.impostorsPerTeam}
             onChange={(e) =>
               set("impostorsPerTeam", e.target.value === "2" ? 2 : 1)
@@ -221,6 +231,20 @@ export function SettingsPanel({
             <option value="1">1</option>
             <option value="2">2</option>
           </select>
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 accent-rift-500"
+            checked={draft.duplicateRoles}
+            onChange={(e) => set("duplicateRoles", e.target.checked)}
+          />
+          <span>
+            {fr.settings.duplicateRoles}
+            <span className="block text-xs text-ink-400">
+              {fr.settings.duplicateRolesHint}
+            </span>
+          </span>
         </label>
         <NumberField
           id="rounds"

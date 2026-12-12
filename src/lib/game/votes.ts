@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { InvalidVoteError } from "./errors";
-import { MANDATORY_ROLE, RULE_CHECKED_ROLES } from "./roles";
+import { IMPOSTOR_ROLE, RULE_CHECKED_ROLES } from "./roles";
 import {
   ROLE_IDS,
   type RoleAssignment,
@@ -108,7 +108,7 @@ export function tallyVotes(
       .filter((t) => guessOf(t.playerId) === self.role)
       .map((t) => t.playerId);
     const designatedImpostorBy = teammates
-      .filter((t) => guessOf(t.playerId) === MANDATORY_ROLE)
+      .filter((t) => guessOf(t.playerId) === IMPOSTOR_ROLE)
       .map((t) => t.playerId);
     const correctGuesses = given.filter(
       (g) => byId.get(g.targetId)?.role === g.guessedRole,
@@ -181,7 +181,8 @@ export function validateRuleChecks(input: {
       ? guesses
           .filter(
             (g) =>
-              g.voterId === voterId && RULE_CHECKED_ROLES.includes(g.guessedRole),
+              g.voterId === voterId &&
+              RULE_CHECKED_ROLES.includes(g.guessedRole),
           )
           .map((g) => g.targetId)
       : [],

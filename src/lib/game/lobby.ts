@@ -1,7 +1,5 @@
-import { requiredRoles } from "./assign";
+import { nonImpostorRoles, requiredRoles } from "./assign";
 import { randomInt, type Rng } from "./random";
-import { MANDATORY_ROLE } from "./roles";
-import { activeRolesOf } from "./settings";
 import {
   groupByTeam,
   TEAM_MAX_PLAYERS,
@@ -93,9 +91,7 @@ export function lobbyStatus(
   });
   const strayPlayers = players.filter((p) => !inPlay.includes(p.team)).length;
   const needed = requiredRoles(players, settings);
-  const available = activeRolesOf(settings).filter(
-    (r) => r !== MANDATORY_ROLE,
-  ).length;
+  const available = nonImpostorRoles(settings).length;
   const roles = { needed, available, valid: available >= needed };
   return {
     teams,

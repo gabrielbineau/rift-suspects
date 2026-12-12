@@ -234,6 +234,137 @@ describe("assignRoles: not enough roles (§3)", () => {
   });
 });
 
+describe("assignRoles: Impostor turned off (§3)", () => {
+  const active: RoleId[] = [
+    "superhero",
+    "serpentine",
+    "romeo",
+    "droid",
+    "mime",
+  ];
+
+  it("deals no Impostor when the host turned it off", () => {
+    const duo = [...makeTeam("A", ids("a", 5)), ...makeTeam("B", ids("b", 3))];
+    for (let seed = 0; seed < 50; seed++) {
+      const result = assignRoles(
+        duo,
+        settings({
+          format: "duo",
+          impostorsPerTeam: 2,
+          activeRoles: both(active),
+        }),
+        seededRng(seed),
+      );
+      expect(rolesOf(result)).not.toContain("impostor");
+      for (const team of ["A", "B"] as const) {
+        const roles = rolesOf(byTeam(result, team));
+        expect(new Set(roles).size).toBe(roles.length);
+      }
+    }
+  });
+
+  it("needs a non-impostor role for every player then", () => {
+    const five = makeTeam("A", ids("a", 5));
+    expect(requiredRoles(five, settings({ activeRoles: both(active) }))).toBe(
+      5,
+    );
+    expect(() =>
+      assignRoles(
+        five,
+        settings({
+          activeRoles: both(["superhero", "romeo", "droid", "mime"]),
+        }),
+        seededRng(1),
+      ),
+    ).toThrow(NotEnoughRolesError);
+  });
+});
+
+describe("assignRoles: duplicate roles option (§3)", () => {
+  const five = makeTeam("A", ids("a", 5));
+
+  it("still deals the Impostor count, and draws the others with repeats", () => {
+    const s = settings({
+      duplicateRoles: true,
+      impostorsPerTeam: 2,
+      activeRoles: both(["impostor", "superhero", "romeo"]),
+    });
+    let sawRepeat = false;
+    for (let seed = 0; seed < 50; seed++) {
+      const roles = rolesOf(assignRoles(five, s, seededRng(seed)));
+      expect(roles.filter((r) => r === "impostor")).toHaveLength(2);
+      const others = roles.filter((r) => r !== "impostor");
+      expect(others.every((r) => r === "superhero" || r === "romeo")).toBe(
+        true,
+      );
+      if (new Set(others).size < others.length) sawRepeat = true;
+    }
+    expect(sawRepeat).toBe(true);
+  });
+
+  it("can give every player the same role, with no maximum", () => {
+    const s = settings({
+      duplicateRoles: true,
+      activeRoles: both(["superhero", "romeo"]),
+    });
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 300; seed++) {
+      seen.add(
+        rolesOf(assignRoles(five, s, seededRng(seed)))
+          .sort()
+          .join(),
+      );
+    }
+    expect(seen).toContain(Array(5).fill("superhero").join());
+    expect(seen).toContain(Array(5).fill("romeo").join());
+  });
+
+  it("works with a single active role", () => {
+    const s = settings({ duplicateRoles: true, activeRoles: both(["mime"]) });
+    expect(requiredRoles(five, s)).toBe(1);
+    expect(rolesOf(assignRoles(five, s, seededRng(3)))).toEqual(
+      Array(5).fill("mime"),
+    );
+  });
+
+  it("needs only 1 non-impostor active role", () => {
+    const s = settings({
+      duplicateRoles: true,
+      activeRoles: both(["impostor"]),
+    });
+    expect(requiredRoles(five, s)).toBe(1);
+    expect(() => assignRoles(five, s, seededRng(1))).toThrow(
+      NotEnoughRolesError,
+    );
+    expect(
+      requiredRoles(
+        five,
+        settings({ duplicateRoles: true, activeRoles: both([]) }),
+      ),
+    ).toBe(1);
+  });
+
+  it("still gives the Oracle a non-impostor teammate's role", () => {
+    const s = settings({
+      duplicateRoles: true,
+      impostorsPerTeam: 2,
+      activeRoles: both(["impostor", "oracle", "romeo"]),
+    });
+    for (let seed = 0; seed < 100; seed++) {
+      const result = assignRoles(five, s, seededRng(seed));
+      for (const oracle of result.filter((a) => a.role === "oracle")) {
+        if (oracle.secret?.kind !== "oracle") throw new Error("no vision");
+        const { targetId, targetRole } = oracle.secret;
+        expect(targetId).not.toBe(oracle.playerId);
+        expect(targetRole).not.toBe("impostor");
+        expect(result.find((a) => a.playerId === targetId)?.role).toBe(
+          targetRole,
+        );
+      }
+    }
+  });
+});
+
 describe("assignRoles: secret info (§3)", () => {
   const players = makeTeam("A", ids("a", 5));
   const all = settings({ activeRoles: both(ALL_ROLES) });

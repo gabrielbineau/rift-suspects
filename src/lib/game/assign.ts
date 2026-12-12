@@ -2,7 +2,7 @@ import { bipolarTimingFromSettings, scheduleMoodSwings } from "./bipolar";
 import { pickWord } from "./content/words";
 import { NotEnoughRolesError } from "./errors";
 import { pickOne, shuffle, type Rng } from "./random";
-import { MANDATORY_ROLE } from "./roles";
+import { IMPOSTOR_ROLE } from "./roles";
 import { activeRolesOf } from "./settings";
 import { assertValidTeams, groupByTeam, teamsInPlay } from "./teams";
 import type {
@@ -21,23 +21,37 @@ export function impostorCount(
   return impostorsPerTeam === 2 && teamSize === 5 ? 2 : 1;
 }
 
-function nonImpostorRoles(settings: RoomSettings): RoleId[] {
-  return activeRolesOf(settings).filter((r) => r !== MANDATORY_ROLE);
+/** Impostors dealt to a team: none when the host turned the Impostor off. */
+function impostorsOfTeam(teamSize: number, settings: RoomSettings): number {
+  return activeRolesOf(settings).includes(IMPOSTOR_ROLE)
+    ? impostorCount(teamSize, settings.impostorsPerTeam)
+    : 0;
 }
 
-/** Non-impostor active roles needed to fill the team that needs the most. */
+/** The active roles other than the Impostor: the pool the other players draw from. */
+export function nonImpostorRoles(
+  settings: Pick<RoomSettings, "gameMode" | "activeRoles">,
+): RoleId[] {
+  return activeRolesOf(settings).filter((r) => r !== IMPOSTOR_ROLE);
+}
+
+/**
+ * Non-impostor active roles needed to fill the team that needs the most.
+ * With duplicate roles, a single one is enough: it can be dealt to everybody.
+ */
 export function requiredRoles(
   players: readonly Player[],
   settings: RoomSettings,
 ): number {
   const groups = groupByTeam(players);
-  return Math.max(
+  const slots = Math.max(
     0,
     ...teamsInPlay(settings.format).map((team) => {
       const size = groups[team].length;
-      return size - impostorCount(size, settings.impostorsPerTeam);
+      return size - impostorsOfTeam(size, settings);
     }),
   );
+  return settings.duplicateRoles ? Math.min(1, slots) : slots;
 }
 
 export function assertEnoughRoles(
@@ -67,13 +81,14 @@ export function assignRoles(
 
   for (const team of teamsInPlay(settings.format)) {
     const members = shuffle(rng, groups[team]);
-    const impostors = impostorCount(members.length, settings.impostorsPerTeam);
-    const others = shuffle(rng, nonImpostorRoles(settings)).slice(
-      0,
-      members.length - impostors,
-    );
+    const impostors = impostorsOfTeam(members.length, settings);
+    const pool = nonImpostorRoles(settings);
+    const slots = members.length - impostors;
+    const others = settings.duplicateRoles
+      ? Array.from({ length: slots }, () => pickOne(rng, pool))
+      : shuffle(rng, pool).slice(0, slots);
     const roles: RoleId[] = [
-      ...Array<RoleId>(impostors).fill(MANDATORY_ROLE),
+      ...Array<RoleId>(impostors).fill(IMPOSTOR_ROLE),
       ...others,
     ];
 
@@ -84,12 +99,7 @@ export function assignRoles(
       secret: null,
     }));
     for (const assignment of teamAssignments) {
-      assignment.secret = secretFor(
-        assignment,
-        teamAssignments,
-        settings,
-        rng,
-      );
+      assignment.secret = secretFor(assignment, teamAssignments, settings, rng);
       byPlayer.set(assignment.playerId, assignment);
     }
   }
@@ -110,7 +120,7 @@ function secretFor(
     case "oracle": {
       const target = pickOne(
         rng,
-        teammates.filter((a) => a.role !== MANDATORY_ROLE),
+        teammates.filter((a) => a.role !== IMPOSTOR_ROLE),
       );
       return {
         kind: "oracle",

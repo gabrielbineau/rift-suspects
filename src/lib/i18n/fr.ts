@@ -512,9 +512,14 @@ export const fr = {
     format: "Format",
     roles: "Rôles actifs",
     houseRole: "maison",
-    mandatory: "obligatoire",
+    requires: (role: string) => `nécessite : ${role}`,
     impostors: "Imposteurs par équipe",
     impostorsHint: "Le 2ᵉ Imposteur ne s'applique qu'aux équipes de 5.",
+    impostorsOff:
+      "L'Imposteur n'est pas actif : aucun Imposteur ne sera distribué.",
+    duplicateRoles: "Rôles en double",
+    duplicateRolesHint:
+      "Chaque joueur tire un rôle au hasard : plusieurs coéquipiers peuvent avoir le même rôle, sans limite. L'Imposteur garde son nombre fixe.",
     rounds: "Nombre de manches",
     votingSeconds: "Durée du débat et du vote (secondes)",
     gameMode: "Mode de jeu",
@@ -527,10 +532,8 @@ export const fr = {
     droidMinAboveMax:
       "Pour le Droïde, le minimum ne peut pas dépasser le maximum.",
     twoFaceSwitchMinutes: "Double-face : intervalle entre deux bascules (min)",
-    bipolarMinMinutes:
-      "Bipolaire : écart minimum entre deux changements (min)",
-    bipolarMaxMinutes:
-      "Bipolaire : écart maximum entre deux changements (min)",
+    bipolarMinMinutes: "Bipolaire : écart minimum entre deux changements (min)",
+    bipolarMaxMinutes: "Bipolaire : écart maximum entre deux changements (min)",
     bipolarMinAboveMax:
       "Pour le Bipolaire, le minimum ne peut pas dépasser le maximum.",
     chatterboxWordMinutes: "Bavard : intervalle entre deux mots (min)",
@@ -557,8 +560,9 @@ export const fr = {
       format: string;
       rounds: number;
       roles: number;
+      duplicateRoles: boolean;
       voting: number;
     }) =>
-      `${s.mode} · ${s.format} · ${s.rounds} manche${s.rounds > 1 ? "s" : ""} · ${s.roles} rôles actifs · vote ${Math.round(s.voting / 60)} min`,
+      `${s.mode} · ${s.format} · ${s.rounds} manche${s.rounds > 1 ? "s" : ""} · ${s.roles} rôles actifs${s.duplicateRoles ? " · rôles en double" : ""} · vote ${Math.round(s.voting / 60)} min`,
   },
 } as const;

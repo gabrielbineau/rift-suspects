@@ -13,6 +13,7 @@ export function SettingsSummary({ settings }: { settings: RoomSettings }) {
           format: fr.formats[settings.format].label,
           rounds: settings.rounds,
           roles: activeRolesOf(settings).length,
+          duplicateRoles: settings.duplicateRoles,
           voting: settings.votingSeconds,
         })}
       </p>

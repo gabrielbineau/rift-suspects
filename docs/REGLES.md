@@ -85,10 +85,12 @@ L'hôte choisit aussi, dans le lobby, le type de partie LoL jouée :
 
 ### Distribution
 - La distribution se fait **par équipe**, de façon aléatoire et **côté serveur**. Aucun client ne doit pouvoir lire le rôle d'un autre joueur avant la révélation.
-- Chaque équipe a **au moins 1 Imposteur**. Réglage : 1 par défaut, ou 2 si l'équipe compte 5 joueurs. Le rôle Imposteur ne peut donc pas être désactivé.
+- L'Imposteur est actif par défaut, mais l'hôte peut le **désactiver**. Tant qu'il est actif, chaque équipe a **exactement** son nombre d'Imposteurs : 1 par défaut, ou 2 si le réglage le demande et que l'équipe compte 5 joueurs. S'il est désactivé, la manche se joue **sans Imposteur**.
+- L'**Escroc** n'existe que s'il y a un Imposteur à imiter : il ne peut être actif que si l'Imposteur l'est, et désactiver l'Imposteur désactive aussi l'Escroc.
 - Les autres joueurs reçoivent chacun un rôle **différent**, tiré parmi les rôles actifs. Un même rôle ne peut pas apparaître deux fois dans une équipe, sauf l'Imposteur s'il y en a 2.
+- **Option « rôles en double »** (désactivée par défaut) : chaque joueur qui n'est pas Imposteur tire son rôle au hasard parmi les rôles actifs, indépendamment des autres. Plusieurs coéquipiers peuvent alors avoir le même rôle, sans limite (toute l'équipe peut être Super-héros). Le nombre d'Imposteurs, lui, reste fixe.
 - Comme il y a plus de rôles que de joueurs, tous les rôles actifs (ceux du mode choisi) ne sont **pas forcément en jeu**. C'est ce qui rend le vote intéressant.
-- Si l'hôte désactive trop de rôles pour remplir une équipe, le lancement est bloqué avec un message clair. Il faut au moins *(taille de la plus grande équipe − nombre d'Imposteurs)* rôles non-Imposteur actifs.
+- Si l'hôte désactive trop de rôles pour remplir une équipe, le lancement est bloqué avec un message clair. Il faut au moins *(taille de la plus grande équipe − nombre d'Imposteurs)* rôles non-Imposteur actifs, ou **1 seul** avec l'option « rôles en double ».
 - L'âme sœur de Roméo et la cible de l'Oracle sont choisies **dans la même équipe**.
 - Le Double-face reçoit un **mode de départ aléatoire** (allié ou imposteur).
 

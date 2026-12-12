@@ -1,4 +1,4 @@
-import { MANDATORY_ROLE } from "./roles";
+import { IMPOSTOR_ROLE } from "./roles";
 import type { RoleGuess, RoleId } from "./types";
 
 /** What the final screen needs from one round: real roles and votes. */
@@ -64,13 +64,13 @@ function countGame(rounds: readonly GameRoundRecord[]): Map<string, Counter> {
       const voter = counter(g.voterId);
       const target = counter(g.targetId);
       const correct = g.guessedRole === realRole;
-      const saysImpostor = g.guessedRole === MANDATORY_ROLE;
+      const saysImpostor = g.guessedRole === IMPOSTOR_ROLE;
       if (correct) {
         voter.correctGuesses++;
         target.discovered++;
       }
       if (saysImpostor) target.impostorVotes++;
-      if (realRole === MANDATORY_ROLE) {
+      if (realRole === IMPOSTOR_ROLE) {
         target.receivedAsImpostor++;
         if (!saysImpostor) target.fooledAsImpostor++;
       }

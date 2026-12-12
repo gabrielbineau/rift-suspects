@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_ACTIVE_ROLES, MANDATORY_ROLE, rolesOfMode } from "./roles";
+import { DEFAULT_ACTIVE_ROLES, hasRequiredRole, rolesOfMode } from "./roles";
 import {
   GAME_MODES,
   ROLE_IDS,
@@ -48,6 +48,7 @@ export const DEFAULT_SETTINGS: RoomSettings = {
     aram: [...DEFAULT_ACTIVE_ROLES.aram],
   },
   impostorsPerTeam: 1,
+  duplicateRoles: false,
   rounds: 3,
   votingSeconds: 240,
   droidOrderMinMinutes: 4,
@@ -66,15 +67,18 @@ const pts = (fallback: number) =>
 
 const d = DEFAULT_SCORING;
 
-/** Active roles of one mode: roles of that mode, no duplicate, the Impostor included. */
+/**
+ * Active roles of one mode: roles of that mode, no duplicate, and each role's
+ * required role with it (no Escroc without the Impostor).
+ */
 function activeRolesOfModeSchema(mode: GameMode) {
   return z
     .array(z.enum(ROLE_IDS))
     .refine((roles) => new Set(roles).size === roles.length, {
       message: "duplicateRole",
     })
-    .refine((roles) => roles.includes(MANDATORY_ROLE), {
-      message: "impostorRequired",
+    .refine((roles) => roles.every((r) => hasRequiredRole(r, roles)), {
+      message: "roleRequirementMissing",
     })
     .refine((roles) => roles.every((r) => rolesOfMode(mode).includes(r)), {
       message: "roleNotInMode",
@@ -192,6 +196,7 @@ export const roomSettingsSchema = z
     impostorsPerTeam: z
       .union([z.literal(1), z.literal(2)])
       .default(DEFAULT_SETTINGS.impostorsPerTeam),
+    duplicateRoles: z.boolean().default(DEFAULT_SETTINGS.duplicateRoles),
     rounds: z.number().int().min(1).max(20).default(DEFAULT_SETTINGS.rounds),
     // Settings saved before v1.1 may still carry `debateSeconds`: unknown keys
     // are dropped by the schema.

@@ -98,10 +98,10 @@ describe("game modes: Draft and ARAM (§2)", () => {
     ).toBe(true);
   });
 
-  it("each mode needs the Impostor and no duplicate", () => {
+  it("each mode keeps the Escroc with the Impostor, and has no duplicate", () => {
     expect(() =>
       parseSettings({
-        activeRoles: { draft: ["superhero"], aram: ["impostor"] },
+        activeRoles: { draft: ["superhero", "swindler"], aram: ["impostor"] },
       }),
     ).toThrow();
     expect(() =>
@@ -160,9 +160,9 @@ describe("game modes: Draft and ARAM (§2)", () => {
         },
       });
       expect(lobbyStatus(team, tooFew).roles.valid).toBe(true);
-      expect(
-        lobbyStatus(team, withGameMode(tooFew, "aram")).roles.valid,
-      ).toBe(false);
+      expect(lobbyStatus(team, withGameMode(tooFew, "aram")).roles.valid).toBe(
+        false,
+      );
     });
   });
 });

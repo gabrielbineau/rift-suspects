@@ -138,6 +138,29 @@ describe("lobby status (§2, §3)", () => {
     expect(status.ready).toBe(false);
   });
 
+  it("counts every player as a role to fill when the Impostor is off", () => {
+    const settings: RoomSettings = {
+      ...DEFAULT_SETTINGS,
+      activeRoles: {
+        draft: ["superhero", "serpentine", "droid"],
+        aram: ["superhero", "serpentine", "droid"],
+      },
+    };
+    const status = lobbyStatus(makeTeam("A", ids("a", 4)), settings);
+    expect(status.roles).toEqual({ needed: 4, available: 3, valid: false });
+  });
+
+  it("needs a single non-impostor role with the duplicate roles option", () => {
+    const settings: RoomSettings = {
+      ...DEFAULT_SETTINGS,
+      duplicateRoles: true,
+      activeRoles: { draft: ["superhero"], aram: ["superhero"] },
+    };
+    const status = lobbyStatus(makeTeam("A", ids("a", 5)), settings);
+    expect(status.roles).toEqual({ needed: 1, available: 1, valid: true });
+    expect(status.ready).toBe(true);
+  });
+
   it("counts a second impostor for a team of 5 when the setting is on", () => {
     const settings: RoomSettings = {
       ...DEFAULT_SETTINGS,
